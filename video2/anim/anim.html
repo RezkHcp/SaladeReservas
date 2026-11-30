@@ -206,56 +206,56 @@ window.TIMES = { P0, V, S, END_INSERT, OUTRO, TOTAL };
 
 // ======================= monigote =======================
 const POSES = {
-  idle:   { R: [12, 4],   L: [12, 4] },
+  idle:   { R: [10, 2],   L: [10, 2] },
   wave:   { R: [150, 160], L: [12, 4] },
   point:  { R: [95, 92],  L: [14, 6] },
   pointL: { R: [14, 6],   L: [95, 92] },
   up:     { R: [150, 168], L: [150, 168] },
   think:  { R: [35, 175], L: [20, 40] },
   no:     { R: [40, 178], L: [12, 4] },
-  type:   { R: [55, 115], L: [55, 115] },
+  type:   { R: [35, -45], L: [35, -45] },
   hips:   { R: [40, -40], L: [40, -40] },
 };
 function armPath(sx, sy, a, b, side) {
   const r = d => d * Math.PI / 180, s = side;
   const ex = sx + s * Math.sin(r(a)) * 40, ey = sy + Math.cos(r(a)) * 40;
-  const hx = ex + s * Math.sin(r(b)) * 38, hy = ey + Math.cos(r(b)) * 38;
+  const hx = ex + s * Math.sin(r(b)) * 36, hy = ey + Math.cos(r(b)) * 36;
   return [`M${sx} ${sy} L${ex.toFixed(1)} ${ey.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy];
 }
 function legPath(hx, hy, a, k, side) {
   const r = d => d * Math.PI / 180;
-  const kx = hx + side * Math.sin(r(a)) * 28, ky = hy + Math.cos(r(a)) * 28;
-  const fx = kx + side * Math.sin(r(a - k)) * 28, fy = ky + Math.cos(r(a - k)) * 28;
-  return `M${hx} ${hy} L${kx.toFixed(1)} ${ky.toFixed(1)} L${fx.toFixed(1)} ${fy.toFixed(1)}`;
+  const kx = hx + side * Math.sin(r(a)) * 27, ky = hy + Math.cos(r(a)) * 27;
+  const fx = kx + side * Math.sin(r(a - k)) * 27, fy = ky + Math.cos(r(a - k)) * 27;
+  return `M${hx} ${hy} L${kx.toFixed(1)} ${ky.toFixed(1)} L${fx.toFixed(1)} ${fy.toFixed(1)} L${(fx + side * 9).toFixed(1)} ${fy.toFixed(1)}`;
 }
-// st: {R:[a,b], L:[a,b], walk:phase|null, blink:0..1, mouth:'smile'|'flat'|'open', look:-1..1, shake:0..1, acc}
+// Personaje geométrico: cabeza con chaflán, ojos en «^», torso con hombros en trapecio. Trazo negro 14, esquinas en ángulo.
+const INK = '#000', FILL = '#F3F3F3', ACC = '#FF006E';
 function figure(st) {
   const bob = st.walk != null ? Math.abs(Math.sin(st.walk * Math.PI)) * -5 : st.bob || 0;
   const look = (st.look || 0) * 6 + (st.shake ? Math.sin(st.shake * 26) * 7 : 0);
-  const [rA, rx, ry] = armPath(144, 120 + bob, st.R[0], st.R[1], 1);
-  const [lA] = armPath(86, 120 + bob, st.L[0], st.L[1], -1);
+  const [rA] = armPath(166, 136 + bob, st.R[0], st.R[1], 1);
+  const [lA] = armPath(64, 136 + bob, st.L[0], st.L[1], -1);
   let legs;
   if (st.walk != null) {
     const w = Math.sin(st.walk * Math.PI * 2) * 24;
-    legs = [legPath(102, 192 + bob, w, Math.max(0, w) * .8, -1), legPath(128, 192 + bob, -w, Math.max(0, -w) * .8, 1)];
+    legs = [legPath(100, 204 + bob, w, Math.max(0, w) * .8, -1), legPath(130, 204 + bob, -w, Math.max(0, -w) * .8, 1)];
   } else if (st.jump) {
-    legs = [legPath(102, 192 + bob, 22, 30, -1), legPath(128, 192 + bob, 22, 30, 1)];
-  } else legs = [legPath(102, 192 + bob, 4, 0, -1), legPath(128, 192 + bob, 4, 0, 1)];
-  const ey = 62 + bob, bl = clamp(1 - (st.blink || 0));
-  const mouths = { smile: `M${102 + look} ${80 + bob} Q${115 + look} ${92 + bob} ${128 + look} ${80 + bob}`, flat: `M${105 + look} ${84 + bob} L${125 + look} ${84 + bob}`, open: '' };
-  const mouth = st.mouth === 'open'
-    ? `<ellipse cx="${115 + look}" cy="${84 + bob}" rx="7" ry="8" fill="#111"/>`
-    : `<path d="${mouths[st.mouth || 'smile']}" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round"/>`;
-  const limbs = [...legs, lA, rA];
+    legs = [legPath(100, 204 + bob, 22, 30, -1), legPath(130, 204 + bob, 22, 30, 1)];
+  } else legs = [legPath(100, 204 + bob, 3, 0, -1), legPath(130, 204 + bob, 3, 0, 1)];
+  const bl = clamp(1 - (st.blink || 0));
+  // ojos: «^» felices; «–» cuando niega
+  const eye = (cx) => st.mouth === 'flat'
+    ? `<path d="M${cx - 9 + look} ${60 + bob} H${cx + 9 + look}" stroke="${INK}" stroke-width="8" stroke-linecap="square"/>`
+    : `<path d="M${cx - 9 + look} ${60 + bob} L${cx + look} ${60 + bob - 11 * bl} L${cx + 9 + look} ${60 + bob}" fill="none" stroke="${INK}" stroke-width="8" stroke-linejoin="round" stroke-linecap="square"/>`;
   const acc = st.acc || '';
   return `<svg viewBox="0 0 240 270" width="100%" height="100%" style="overflow:visible">
-    <ellipse cx="115" cy="250" rx="${st.jump ? 36 : 52}" ry="7" fill="#000" opacity=".12"/>
-    <g fill="none" stroke="#111" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">${limbs.map(d => `<path d="${d}"/>`).join('')}</g>
-    <g fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">${limbs.map(d => `<path d="${d}"/>`).join('')}</g>
-    <rect x="80" y="${104 + bob}" width="70" height="98" rx="35" fill="#fff" stroke="#111" stroke-width="3"/>
-    <circle cx="115" cy="${66 + bob}" r="40" fill="#fff" stroke="#111" stroke-width="3"/>
-    <ellipse cx="${101 + look}" cy="${ey}" rx="5" ry="${5 * bl + .6}" fill="#111"/><ellipse cx="${129 + look}" cy="${ey}" rx="5" ry="${5 * bl + .6}" fill="#111"/>
-    ${mouth}${acc}</svg>`;
+    <ellipse cx="115" cy="262" rx="${st.jump ? 36 : 52}" ry="7" fill="#000" opacity=".12"/>
+    <g fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="miter" stroke-linecap="square">${legs.map(d => `<path d="${d}"/>`).join('')}</g>
+    <g fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="miter" stroke-linecap="square">${[lA, rA].map(d => `<path d="${d}"/>`).join('')}</g>
+    <path d="M87 ${112 + bob} H143 L159 ${128 + bob} V${204 + bob} H71 V${128 + bob} Z" fill="${FILL}" stroke="${INK}" stroke-width="14" stroke-linejoin="miter"/>
+    <path d="M93 ${14 + bob} H159 V${86 + bob} H71 V${36 + bob} Z" fill="${FILL}" stroke="${INK}" stroke-width="14" stroke-linejoin="miter"/>
+    ${eye(100)}${eye(130)}
+    ${acc}</svg>`;
 }
 // Línea de tiempo de poses: [t, pose, opciones]
 function poseAt(track, t) {
@@ -440,9 +440,9 @@ function renderFig(t) {
   f.style.left = (x - W / 2) + 'px'; f.style.top = (y - jump * 60) + 'px'; f.style.width = W + 'px'; f.style.height = H + 'px';
   f.style.opacity = vis; f.style.transform = flip ? 'scaleX(-1)' : '';
   // en la escena del chat, un portátil delante del monigote
-  const laptop = poseName(track, t) === 'type' ? `<g transform="translate(64 168)"><rect x="0" y="0" width="102" height="62" rx="5" fill="#111"/><rect x="6" y="6" width="90" height="50" rx="2" fill="#2a2a2a"/><rect x="-10" y="62" width="122" height="9" rx="3" fill="#333"/></g>` : '';
-  const sparks = poseName(track, t) === 'up' ? `<g stroke="#111" stroke-width="5" stroke-linecap="round" opacity="${clamp(Math.sin((t * 3) % Math.PI))}"><path d="M28 36 L16 24"/><path d="M40 22 L37 8"/><path d="M200 30 L212 18"/><path d="M204 48 L220 46"/></g>` : '';
-  const bubble = poseName(track, t) === 'think' ? `<g fill="#fff" stroke="#111" stroke-width="3"><circle cx="168" cy="26" r="5"/><circle cx="184" cy="10" r="8"/><circle cx="206" cy="-6" r="12"/></g>` : '';
+  const laptop = poseName(track, t) === 'type' ? `<g transform="translate(64 150)"><rect x="0" y="0" width="102" height="62" rx="5" fill="#111"/><rect x="6" y="6" width="90" height="50" rx="2" fill="#2a2a2a"/><rect x="-10" y="62" width="122" height="9" rx="3" fill="#333"/></g>` : '';
+  const sparks = poseName(track, t) === 'up' ? `<g stroke="#FF006E" stroke-width="6" stroke-linecap="square" opacity="${clamp(Math.sin((t * 3) % Math.PI))}"><path d="M28 36 L16 24"/><path d="M40 22 L37 8"/><path d="M200 30 L212 18"/><path d="M204 48 L220 46"/></g>` : '';
+  const bubble = poseName(track, t) === 'think' ? `<g fill="#F3F3F3" stroke="#FF006E" stroke-width="4"><rect x="166" y="18" width="9" height="9"/><rect x="182" y="2" width="14" height="14"/><rect x="204" y="-18" width="20" height="20"/></g>` : '';
   f.innerHTML = figure({ R, L: Lm, walk, blink, mouth, look, shake, jump, acc: laptop + sparks + bubble });
 }
 let _T = 0; const T_ABS = () => _T;
