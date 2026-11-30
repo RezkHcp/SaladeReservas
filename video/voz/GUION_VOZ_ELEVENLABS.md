@@ -2,7 +2,7 @@
 
 ## Ajustes en ElevenLabs (Text to Speech)
 - **Modelo:** Eleven Multilingual v2
-- **Voz:** en *Voice Library* filtra por *Language: Spanish* y *Accent: Peninsular / Spain*.
+- **Voz usada:** Leandro – Training, Narrative (es-peninsular)
   Busca una voz masculina o femenina neutra, tranquila y "narration / corporate".
   Usa **la misma voz en todos los clips**.
 - **Stability:** 50 % · **Similarity:** 75 % · **Style:** 15–20 % · **Speaker boost:** activado
