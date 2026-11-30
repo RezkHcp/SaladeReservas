@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Monigote</title>
+<style>
+@font-face{font-family:"Px Grotesk";src:url("../../video/site/assets/fonts/PxGrotesk-Regular.otf")}
+@font-face{font-family:Mono;src:url("../../video/site/assets/fonts/ibm-plex-mono-latin-400-normal.woff2")}
+body{margin:0;width:1920px;height:1080px;background:#F3F3F3;font-family:"Px Grotesk";color:#000;box-sizing:border-box;padding:56px 90px}
+h1{font-weight:400;font-size:64px;letter-spacing:-.04em;margin:0}
+.e{font-family:Mono;font-size:16px;letter-spacing:.3em;text-transform:uppercase;color:#555;margin-bottom:8px}
+.row{display:grid;grid-template-columns:200px repeat(4,1fr);align-items:end;border-top:1px solid #000;margin-top:26px;padding-top:6px}
+.lab{font-family:Mono;font-size:15px;letter-spacing:.2em;text-transform:uppercase;align-self:center}
+.lab b{display:block;font-family:"Px Grotesk";font-weight:400;font-size:34px;letter-spacing:-.02em;text-transform:none;margin-top:6px}
+.c{text-align:center}.c span{font-family:Mono;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#666}
+svg{width:230px;height:250px;display:block;margin:0 auto}
+.bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#D8FF00 0 33.33%,#6B35FF 33.33% 66.66%,#FF006E 66.66%)}
+</style></head><body>
+<div class="e">Vídeo 2 · Parte 03 · Propuesta de personaje</div><h1>Monigote blanco neutro</h1>
+<div id="rows"></div><div class="bar"></div>
+<script>
+// Personaje: cabeza circular, cuerpo de cápsula, extremidades de trazo redondeado. Sin pelo, sin ropa: sin género.
+function fig(o, pose){
+  const {body, head, limb, acc, face, line='none'} = o;
+  const A = { // brazos: [hombro -> codo -> mano]
+    saluda:   ['M84 118 L58 142 L46 176','M146 118 L172 92 L182 54'],
+    señala:   ['M84 118 L62 148 L58 182','M146 118 L186 112 L224 100'],
+    celebra:  ['M84 118 L56 90 L44 52','M146 118 L174 90 L186 52'],
+    piensa:   ['M84 118 L64 150 L70 184','M146 118 L164 150 L132 98'],
+  }[pose];
+  const L = pose==='celebra' ? ['M100 190 L86 222 L72 244','M130 190 L146 222 L160 244'] : ['M102 192 L98 244','M128 192 L132 244'];
+  const mouth = pose==='piensa' ? 'M104 82 L124 82' : 'M102 80 Q115 92 128 80';
+  const extra = pose==='celebra' ? `<g stroke="${acc}" stroke-width="5" stroke-linecap="round"><path d="M30 40 L20 28"/><path d="M40 28 L38 14"/><path d="M196 34 L208 22"/><path d="M200 50 L216 48"/></g>`
+              : pose==='señala' ? `<circle cx="226" cy="99" r="9" fill="${acc}"/>`
+              : pose==='piensa' ? `<g fill="${acc}"><circle cx="160" cy="34" r="5"/><circle cx="174" cy="20" r="8"/><circle cx="194" cy="10" r="11"/></g>` : '';
+  return `<svg viewBox="0 0 240 260">
+   <ellipse cx="115" cy="248" rx="52" ry="7" fill="#000" opacity=".1"/>
+   ${line!=='none'?`<g fill="none" stroke="${line}" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">${L.map(d=>`<path d="${d}"/>`).join('')}${A.map(d=>`<path d="${d}"/>`).join('')}</g>`:''}<g fill="none" stroke="${limb}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">${L.map(d=>`<path d="${d}"/>`).join('')}${A.map(d=>`<path d="${d}"/>`).join('')}</g>
+   <rect x="80" y="104" width="70" height="98" rx="35" fill="${body}" stroke="${line}" stroke-width="3"/>
+   <rect x="104" y="140" width="22" height="22" rx="4" fill="${acc}" transform="rotate(0)"/>
+   <circle cx="115" cy="66" r="40" fill="${head}" stroke="${line}" stroke-width="3"/>
+   <circle cx="101" cy="62" r="5" fill="${face}"/><circle cx="129" cy="62" r="5" fill="${face}"/>
+   <path d="${mouth}" fill="none" stroke="${face}" stroke-width="4.5" stroke-linecap="round"/>
+   ${extra}</svg>`;
+}
+const V0 = [
+  ['A','Negro + lima',{body:'#111',head:'#111',limb:'#111',acc:'#D8FF00',face:'#D8FF00'}],
+  ['B','Lima + negro',{body:'#D8FF00',head:'#D8FF00',limb:'#111',acc:'#6B35FF',face:'#111'}],
+  ['C','Violeta + rosa',{body:'#6B35FF',head:'#6B35FF',limb:'#6B35FF',acc:'#FF006E',face:'#fff'}],
+];
+const W={body:'#fff',head:'#fff',limb:'#fff',acc:'#D8FF00',face:'#111',line:'#111'};
+const V = [['A','Sobre gris claro',W,'#F3F3F3'],['B','Sobre lima (app)',W,'#D8FF00'],['C','Sobre negro',{...W,line:'#111'},'#111']];
+const P = [['saluda','Saluda'],['señala','Señala'],['piensa','Piensa'],['celebra','Celebra']];
+document.getElementById('rows').innerHTML = V.map(([k,n,o,bg]) =>
+  `<div class="row"><div class="lab">Fondo ${k}<b>${n}</b></div>${P.map(([p,t])=>`<div class="c" style="background:${bg};padding-top:8px">${fig(o,p)}<span>${t}</span></div>`).join('')}</div>`).join('');
+</script></body></html>
