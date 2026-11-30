@@ -40,13 +40,13 @@ def wrap(t, n=58):
 ass = ['[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1920', 'PlayResY: 1080', 'WrapStyle: 2', '',
        '[V4+ Styles]',
        'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-       'Style: Sub,Inter,44,&H00FFFFFF,&H00FFFFFF,&H26000000,&H26000000,0,0,0,0,100,100,0,0,3,14,0,2,200,200,70,1',
+       'Style: Sub,Inter,48,&H00FFFFFF,&H00FFFFFF,&H30000000,&H90000000,0,0,0,0,100,100,0.2,0,1,3.2,2,2,200,200,64,1',
        '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text']
 voices = []
 for i in range(1, 11):
     n = f'{i:02d}'; st = tmap(rel('v' + n)); d = dur(n)
     voices.append((n, st))
-    ass.append(f'Dialogue: 0,{ts(st)},{ts(st + d + 0.25)},Sub,,0,0,0,,{wrap(TXT[n])}')
+    ass.append(f'Dialogue: 0,{ts(st)},{ts(st + d + 0.25)},Sub,,0,0,0,,{{\\blur0.8}}{wrap(TXT[n])}')
 open('build/subs.ass', 'w', encoding='utf-8').write('\n'.join(ass) + '\n')
 
 # SRT aparte
