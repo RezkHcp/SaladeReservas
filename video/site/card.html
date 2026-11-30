@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="es" translate="no"><head><meta name="google" content="notranslate"><meta charset="utf-8"><title>card</title>
+<style>
+@font-face{font-family:"Px Grotesk";src:url("assets/fonts/PxGrotesk-Regular.otf")}
+@font-face{font-family:Mono;src:url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2")}
+html,body{margin:0;height:100%;overflow:hidden;cursor:none}
+body{background:#000;color:#fff;font-family:"Px Grotesk",sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 170px;box-sizing:border-box}
+body.light{background:#D8FF00;color:#000}
+.bar{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#D8FF00 0 33.33%,#6B35FF 33.33% 66.66%,#FF006E 66.66%);transform-origin:left;animation:bar 1.2s cubic-bezier(.7,0,.2,1) .2s both}
+.logo{width:420px;height:116px;animation:up .9s cubic-bezier(.2,.8,.2,1) .2s both}
+.plus{width:110px;height:110px;color:#D8FF00;animation:spin 1s cubic-bezier(.2,1.25,.3,1) .1s both}
+body.light .plus{color:#000}
+.eyebrow{font-family:Mono,monospace;font-size:22px;letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin:56px 0 18px;animation:up .8s cubic-bezier(.2,.8,.2,1) .5s both}
+h1{font-weight:400;font-size:130px;line-height:.92;letter-spacing:-.045em;margin:0;animation:up .9s cubic-bezier(.2,.8,.2,1) .65s both}
+.sub{font-size:40px;letter-spacing:-.02em;margin-top:34px;opacity:.85;animation:up .9s cubic-bezier(.2,.8,.2,1) .85s both}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes spin{from{opacity:0;transform:scale(0) rotate(-180deg)}to{opacity:1;transform:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="hcp-logo" viewBox="917.95 525.84 549.32 152.18"></symbol></svg>
+<div id="top"></div>
+<div class="eyebrow" id="e"></div><h1 id="t"></h1><div class="sub" id="s"></div><div class="bar"></div>
+<script>
+const p=new URLSearchParams(location.search);
+document.getElementById('e').textContent=p.get('e')||'';
+document.getElementById('t').innerHTML=(p.get('t')||'').replace(/\|/g,'<br>');
+document.getElementById('s').textContent=p.get('s')||'';
+if(p.has('light'))document.body.classList.add('light');
+fetch('pc.html').then(r=>r.text()).then(h=>{const d=new DOMParser().parseFromString(h,'text/html');
+ const sym=d.getElementById(p.get('k')==='plus'?'hcp-plus':'hcp-logo');document.querySelector('svg symbol').replaceWith(document.importNode(sym,true));
+ document.getElementById('top').innerHTML=p.get('k')==='plus'?'<svg class="plus"><use href="#hcp-plus"/></svg>':'<svg class="logo"><use href="#hcp-logo"/></svg>';
+ document.body.dataset.ready=1;});
+</script></body></html>

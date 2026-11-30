@@ -1,0 +1,39 @@
+/* HCP · Sala de reuniones, la pantalla del PC. Es el diseño de la tablet (site.css) adaptado a un navegador de escritorio:
+   página con barra del portal, tamaño de letra normal, ratón y teclado de verdad. NO hay kiosco: sin pantalla completa ni teclado táctil. */
+html.is-pc { font-size: 15px; }
+html.is-pc, html.is-pc body { overflow: auto; overscroll-behavior: auto; -webkit-user-select: auto; user-select: auto; }
+.is-pc * { cursor: auto !important; }
+.is-pc button, .is-pc [role="button"] { cursor: pointer !important; }
+.is-pc button:disabled { cursor: not-allowed !important; }
+
+/* Barra del portal: negra, con la firma de tres colores (como las demás herramientas) */
+.pc-bar {
+  display: flex; align-items: center; gap: 1rem; height: 3.2rem; padding: 0 1.4rem;
+  background: var(--black); color: var(--white); font-family: var(--font-mono); font-size: .78rem; letter-spacing: .04em; text-transform: uppercase;
+  border-bottom: 3px solid; border-image: linear-gradient(90deg, var(--lime) 0 33.33%, var(--violet) 33.33% 66.66%, var(--pink) 66.66%) 1;
+}
+.pc-bar a { color: var(--white); text-decoration: none; }
+.pc-bar a:hover, .pc-bar a:focus-visible { color: var(--lime); }
+.pc-title { flex: 1; text-align: center; opacity: .65; }
+.pc-persona { display: flex; align-items: center; gap: .6rem; max-width: 50%; }
+.pc-persona select { min-width: 14rem; max-width: 100%; padding: .35rem .5rem; background: #111; color: var(--white); border: 1px solid #555; border-radius: .2rem; font: inherit; font-size: .85rem; text-transform: none; letter-spacing: 0; }
+.pc-persona select:focus-visible { outline: .15rem solid var(--lime); outline-offset: .1rem; }
+.pc-user { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* La aplicación ocupa lo que queda de la ventana, sin pasarse de ancho en pantallas enormes */
+.is-pc .kiosk { height: calc(100vh - 3.2rem - 3px); height: calc(100dvh - 3.2rem - 3px); min-height: 36rem; grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem); }
+.is-pc .main { padding: 1.4rem 2.2rem 1.8rem; }
+/* El logotipo no baja de 50 px de alto en pantalla (Manual de marca 2.5): se deja el tamaño de site.css, max(50px, 3.3rem). */
+.is-pc .btn-ghost, .is-pc .btn-primary { min-height: 3.2rem; padding: 0 1.6rem; font-size: 1.15rem; }
+.is-pc .cal-foot .btn-ghost { min-height: 2.8rem; font-size: 1rem; }
+.is-pc .btn-danger { color: var(--pink); border-color: var(--pink); }
+.is-pc .btn-danger:hover { background: var(--pink); color: var(--white); }
+.meet-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+.meet-actions .btn-ghost { flex: 1 1 auto; }
+
+/* Ventana estrecha: una sola columna, la página se desplaza */
+@media (max-width: 860px) {
+  .is-pc .kiosk { height: auto; min-height: calc(100dvh - 3.2rem); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .pc-title { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .is-pc * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,80 @@
+"""Monta el vídeo final: toma grabada + voz en off + música con ducking + tablet enmarcada + subtítulos.
+Uso: python3 montar.py   (lee build/raw.mp4, build/marcas.json, build/musica.wav, voz/*.mp3)"""
+import json, subprocess, os, re
+
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+os.makedirs('salida', exist_ok=True)
+M = {k: v / 1000 for k, v in json.load(open('build/marcas.json')).items()}
+O = 0.33                                  # desfase grabación (ffmpeg arranca antes que el script)
+B = M['start'] + O - 0.2                  # inicio del corte
+E = M['end'] + O                          # fin del corte
+T = E - B
+rel = lambda k: M[k] + O - B
+
+TXT = {}
+for blk in re.findall(r'\*\*(\d\d)\.mp3\*\*\n(.+)', open('voz/GUION_VOZ_ELEVENLABS.md', encoding='utf-8').read()):
+    TXT[blk[0]] = blk[1].strip()
+dur = lambda n: float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'voz/{n}.mp3']))
+
+# ---------- Subtítulos (ASS) ----------
+def ts(s):
+    h = int(s // 3600); m = int(s % 3600 // 60); return f'{h}:{m:02d}:{s % 60:05.2f}'
+def wrap(t, n=58):
+    if len(t) <= n: return t
+    words = t.split(); best = None
+    for i in range(1, len(words)):
+        a, b = ' '.join(words[:i]), ' '.join(words[i:])
+        sc = abs(len(a) - len(b))
+        if best is None or sc < best[0]: best = (sc, a + r'\N' + b)
+    return best[1]
+ass = ['[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1920', 'PlayResY: 1080', 'WrapStyle: 2', '',
+       '[V4+ Styles]',
+       'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+       'Style: Sub,Inter,44,&H00FFFFFF,&H00FFFFFF,&H26000000,&H26000000,0,0,0,0,100,100,0,0,3,14,0,2,200,200,70,1',
+       '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text']
+voices = []
+for i in range(1, 11):
+    n = f'{i:02d}'; st = rel('v' + n); d = dur(n)
+    voices.append((n, st))
+    ass.append(f'Dialogue: 0,{ts(st)},{ts(st + d + 0.25)},Sub,,0,0,0,,{wrap(TXT[n])}')
+open('build/subs.ass', 'w', encoding='utf-8').write('\n'.join(ass) + '\n')
+
+# SRT aparte
+srt = []
+for k, (n, st) in enumerate(voices, 1):
+    a, b = st, st + dur(n) + 0.25
+    f = lambda s: f'{int(s // 3600):02d}:{int(s % 3600 // 60):02d}:{int(s % 60):02d},{int(s * 1000 % 1000):03d}'
+    srt.append(f'{k}\n{f(a)} --> {f(b)}\n{TXT[n]}\n')
+open('salida/Tutorial_Sala_Reuniones_HCP.srt', 'w', encoding='utf-8').write('\n'.join(srt))
+
+# ---------- Filtros ----------
+ta, tb = rel('tabStart') - 0.45, rel('tabEnd')
+inputs = ['-ss', f'{B:.3f}', '-t', f'{T:.3f}', '-i', 'build/raw.mp4', '-i', 'build/musica.wav']
+for n, _ in voices: inputs += ['-i', f'voz/{n}.mp3']
+fc = [
+    # tablet: se reduce y se enmarca como un dispositivo sobre fondo claro
+    f'[0:v]split=2[v0][v1]',
+    f'[v1]scale=1552:873,pad=1552+56:873+56:28:28:color=0x111111[tab]',
+    f'color=c=0xE9E9E9:s=1920x1080:r=30:d={T:.3f}[bg]',
+    f'[bg][tab]overlay=(W-w)/2:(H-h)/2-8[dev]',
+    f'[dev]drawbox=x=(1920-1608)/2-2:y=(1080-929)/2-10:w=1612:h=933:color=0x000000@0.12:t=2[devb]',
+    f"[v0][devb]overlay=0:0:enable='between(t,{ta:.3f},{tb:.3f})'[vt]",
+    f"[vt]subtitles=build/subs.ass:fontsdir=site/assets/fonts,fade=t=in:st=0:d=0.6,fade=t=out:st={T - 1.2:.3f}:d=1.2,format=yuv420p[vout]",
+]
+vl = []
+for k, (n, st) in enumerate(voices):
+    ms = int(st * 1000)
+    fc.append(f'[{k + 2}:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay={ms}|{ms},apad[a{n}]')
+    vl.append(f'[a{n}]')
+fc.append(f"{''.join(vl)}amix=inputs={len(vl)}:normalize=0,atrim=0:{T:.3f},volume=1.0[voz]")
+fc.append('[voz]asplit=2[voz1][vozsc]')
+fc.append(f'[1:a]atrim=0:{T:.3f},volume=0.30[mus]')
+fc.append('[mus][vozsc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=600[musd]')
+fc.append(f'[voz1][musd]amix=inputs=2:normalize=0,afade=t=out:st={T - 1.5:.3f}:d=1.5,loudnorm=I=-16:TP=-1.5:LRA=11[aout]')
+
+os.makedirs('salida', exist_ok=True)
+cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-stats'] + inputs + ['-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '[aout]',
+       '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
+       '-movflags', '+faststart', 'salida/Tutorial_Sala_Reuniones_HCP.mp4']
+subprocess.run(cmd, check=True)
+print('Duración', round(T, 1), 's')

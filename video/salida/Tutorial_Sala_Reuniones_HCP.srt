@@ -1,0 +1,39 @@
+1
+00:00:01,102 --> 00:00:11,043
+Reservar la sala de reuniones de HCP es rápido y sencillo. Te enseñamos a hacerlo desde el ordenador y desde la tablet de la sala.
+
+2
+00:00:15,054 --> 00:00:21,705
+Desde el ordenador, entra en HCP Tools y pulsa «Reservar sala de reuniones».
+
+3
+00:00:22,475 --> 00:00:28,760
+Verás al instante si la sala está libre u ocupada, y las próximas reuniones del día.
+
+4
+00:00:30,788 --> 00:00:42,402
+Pulsa «Reservar». Escribe el título de la reunión y elige el día, la duración y la hora de inicio. Solo aparecen las horas disponibles.
+
+5
+00:00:43,086 --> 00:00:49,213
+Confirma, y listo. Si te has equivocado, puedes cancelarla en ese mismo momento.
+
+6
+00:00:53,921 --> 00:01:00,335
+Con el calendario puedes consultar la ocupación de cualquier día y reservar directamente en él.
+
+7
+00:01:12,713 --> 00:01:17,638
+En la puerta de la sala, la tablet muestra el estado en tiempo real.
+
+8
+00:01:18,014 --> 00:01:26,440
+Pulsa «Reservar», escribe con el teclado en pantalla, busca tu nombre y elige la hora. El proceso es el mismo.
+
+9
+00:01:49,950 --> 00:01:56,312
+Si terminas antes de tiempo, pulsa «Fin de ocupación» para liberar la sala a tus compañeros.
+
+10
+00:01:59,044 --> 00:02:03,238
+Sala de reuniones HCP. Reserva y reúnete.
