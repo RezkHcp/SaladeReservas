@@ -31,9 +31,9 @@ En la puerta de la sala, la tablet muestra el estado en tiempo real.
 Pulsa «Reservar», escribe con el teclado en pantalla, busca tu nombre y elige la hora. El proceso es el mismo.
 
 9
-00:01:49,950 --> 00:01:56,312
+00:01:38,620 --> 00:01:44,982
 Si terminas antes de tiempo, pulsa «Fin de ocupación» para liberar la sala a tus compañeros.
 
 10
-00:01:59,044 --> 00:02:03,238
+00:01:47,714 --> 00:01:51,908
 Sala de reuniones HCP. Reserva y reúnete.
