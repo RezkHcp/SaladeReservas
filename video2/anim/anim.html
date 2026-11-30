@@ -229,7 +229,7 @@ function legPath(hx, hy, a, k, side) {
   return `M${hx} ${hy} L${kx.toFixed(1)} ${ky.toFixed(1)} L${fx.toFixed(1)} ${fy.toFixed(1)} L${(fx + side * 9).toFixed(1)} ${fy.toFixed(1)}`;
 }
 // Personaje geométrico: cabeza con chaflán, ojos en «^», torso con hombros en trapecio. Trazo negro 14, esquinas en ángulo.
-const INK = '#FF006E', FILL = '#F3F3F3', ACC = '#000';
+const INK = '#000', FILL = '#F3F3F3', ACC = '#FF006E';
 function figure(st) {
   const bob = st.walk != null ? Math.abs(Math.sin(st.walk * Math.PI)) * -5 : st.bob || 0;
   const look = (st.look || 0) * 6 + (st.shake ? Math.sin(st.shake * 26) * 7 : 0);
@@ -441,8 +441,8 @@ function renderFig(t) {
   f.style.opacity = vis; f.style.transform = flip ? 'scaleX(-1)' : '';
   // en la escena del chat, un portátil delante del monigote
   const laptop = poseName(track, t) === 'type' ? `<g transform="translate(64 150)"><rect x="0" y="0" width="102" height="62" rx="5" fill="#111"/><rect x="6" y="6" width="90" height="50" rx="2" fill="#2a2a2a"/><rect x="-10" y="62" width="122" height="9" rx="3" fill="#333"/></g>` : '';
-  const sparks = poseName(track, t) === 'up' ? `<g stroke="#000" stroke-width="6" stroke-linecap="square" opacity="${clamp(Math.sin((t * 3) % Math.PI))}"><path d="M28 36 L16 24"/><path d="M40 22 L37 8"/><path d="M200 30 L212 18"/><path d="M204 48 L220 46"/></g>` : '';
-  const bubble = poseName(track, t) === 'think' ? `<g fill="#F3F3F3" stroke="#000" stroke-width="4"><rect x="166" y="18" width="9" height="9"/><rect x="182" y="2" width="14" height="14"/><rect x="204" y="-18" width="20" height="20"/></g>` : '';
+  const sparks = poseName(track, t) === 'up' ? `<g stroke="#FF006E" stroke-width="6" stroke-linecap="square" opacity="${clamp(Math.sin((t * 3) % Math.PI))}"><path d="M28 36 L16 24"/><path d="M40 22 L37 8"/><path d="M200 30 L212 18"/><path d="M204 48 L220 46"/></g>` : '';
+  const bubble = poseName(track, t) === 'think' ? `<g fill="#F3F3F3" stroke="#FF006E" stroke-width="4"><rect x="166" y="18" width="9" height="9"/><rect x="182" y="2" width="14" height="14"/><rect x="204" y="-18" width="20" height="20"/></g>` : '';
   f.innerHTML = figure({ R, L: Lm, walk, blink, mouth, look, shake, jump, acc: laptop + sparks + bubble });
 }
 let _T = 0; const T_ABS = () => _T;
