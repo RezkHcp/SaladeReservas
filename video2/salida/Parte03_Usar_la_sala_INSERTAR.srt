@@ -1,0 +1,47 @@
+1
+00:00:04,000 --> 00:00:09,500
+Ya tienes la sala reservada. Ahora, veamos cómo usarla. Tienes tres opciones.
+
+2
+00:00:10,600 --> 00:00:19,862
+Para una reunión en Teams, la sala tiene su propia cuenta: sala punto reuniones. Teams ya está abierto con la sesión iniciada.
+
+3
+00:00:20,200 --> 00:00:25,178
+Solo tienes que invitar a la sala a tu reunión, como a un participante más.
+
+4
+00:00:25,600 --> 00:00:32,380
+Importante: no cierres sesión ni cambies de cuenta. Es una cuenta compartida por toda la sala.
+
+5
+00:00:32,900 --> 00:00:40,072
+Si necesitas trabajar con tu propio ordenador, usa SalaRDP. Ábrelo desde la barra de tareas.
+
+6
+00:00:40,500 --> 00:00:47,019
+SalaRDP te conecta desde la sala a tu PC de trabajo, con todos tus programas y archivos.
+
+7
+00:00:47,400 --> 00:00:51,254
+Escribe tu nombre para buscarte y selecciona tu usuario.
+
+8
+00:00:51,600 --> 00:00:58,798
+También puedes usar las flechas para moverte, Intro para conectar y Escape para empezar de nuevo.
+
+9
+00:00:59,200 --> 00:01:07,208
+Al pulsar «Conectar», Windows te pedirá tu usuario y tu contraseña. Introdúcelos y conecta.
+
+10
+00:01:07,600 --> 00:01:12,029
+Y listo: ya estás en tu PC, en la pantalla grande de la sala.
+
+11
+00:01:12,600 --> 00:01:22,698
+Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte.
+
+12
+00:01:23,200 --> 00:01:29,614
+Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala.
