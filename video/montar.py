@@ -61,13 +61,15 @@ open('salida/Tutorial_Sala_Reuniones_HCP.srt', 'w', encoding='utf-8').write('\n'
 ta, tb = rel('tabStart') - 0.45, rel('tabEnd')
 inputs = ['-ss', f'{B:.3f}', '-t', f'{T:.3f}', '-i', 'build/raw.mp4', '-i', 'build/musica2.wav']
 for n, _ in voices: inputs += ['-i', f'voz/{n}.mp3']
+inputs += ['-loop', '1', '-framerate', '30', '-i', 'build/tablet_marco.png']   # marco de tablet (esquinas redondeadas, cámara y soporte)
+MARCO = len(voices) + 2
 fc = [
     # tablet: se reduce y se enmarca como un dispositivo sobre fondo claro
     f'[0:v]split=2[v0][v1]',
-    f'[v1]scale=1552:873,pad=1552+56:873+56:28:28:color=0x111111[tab]',
+    f'[v1]scale=1552:873[tab]',
     f'color=c=0xE9E9E9:s=1920x1080:r=30:d={T:.3f}[bg]',
-    f'[bg][tab]overlay=(W-w)/2:(H-h)/2-8[dev]',
-    f'[dev]drawbox=x=(1920-1608)/2-2:y=(1080-929)/2-10:w=1612:h=933:color=0x000000@0.12:t=2[devb]',
+    f'[bg][tab]overlay=184:95[dev]',
+    f'[dev][{MARCO}:v]overlay=0:0:shortest=1[devb]',
     f"[v0][devb]overlay=0:0:enable='between(t,{ta:.3f},{tb:.3f})'[vt]",
     f'[vt]split=3[p1][p2][p3]',
     f'[p1]trim=0:{S1:.3f},setpts=PTS-STARTPTS[q1]',

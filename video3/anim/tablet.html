@@ -6,7 +6,10 @@ body{background:#F3F3F3}
 #dots{position:absolute;inset:0;background-image:radial-gradient(#d6d6d6 1.2px,transparent 1.3px);background-size:24px 24px}
 #world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 .abs{position:absolute}
-#scr{position:absolute;left:980px;top:470px;width:320px;height:180px;background:url("../build/tab_screen.png") center/100% 100%;outline:5.8px solid #111;overflow:hidden}
+#bez{position:absolute;left:971.75px;top:461.75px;width:336.49px;height:196.49px;background:#111;border-radius:9.48px;box-shadow:0 2.89px 6.19px rgba(0,0,0,.25)}
+#cam{position:absolute;left:1138.76px;top:464.64px;width:2.47px;height:2.47px;border-radius:50%;background:#3a3a3a}
+.clip{position:absolute;background:#000;width:20.62px;height:7.42px;top:655.36px}
+#scr{position:absolute;left:980px;top:470px;width:320px;height:180px;background:url("../build/tab_screen.png") center/100% 100%;border-radius:0.82px;overflow:hidden}
 .q{position:absolute;font-family:"Px Grotesk";color:#FF006E;font-size:120px;line-height:1;transform-origin:50% 80%}
 #end{position:absolute;inset:0;background:url("../build/tab_frame.png");opacity:0}
 .rip{position:absolute;border-radius:50%;border:3px solid #6B35FF}
@@ -15,12 +18,12 @@ body{background:#F3F3F3}
   <svg class="abs" style="left:0;top:0" width="1920" height="1080">
     <line x1="300" y1="962" x2="1620" y2="962" stroke="#000" stroke-width="3" opacity=".15"/>
     <!-- soporte de la tablet -->
-    <path d="M1140 656 V694 M1112 694 H1168" stroke="#000" stroke-width="12" stroke-linecap="square" fill="none"/>
+    <path d="M1110 688 H1190" stroke="#000" stroke-width="10" stroke-linecap="square"/><path d="M1162 686 L1140 600" stroke="#000" stroke-width="9" stroke-linecap="square"/>
     <!-- mostrador: tablero + cuerpo con chaflán (mismo lenguaje que el personaje) -->
     <rect x="880" y="694" width="520" height="34" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
     <path d="M960 728 H1360 V958 H920 V768 Z" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
   </svg>
-  <div id="scr"><div id="rip" class="rip"></div></div>
+  <div class="clip" style="left:992.37px"></div><div class="clip" style="left:1267.01px"></div><div id="bez"></div><div id="cam"></div><div id="scr"><div id="rip" class="rip"></div></div>
   <div id="fig" class="abs"></div>
   <div id="qs"></div>
 </div>
