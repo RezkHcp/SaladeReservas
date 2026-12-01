@@ -1,0 +1,7 @@
+1
+00:00:00,800 --> 00:00:07,998
+Llega la hora de tu reunión y entras en la sala: una mesa grande y una pantalla conectada al ordenador de la sala.
+
+2
+00:00:08,300 --> 00:00:10,404
+¿Y ahora, por dónde empiezo?
