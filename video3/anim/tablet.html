@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>Datum · tablet</title>
+<style>
+@font-face{font-family:"Px Grotesk";src:url("../../video/site/assets/fonts/PxGrotesk-Regular.otf")}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{background:#F3F3F3}
+#dots{position:absolute;inset:0;background-image:radial-gradient(#d6d6d6 1.2px,transparent 1.3px);background-size:24px 24px}
+#world{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.abs{position:absolute}
+#scr{position:absolute;left:980px;top:470px;width:320px;height:180px;background:url("../build/tab_screen.png") center/100% 100%;outline:5.8px solid #111;overflow:hidden}
+.q{position:absolute;font-family:"Px Grotesk";color:#FF006E;font-size:120px;line-height:1;transform-origin:50% 80%}
+#end{position:absolute;inset:0;background:url("../build/tab_frame.png");opacity:0}
+.rip{position:absolute;border-radius:50%;border:3px solid #6B35FF}
+</style></head><body><div id="dots"></div>
+<div id="world">
+  <svg class="abs" style="left:0;top:0" width="1920" height="1080">
+    <line x1="300" y1="962" x2="1620" y2="962" stroke="#000" stroke-width="3" opacity=".15"/>
+    <!-- soporte de la tablet -->
+    <path d="M1140 656 V694 M1112 694 H1168" stroke="#000" stroke-width="12" stroke-linecap="square" fill="none"/>
+    <!-- mostrador: tablero + cuerpo con chaflán (mismo lenguaje que el personaje) -->
+    <rect x="880" y="694" width="520" height="34" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
+    <path d="M960 728 H1360 V958 H920 V768 Z" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
+  </svg>
+  <div id="scr"><div id="rip" class="rip"></div></div>
+  <div id="fig" class="abs"></div>
+  <div id="qs"></div>
+</div>
+<div id="end"></div>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const back = x => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const POSES = {
+  idle:   { R: [10, 2],   L: [10, 2] },
+  wave:   { R: [150, 160], L: [12, 4] },
+  point:  { R: [95, 92],  L: [14, 6] },
+  pointL: { R: [14, 6],   L: [95, 92] },
+  up:     { R: [150, 168], L: [150, 168] },
+  think:  { R: [35, 175], L: [20, 40] },
+  no:     { R: [40, 178], L: [12, 4] },
+  type:   { R: [35, -45], L: [35, -45] },
+  hips:   { R: [40, -40], L: [40, -40] },
+  shrug:  { R: [62, 150], L: [62, 150] },
+  tap:    { R: [118, 105], L: [10, 2] },
+  scratch:{ R: [150, 235], L: [10, 2] },
+};
+function armPath(sx, sy, a, b, side) {
+  const r = d => d * Math.PI / 180, s = side;
+  const ex = sx + s * Math.sin(r(a)) * 40, ey = sy + Math.cos(r(a)) * 40;
+  const hx = ex + s * Math.sin(r(b)) * 36, hy = ey + Math.cos(r(b)) * 36;
+  return [`M${sx} ${sy} L${ex.toFixed(1)} ${ey.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`, hx, hy];
+}
+function legPath(hx, hy, a, k, side) {
+  const r = d => d * Math.PI / 180;
+  const kx = hx + side * Math.sin(r(a)) * 27, ky = hy + Math.cos(r(a)) * 27;
+  const fx = kx + side * Math.sin(r(a - k)) * 27, fy = ky + Math.cos(r(a - k)) * 27;
+  return `M${hx} ${hy} L${kx.toFixed(1)} ${ky.toFixed(1)} L${fx.toFixed(1)} ${fy.toFixed(1)} L${(fx + side * 9).toFixed(1)} ${fy.toFixed(1)}`;
+}
+// Personaje geométrico: cabeza con chaflán, ojos en «^», torso con hombros en trapecio. Trazo negro 14, esquinas en ángulo.
+const INK = '#000', FILL = '#F3F3F3', ACC = '#FF006E';
+function figure(st) {
+  const bob = st.walk != null ? Math.abs(Math.sin(st.walk * Math.PI)) * -5 : st.bob || 0;
+  const look = (st.look || 0) * 6 + (st.shake ? Math.sin(st.shake * 26) * 7 : 0);
+  const [rA] = armPath(166, 136 + bob, st.R[0], st.R[1], 1);
+  const [lA] = armPath(64, 136 + bob, st.L[0], st.L[1], -1);
+  let legs;
+  if (st.walk != null) {
+    const w = Math.sin(st.walk * Math.PI * 2) * 24;
+    legs = [legPath(100, 204 + bob, w, Math.max(0, w) * .8, -1), legPath(130, 204 + bob, -w, Math.max(0, -w) * .8, 1)];
+  } else if (st.jump) {
+    legs = [legPath(100, 204 + bob, 22, 30, -1), legPath(130, 204 + bob, 22, 30, 1)];
+  } else legs = [legPath(100, 204 + bob, 3, 0, -1), legPath(130, 204 + bob, 3, 0, 1)];
+  const bl = clamp(1 - (st.blink || 0));
+  // ojos: «^» felices; «–» cuando niega
+  const eye = (cx) => st.mouth === 'flat'
+    ? `<path d="M${cx - 9 + look} ${60 + bob} H${cx + 9 + look}" stroke="${INK}" stroke-width="8" stroke-linecap="square"/>`
+    : `<path d="M${cx - 9 + look} ${60 + bob} L${cx + look} ${60 + bob - 11 * bl} L${cx + 9 + look} ${60 + bob}" fill="none" stroke="${INK}" stroke-width="8" stroke-linejoin="round" stroke-linecap="square"/>`;
+  const acc = st.acc || '';
+  return `<svg viewBox="0 0 240 270" width="100%" height="100%" style="overflow:visible">
+    <ellipse cx="115" cy="262" rx="${st.jump ? 36 : 52}" ry="7" fill="#000" opacity=".12"/>
+    <g fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="miter" stroke-linecap="square">${legs.map(d => `<path d="${d}"/>`).join('')}</g>
+    <g fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="miter" stroke-linecap="square">${[lA, rA].map(d => `<path d="${d}"/>`).join('')}</g>
+    <path d="M87 ${112 + bob} H143 L159 ${128 + bob} V${204 + bob} H71 V${128 + bob} Z" fill="${FILL}" stroke="${INK}" stroke-width="14" stroke-linejoin="miter"/>
+    <path d="M93 ${14 + bob} H159 V${86 + bob} H71 V${36 + bob} Z" fill="${FILL}" stroke="${INK}" stroke-width="14" stroke-linejoin="miter"/>
+    ${eye(100)}${eye(130)}
+    ${acc}</svg>`;
+}
+// Línea de tiempo de poses: [t, pose, opciones]
+function poseAt(track, t) {
+  let i = 0; while (i + 1 < track.length && track[i + 1][0] <= t) i++;
+  const cur = track[i], prev = track[Math.max(0, i - 1)];
+  const k = ease((t - cur[0]) / .35);
+  const A = POSES[prev[1]], B = POSES[cur[1]];
+  const mix = s => [lerp(A[s][0], B[s][0], k), lerp(A[s][1], B[s][1], k)];
+  return { R: mix('R'), L: mix('L'), o: cur[2] || {}, since: t - cur[0] };
+}
+
+
+function poseName(track, t) { let i = 0; while (i + 1 < track.length && track[i + 1][0] <= t) i++; return track[i][1]; }
+// ---- tiempos ----
+const V = { v01: 1.0, v02: 5.4 };
+const Z0 = 6.4, Z1 = 8.4, TOTAL = 8.8;
+window.TIMES = { V, TOTAL };
+const QS = [[2.4, 700, 250, -12], [3.5, 900, 200, 10], [3.9, 590, 170, -6]];
+$('qs').innerHTML = QS.map((q, i) => `<div class="q" id="q${i}" style="left:${q[1]}px;top:${q[2]}px">?</div>`).join('');
+const FX0 = 64, FY0 = 150;
+window.render = function (t) {
+  // Datum
+  const track = [[-99, 'idle'], [2.2, 'scratch'], [3.4, 'shrug'], [4.8, 'scratch'], [5.6, 'tap'], [7.4, 'idle']];
+  const p = poseAt(track, t), name = poseName(track, t);
+  const s = 2.2, W = 240 * s, H = 270 * s;
+  let x = 790, walk = null;
+  if (t < 1.8) { const k = seg(t, 0, 1.8); x = lerp(-250, 790, easeOut(k)); walk = k < .97 ? t * 2.2 : null; }
+  let R = p.R, L = p.L;
+  if (name === 'scratch') R = [R[0], R[1] + Math.sin(t * 14) * 12];          // se rasca la cabeza
+  if (name === 'shrug') { R = [R[0] + Math.sin(t * 9) * 4, R[1]]; L = [L[0] + Math.sin(t * 9) * 4, L[1]]; }
+  const tap = t > 5.95 && t < 6.15;
+  if (name === 'tap') R = [R[0] - (tap ? 4 : 0), R[1] + (tap ? 8 : 0)];
+  const bp = t % 3.3, blink = bp < .12 ? Math.sin(bp / .12 * Math.PI) : 0;
+  const look = t > 1.8 ? 1 : 0;
+  const f = $('fig'); f.style.left = (x - W / 2) + 'px'; f.style.top = (962 - 262 * s) + 'px'; f.style.width = W + 'px'; f.style.height = H + 'px';
+  f.innerHTML = figure({ R, L, walk, blink, look, mouth: 'smile' });
+  // interrogaciones
+  QS.forEach((q, i) => {
+    const k = back(seg(t, q[0], q[0] + .45)), out = ease(seg(t, 5.5, 5.9));
+    const e = $('q' + i); e.style.opacity = t > q[0] ? clamp(k) * (1 - out) : 0;
+    e.style.transform = `translateY(${Math.sin(t * 3 + i) * 8 - out * 40}px) rotate(${q[3] + Math.sin(t * 2.5 + i) * 6}deg) scale(${k})`;
+  });
+  // toque en la pantalla
+  const rk = seg(t, 6.0, 6.6), rip = $('rip');
+  rip.style.opacity = t > 6.0 && t < 6.6 ? 1 - rk : 0;
+  const rr = 8 + rk * 60; rip.style.width = rip.style.height = 2 * rr + 'px'; rip.style.left = (FX0 - rr) + 'px'; rip.style.top = (FY0 - rr) + 'px';
+  // cámara: zoom hasta que la pantalla de la tablet coincide con el encuadre del vídeo de la tablet
+  const kz = ease(seg(t, Z0, Z1)), K = 1552 / 320;
+  const sc = Math.exp(lerp(0, Math.log(K), kz));
+  const tx = lerp(0, 184 - 980 * K, (sc - 1) / (K - 1)), ty = lerp(0, 95 - 470 * K, (sc - 1) / (K - 1));
+  $('world').style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
+  $('dots').style.opacity = 1 - kz;
+  const c = Math.round(lerp(243, 232, kz)); document.body.style.background = `rgb(${c},${c},${c})`;
+  $('end').style.opacity = seg(t, Z1 - .1, Z1 + .2);
+};
+window.ready = (async () => { await document.fonts.ready; await new Promise(r => { const i = new Image(); i.onload = r; i.src = '../build/tab_screen.png'; }); window.render(0); return true; })();
+</script></body></html>

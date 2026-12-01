@@ -1,0 +1,7 @@
+1
+00:00:01,000 --> 00:00:05,037
+¿Llegas a la sala y no sabes cómo funciona la tablet de la puerta?
+
+2
+00:00:05,400 --> 00:00:08,500
+No te preocupes: vamos a verlo paso a paso.
