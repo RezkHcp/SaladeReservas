@@ -420,9 +420,8 @@ function renderFig(t) {
   // Intro: entra caminando desde la izquierda hasta el centro-izquierda, después se va a su sitio
   if (t < S.intro[0]) vis = 0;
   else if (t < S.intro[1]) {
-    const k = seg(t, S.intro[0], S.intro[0] + 1.3);
-    x = lerp(-300, 330, easeOut(k)); y = 430; s = 1.9;
-    if (k < 1) walk = (t - S.intro[0]) * 2.2;
+    // ya está en la sala (viene de la escena anterior): aparece quieto con un fundido y saluda
+    x = 330; y = 430; s = 1.9; vis = seg(t, S.intro[0], S.intro[0] + .5);
     if (t > S.intro[1] - .6) { const k2 = ease(seg(t, S.intro[1] - .6, S.intro[1] + .5)); x = lerp(330, FX, k2); y = lerp(430, FY, k2); s = lerp(1.9, FS, k2); walk = (t - S.intro[1]) * 2.2; }
   } else if (t < S.intro[1] + .5) { const k2 = ease(seg(t, S.intro[1] - .6, S.intro[1] + .5)); x = lerp(330, FX, k2); y = lerp(430, FY, k2); s = lerp(1.9, FS, k2); walk = (t - S.intro[1]) * 2.2; }
   if (T_ABS() >= OUTRO + P0) vis = 0;

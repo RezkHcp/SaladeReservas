@@ -1,0 +1,103 @@
+1
+00:00:01,102 --> 00:00:11,043
+Reservar la sala de reuniones de HCP es rápido y sencillo. Te enseñamos a hacerlo desde el ordenador y desde la tablet de la sala.
+
+2
+00:00:15,047 --> 00:00:21,698
+Desde el ordenador, entra en HCP Tools y pulsa «Reservar sala de reuniones».
+
+3
+00:00:22,453 --> 00:00:28,738
+Verás al instante si la sala está libre u ocupada, y las próximas reuniones del día.
+
+4
+00:00:30,769 --> 00:00:42,383
+Pulsa «Reservar». Escribe el título de la reunión y elige el día, la duración y la hora de inicio. Solo aparecen las horas disponibles.
+
+5
+00:00:43,140 --> 00:00:49,267
+Confirma, y listo. Si te has equivocado, puedes cancelarla en ese mismo momento.
+
+6
+00:00:53,985 --> 00:01:00,399
+Con el calendario puedes consultar la ocupación de cualquier día y reservar directamente en él.
+
+7
+00:01:12,950 --> 00:01:16,987
+¿Llegas a la sala y no sabes cómo funciona la tablet de la puerta?
+
+8
+00:01:17,350 --> 00:01:20,450
+No te preocupes: vamos a verlo paso a paso.
+
+9
+00:01:20,554 --> 00:01:25,479
+En la puerta de la sala, la tablet muestra el estado en tiempo real.
+
+10
+00:01:25,855 --> 00:01:34,281
+Pulsa «Reservar», escribe con el teclado en pantalla, busca tu nombre y elige la hora. El proceso es el mismo.
+
+11
+00:01:46,390 --> 00:01:52,753
+Si terminas antes de tiempo, pulsa «Fin de ocupación» para liberar la sala a tus compañeros.
+
+12
+00:01:58,450 --> 00:02:05,648
+Llega la hora de tu reunión y entras en la sala: una mesa grande y una pantalla conectada al ordenador de la sala.
+
+13
+00:02:05,950 --> 00:02:08,054
+¿Y ahora, por dónde empiezo?
+
+14
+00:02:10,350 --> 00:02:15,850
+Ya tienes la sala reservada. Ahora, veamos cómo usarla. Tienes tres opciones.
+
+15
+00:02:16,950 --> 00:02:26,212
+Para una reunión en Teams, la sala tiene su propia cuenta: sala punto reuniones. Teams ya está abierto con la sesión iniciada.
+
+16
+00:02:26,550 --> 00:02:31,528
+Solo tienes que invitar a la sala a tu reunión, como a un participante más.
+
+17
+00:02:31,950 --> 00:02:38,730
+Importante: no cierres sesión ni cambies de cuenta. Es una cuenta compartida por toda la sala.
+
+18
+00:02:39,250 --> 00:02:46,422
+Si necesitas trabajar con tu propio ordenador, usa SalaRDP. Ábrelo desde la barra de tareas.
+
+19
+00:02:46,850 --> 00:02:53,369
+SalaRDP te conecta desde la sala a tu PC de trabajo, con todos tus programas y archivos.
+
+20
+00:02:53,750 --> 00:02:57,604
+Escribe tu nombre para buscarte y selecciona tu usuario.
+
+21
+00:02:57,950 --> 00:03:05,148
+También puedes usar las flechas para moverte, Intro para conectar y Escape para empezar de nuevo.
+
+22
+00:03:05,550 --> 00:03:13,558
+Al pulsar «Conectar», Windows te pedirá tu usuario y tu contraseña. Introdúcelos y conecta.
+
+23
+00:03:13,950 --> 00:03:18,379
+Y listo: ya estás en tu PC, en la pantalla grande de la sala.
+
+24
+00:03:18,950 --> 00:03:29,048
+Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte.
+
+25
+00:03:29,550 --> 00:03:35,964
+Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala.
+
+26
+00:03:39,213 --> 00:03:43,408
+Sala de reuniones HCP. Reserva y reúnete.
