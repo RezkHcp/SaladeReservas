@@ -9,20 +9,20 @@ body{background:#F3F3F3}
 #bez{position:absolute;left:971.75px;top:461.75px;width:336.49px;height:196.49px;background:#111;border-radius:9.48px;box-shadow:0 2.89px 6.19px rgba(0,0,0,.25)}
 #cam{position:absolute;left:1138.76px;top:464.64px;width:2.47px;height:2.47px;border-radius:50%;background:#3a3a3a}
 .clip{position:absolute;background:#000;width:20.62px;height:7.42px;top:655.36px}
-#scr{position:absolute;left:1000px;top:230px;width:560px;height:315px;background:url("../../video2/ref/fondo.webp") center/cover;outline:12px solid #111;overflow:hidden}
+#scr{position:absolute;left:570px;top:230px;width:560px;height:315px;background:url("../../video2/ref/fondo.webp") center/cover;outline:12px solid #111;overflow:hidden}
 .q{position:absolute;font-family:"Px Grotesk";color:#FF006E;font-size:120px;line-height:1;transform-origin:50% 80%}
 #end{position:absolute;inset:0;background:url("../../video2/ref/fondo.webp") center/cover;opacity:0}
 .rip{position:absolute;border-radius:50%;border:3px solid #6B35FF}
 </style></head><body><div id="dots"></div>
 <div id="world">
-  <svg class="abs" style="left:0;top:0" width="1920" height="1080">
+  <svg class="abs" style="left:0;top:0" width="1920" height="1080"><g id="room" transform="translate(-430 0)">
     <line x1="60" y1="962" x2="1860" y2="962" stroke="#000" stroke-width="3" opacity=".15"/>
     <!-- carro de la pantalla -->
     <path d="M1280 560 V826 M1196 680 H1364" stroke="#000" stroke-width="12" stroke-linecap="square" fill="none"/>
     <!-- cámara -->
     <rect x="1252" y="200" width="56" height="22" fill="#000"/>
     <!-- sillas del fondo (detrás de la mesa) -->
-    <path d="M1090.5 622.0 V737.5 M1090.5 694.0 H1129.5 V737.5" fill="none" stroke="#000" stroke-width="13.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M1457.5 622.0 V737.5 M1457.5 694.0 H1418.5 V737.5" fill="none" stroke="#000" stroke-width="13.8" stroke-linecap="square" stroke-linejoin="miter"/>
+    <g transform="translate(1095.3 733.5) scale(1.102 1.102)" fill="#F3F3F3" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M-14 -50 L-22 -118 Q-23 -128 -13 -129 L-3 -130 Q6 -130 6 -121 L10 -52"/><path d="M-8 -58 H40 Q46 -58 46 -52 V-48 Q46 -44 40 -44 H-8 Q-14 -44 -14 -50 V-52 Q-14 -58 -8 -58 Z"/><path d="M2 -58 V-74 H30 V-58" fill="none"/><path d="M16 -44 V-14" fill="none" stroke-width="7"/><path d="M-6 -12 H38" fill="none" stroke-width="7"/><circle cx="-4" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="16" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="36" cy="-4" r="5" fill="#000" stroke="none"/></g><g transform="translate(1455.1 733.5) scale(-1.102 1.102)" fill="#F3F3F3" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M-14 -50 L-22 -118 Q-23 -128 -13 -129 L-3 -130 Q6 -130 6 -121 L10 -52"/><path d="M-8 -58 H40 Q46 -58 46 -52 V-48 Q46 -44 40 -44 H-8 Q-14 -44 -14 -50 V-52 Q-14 -58 -8 -58 Z"/><path d="M2 -58 V-74 H30 V-58" fill="none"/><path d="M16 -44 V-14" fill="none" stroke-width="7"/><path d="M-6 -12 H38" fill="none" stroke-width="7"/><circle cx="-4" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="16" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="36" cy="-4" r="5" fill="#000" stroke="none"/></g>
     <!-- mesa rectangular larga, en perspectiva hacia la pantalla -->
     <path d="M1185 640 H1375 L1600 880 H900 Z" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
     <path d="M900 880 V904 H1600 V880" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
@@ -30,7 +30,8 @@ body{background:#F3F3F3}
     <!-- altavoz de conferencias -->
     <ellipse cx="1280" cy="770" rx="62" ry="15" fill="#000"/><ellipse cx="1280" cy="766" rx="42" ry="8" fill="#F3F3F3"/>
     <!-- sillas de los lados -->
-    <path d="M987.3 677.7 V830.1 M987.3 772.7 H1038.8 V830.1" fill="none" stroke="#000" stroke-width="14.9" stroke-linecap="square" stroke-linejoin="miter"/><path d="M1541.5 677.7 V830.1 M1541.5 772.7 H1490.0 V830.1" fill="none" stroke="#000" stroke-width="14.9" stroke-linecap="square" stroke-linejoin="miter"/><path d="M884.1 733.4 V922.8 M884.1 851.4 H948.1 V922.8" fill="none" stroke="#000" stroke-width="16.1" stroke-linecap="square" stroke-linejoin="miter"/><path d="M1625.5 733.4 V922.8 M1625.5 851.4 H1561.5 V922.8" fill="none" stroke="#000" stroke-width="16.1" stroke-linecap="square" stroke-linejoin="miter"/>
+    <g transform="translate(985.5 831.2) scale(1.425 1.425)" fill="#F3F3F3" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M-14 -50 L-22 -118 Q-23 -128 -13 -129 L-3 -130 Q6 -130 6 -121 L10 -52"/><path d="M-8 -58 H40 Q46 -58 46 -52 V-48 Q46 -44 40 -44 H-8 Q-14 -44 -14 -50 V-52 Q-14 -58 -8 -58 Z"/><path d="M2 -58 V-74 H30 V-58" fill="none"/><path d="M16 -44 V-14" fill="none" stroke-width="7"/><path d="M-6 -12 H38" fill="none" stroke-width="7"/><circle cx="-4" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="16" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="36" cy="-4" r="5" fill="#000" stroke="none"/></g><g transform="translate(1544.5 831.2) scale(-1.425 1.425)" fill="#F3F3F3" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M-14 -50 L-22 -118 Q-23 -128 -13 -129 L-3 -130 Q6 -130 6 -121 L10 -52"/><path d="M-8 -58 H40 Q46 -58 46 -52 V-48 Q46 -44 40 -44 H-8 Q-14 -44 -14 -50 V-52 Q-14 -58 -8 -58 Z"/><path d="M2 -58 V-74 H30 V-58" fill="none"/><path d="M16 -44 V-14" fill="none" stroke-width="7"/><path d="M-6 -12 H38" fill="none" stroke-width="7"/><circle cx="-4" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="16" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="36" cy="-4" r="5" fill="#000" stroke="none"/></g><g transform="translate(875.7 929.0) scale(1.748 1.748)" fill="#F3F3F3" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M-14 -50 L-22 -118 Q-23 -128 -13 -129 L-3 -130 Q6 -130 6 -121 L10 -52"/><path d="M-8 -58 H40 Q46 -58 46 -52 V-48 Q46 -44 40 -44 H-8 Q-14 -44 -14 -50 V-52 Q-14 -58 -8 -58 Z"/><path d="M2 -58 V-74 H30 V-58" fill="none"/><path d="M16 -44 V-14" fill="none" stroke-width="7"/><path d="M-6 -12 H38" fill="none" stroke-width="7"/><circle cx="-4" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="16" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="36" cy="-4" r="5" fill="#000" stroke="none"/></g><g transform="translate(1633.9 929.0) scale(-1.748 1.748)" fill="#F3F3F3" stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M-14 -50 L-22 -118 Q-23 -128 -13 -129 L-3 -130 Q6 -130 6 -121 L10 -52"/><path d="M-8 -58 H40 Q46 -58 46 -52 V-48 Q46 -44 40 -44 H-8 Q-14 -44 -14 -50 V-52 Q-14 -58 -8 -58 Z"/><path d="M2 -58 V-74 H30 V-58" fill="none"/><path d="M16 -44 V-14" fill="none" stroke-width="7"/><path d="M-6 -12 H38" fill="none" stroke-width="7"/><circle cx="-4" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="16" cy="-4" r="5" fill="#000" stroke="none"/><circle cx="36" cy="-4" r="5" fill="#000" stroke="none"/></g>
+  </g>
   </svg>
   <div id="scr"><div id="rip" class="rip"></div></div>
   <div id="fig" class="abs"></div>
@@ -73,6 +74,10 @@ function legPath(hx, hy, a, k, side) {
 }
 // Personaje geométrico: cabeza con chaflán, ojos en «^», torso con hombros en trapecio. Trazo negro 14, esquinas en ángulo.
 const INK = '#000', FILL = '#F3F3F3', ACC = '#FF006E';
+// Chaleco: color del chaleco y del símbolo HCP+ (sin chaleco si VEST es null)
+const VESTS = { lima: ['#D8FF00', '#000'], negro: ['#000', '#D8FF00'], rosa: ['#FF006E', '#fff'], blanco: ['#fff', '#000'] };
+const VEST = VESTS[new URLSearchParams(location.search).get('chaleco')] || null;
+const PLUS = `<g><path d="M 1399.296875 615.910156 L 1321.59375 615.910156 L 1321.59375 596.523438 L 1399.296875 596.523438 Z M 1399.296875 615.910156 "/><path d="M 1399.296875 674.25 L 1379.867188 674.25 L 1379.867188 596.523438 L 1399.296875 596.523438 Z M 1399.296875 674.25 "/><path d="M 1467.269531 596.523438 L 1398.589844 596.523438 L 1412.480469 610.296875 C 1416.109375 613.894531 1421.007812 615.910156 1426.113281 615.910156 L 1467.269531 615.910156 Z M 1467.269531 596.523438 "/><path d="M 1399.292969 528.652344 L 1379.871094 528.652344 L 1379.871094 569.785156 C 1379.871094 574.921875 1381.910156 579.847656 1385.542969 583.476562 L 1399.292969 597.230469 Z M 1399.292969 528.652344 "/></g>`;
 function figure(st) {
   const bob = st.walk != null ? Math.abs(Math.sin(st.walk * Math.PI)) * -5 : st.bob || 0;
   const look = (st.look || 0) * 6 + (st.shake ? Math.sin(st.shake * 26) * 7 : 0);
@@ -97,6 +102,10 @@ function figure(st) {
     <g fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="miter" stroke-linecap="square">${[lA, rA].map(d => `<path d="${d}"/>`).join('')}</g>
     <path d="M87 ${112 + bob} H143 L159 ${128 + bob} V${204 + bob} H71 V${128 + bob} Z" fill="${FILL}" stroke="${INK}" stroke-width="14" stroke-linejoin="miter"/>
     <path d="M93 ${14 + bob} H159 V${86 + bob} H71 V${36 + bob} Z" fill="${FILL}" stroke="${INK}" stroke-width="14" stroke-linejoin="miter"/>
+    ${VEST ? `<path d="M78 ${128 + bob} L92 ${119 + bob} H106 L115 ${146 + bob} L124 ${119 + bob} H138 L152 ${128 + bob} V${197 + bob} H78 Z" fill="${VEST[0]}"/>
+      <path d="M115 ${146 + bob} V${197 + bob}" stroke="${VEST[0] === '#000' ? '#444' : '#000'}" stroke-width="3"/>
+      <g transform="translate(124 ${158 + bob}) scale(.15) translate(-1321.59 -528.65)" fill="${VEST[1]}"><g fill="${VEST[1]}">${PLUS}</g></g>
+      <path d="M87 ${112 + bob} H143 L159 ${128 + bob} V${204 + bob} H71 V${128 + bob} Z" fill="none" stroke="${INK}" stroke-width="14" stroke-linejoin="miter"/>` : ''}
     ${eye(100)}${eye(130)}
     ${acc}</svg>`;
 }
@@ -116,7 +125,7 @@ function poseName(track, t) { let i = 0; while (i + 1 < track.length && track[i 
 const V = { v01: 0.8, v02: 8.3 };
 const Z0 = 9.8, Z1 = 11.6, TOTAL = 12.2;
 window.TIMES = { V, TOTAL };
-const QS = [[4.0, 1610, 190, -12], [5.6, 1790, 150, 10], [6.2, 1480, 150, -6], [8.3, 1700, 70, 4]];
+const QS = [[4.0, 1180, 190, -12], [5.6, 1360, 150, 10], [6.2, 1050, 150, -6], [8.3, 1270, 70, 4]];
 $('qs').innerHTML = QS.map((q, i) => `<div class="q" id="q${i}" style="left:${q[1]}px;top:${q[2]}px">?</div>`).join('');
 const FX0 = 64, FY0 = 150;
 window.render = function (t) {
@@ -124,8 +133,8 @@ window.render = function (t) {
   const track = [[-99, 'idle'], [3.8, 'scratch'], [5.4, 'shrug'], [6.8, 'scratch'], [8.2, 'shrug'], [9.1, 'pointL'], [11, 'idle']];
   const p = poseAt(track, t), name = poseName(track, t);
   const s = 2.0, W = 240 * s, H = 270 * s;
-  let x = 1740, walk = null;
-  if (t < 3.0) { const k = seg(t, .3, 3.0); x = lerp(2250, 1740, easeOut(k)); walk = k > 0 && k < .97 ? t * 2.2 : null; }
+  let x = 1310, walk = null;
+  if (t < 3.0) { const k = seg(t, .3, 3.0); x = lerp(2150, 1310, easeOut(k)); walk = k > 0 && k < .97 ? t * 2.2 : null; }
   let R = p.R, L = p.L;
   if (name === 'scratch') R = [R[0], R[1] + Math.sin(t * 14) * 12];          // se rasca la cabeza
   if (name === 'shrug') { R = [R[0] + Math.sin(t * 9) * 4, R[1]]; L = [L[0] + Math.sin(t * 9) * 4, L[1]]; }
@@ -148,7 +157,7 @@ window.render = function (t) {
   // cámara: zoom hasta que la pantalla de la tablet coincide con el encuadre del vídeo de la tablet
   const kz = ease(seg(t, Z0, Z1)), K = 1920 / 560;
   const sc = Math.exp(lerp(0, Math.log(K), kz));
-  const tx = lerp(0, -1000 * K, (sc - 1) / (K - 1)), ty = lerp(0, -230 * K, (sc - 1) / (K - 1));
+  const tx = lerp(0, -570 * K, (sc - 1) / (K - 1)), ty = lerp(0, -230 * K, (sc - 1) / (K - 1));
   $('world').style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
   $('dots').style.opacity = 1 - kz;
   const c = 243; document.body.style.background = `rgb(${c},${c},${c})`;
