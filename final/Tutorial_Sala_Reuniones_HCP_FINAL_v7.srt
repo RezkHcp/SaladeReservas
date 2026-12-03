@@ -1,0 +1,123 @@
+1
+00:00:01,004 --> 00:00:10,041
+Reservar la sala de reuniones de HCP es rápido y sencillo. Te enseñamos a hacerlo desde el ordenador y desde la tablet de la sala.
+
+2
+00:00:13,666 --> 00:00:23,345
+Desde el ordenador, abre el navegador y entra en HCP Tools desde la barra de favoritos. Si no lo tienes guardado, pídeselo a IT.
+
+3
+00:00:23,670 --> 00:00:27,174
+Después, pulsa «Reservar sala de reuniones».
+
+4
+00:00:28,678 --> 00:00:34,391
+Verás al instante si la sala está libre u ocupada, y las próximas reuniones del día.
+
+5
+00:00:36,217 --> 00:00:47,629
+Pulsa «Reservar sala», en la parte inferior de la pantalla. Escribe el título de la reunión y elige el día, la duración y la hora de inicio. Solo aparecen las horas disponibles.
+
+6
+00:00:50,373 --> 00:00:55,943
+Confirma, y listo. Si te has equivocado, puedes cancelarla en ese mismo momento.
+
+7
+00:01:00,266 --> 00:01:10,918
+Y si más adelante necesitas cancelarla, pulsa tu reunión en la agenda y elige «Cancelar reserva». Para cambiarla, cancélala y vuelve a reservar.
+
+8
+00:01:11,239 --> 00:01:17,070
+Con el calendario puedes consultar la ocupación de cualquier día y reservar directamente en él.
+
+9
+00:01:27,709 --> 00:01:31,379
+¿Llegas a la sala y no sabes cómo funciona la tablet de la puerta?
+
+10
+00:01:31,709 --> 00:01:34,527
+No te preocupes: vamos a verlo paso a paso.
+
+11
+00:01:34,646 --> 00:01:39,124
+En la puerta de la sala, la tablet muestra el estado en tiempo real.
+
+12
+00:01:39,447 --> 00:01:50,265
+Pulsa «Reservar sala», en la parte inferior de la pantalla. Escribe con el teclado en pantalla, busca tu nombre y elige la hora. El proceso es el mismo.
+
+13
+00:02:01,390 --> 00:02:07,175
+Si terminas antes de tiempo, pulsa «Fin de ocupación» para liberar la sala a tus compañeros.
+
+14
+00:02:12,645 --> 00:02:19,189
+Llega la hora de tu reunión y entras en la sala: una mesa grande y una pantalla conectada al ordenador de la sala.
+
+15
+00:02:19,464 --> 00:02:21,376
+¿Y ahora, por dónde empiezo?
+
+16
+00:02:23,478 --> 00:02:28,478
+Ya tienes la sala reservada. Ahora, veamos cómo usarla. Tienes tres opciones.
+
+17
+00:02:29,478 --> 00:02:37,898
+Para una reunión en Teams, la sala tiene su propia cuenta: sala punto reuniones. Teams ya está abierto con la sesión iniciada.
+
+18
+00:02:38,205 --> 00:02:42,731
+Solo tienes que invitar a la sala a tu reunión, como a un participante más.
+
+19
+00:02:43,115 --> 00:02:49,278
+Importante: no cierres sesión ni cambies de cuenta. Es una cuenta compartida por toda la sala.
+
+20
+00:02:49,751 --> 00:02:56,271
+Si necesitas trabajar con tu propio ordenador, usa SalaRDP. Ábrelo desde la barra de tareas.
+
+21
+00:02:56,660 --> 00:03:02,586
+SalaRDP te conecta desde la sala a tu PC de trabajo, con todos tus programas y archivos.
+
+22
+00:03:02,933 --> 00:03:06,436
+Escribe tu nombre para buscarte y selecciona tu usuario.
+
+23
+00:03:06,751 --> 00:03:13,295
+También puedes usar las flechas para moverte, Intro para conectar y Escape para empezar de nuevo.
+
+24
+00:03:13,660 --> 00:03:22,198
+Al pulsar «Conectar», Windows te pedirá tu usuario y tu contraseña: utiliza las mismas credenciales con las que entras en tu ordenador.
+
+25
+00:03:22,569 --> 00:03:26,595
+Y listo: ya estás en tu PC, en la pantalla grande de la sala.
+
+26
+00:03:26,933 --> 00:03:34,545
+Cuando termines, pulsa la X de la barra superior del escritorio remoto para desconectarte. Volverás a SalaRDP.
+
+27
+00:03:34,842 --> 00:03:44,592
+Después, cierra SalaRDP con la X de la esquina superior derecha para volver al menú principal. Así la sala quedará lista para la siguiente persona.
+
+28
+00:03:44,842 --> 00:03:48,132
+Y recuerda: nunca apagues el ordenador de la sala.
+
+29
+00:03:49,478 --> 00:03:58,658
+Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte.
+
+30
+00:03:59,115 --> 00:04:04,945
+Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala.
+
+31
+00:04:08,022 --> 00:04:11,835
+Sala de reuniones HCP. Reserva y reúnete.

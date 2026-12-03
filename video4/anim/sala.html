@@ -1,6 +1,7 @@
 <!DOCTYPE html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>Datum · sala</title>
 <style>
 @font-face{font-family:"Px Grotesk";src:url("../../video/site/assets/fonts/PxGrotesk-Regular.otf")}
+@font-face{font-family:Mono;src:url("../../video/site/assets/fonts/ibm-plex-mono-latin-400-normal.woff2")}
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
 body{background:#F3F3F3}
 #dots{position:absolute;inset:0;background-image:radial-gradient(#d6d6d6 1.2px,transparent 1.3px);background-size:24px 24px}
@@ -11,6 +12,10 @@ body{background:#F3F3F3}
 .clip{position:absolute;background:#000;width:20.62px;height:7.42px;top:655.36px}
 #scr{position:absolute;left:570px;top:230px;width:560px;height:315px;background:url("../../video2/ref/fondo.webp") center/cover;outline:12px solid #111;overflow:hidden}
 .q{position:absolute;font-family:"Px Grotesk";color:#FF006E;font-size:120px;line-height:1;transform-origin:50% 80%}
+#head{position:absolute;left:100px;top:56px;display:flex;align-items:flex-end;gap:26px;opacity:0}
+#head .n{font-family:"Px Grotesk";font-size:96px;line-height:.8;letter-spacing:-.05em;padding-right:26px;border-right:1px solid #000}
+#head .e{font-family:Mono,monospace;font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:#555;margin-bottom:10px}
+#head .t{font-family:"Px Grotesk";font-size:50px;line-height:1;letter-spacing:-.035em}
 #end{position:absolute;inset:0;background:url("../../video2/ref/fondo.webp") center/cover;opacity:0}
 .rip{position:absolute;border-radius:50%;border:3px solid #6B35FF}
 </style></head><body><div id="dots"></div>
@@ -35,6 +40,7 @@ body{background:#F3F3F3}
   <div id="fig" class="abs"></div>
   <div id="qs"></div>
 </div>
+<div id="head"><div class="n">03</div><div><div class="e">Parte 03 · En la sala</div><div class="t">Cómo usar la sala</div></div></div>
 <div id="end"></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -153,6 +159,9 @@ window.render = function (t) {
   $('dots').style.opacity = 1 - kz;
   const c = 243; document.body.style.background = `rgb(${c},${c},${c})`;
   $('end').style.opacity = seg(t, Z1 - .15, Z1 + .1);
+  // Título de la Parte 03 (sustituye a la cortinilla): entra al empezar y se va antes del zoom
+  const hk = Math.min(easeOut(seg(t, .5, 1.2)), 1 - seg(t, Z0 - .4, Z0 + .1));
+  $('head').style.opacity = hk; $('head').style.transform = `translateY(${(1 - easeOut(seg(t, .5, 1.2))) * 16}px)`;
   // fundido de entrada de la sala
   $('world').style.opacity = seg(t, 0, .4);
 };
