@@ -537,7 +537,7 @@ python3 final/unir.py
   subtítulo arriba); cómo cancelar más tarde (reunión en la agenda → «Cancelar reserva»; para cambiarla, cancelar y reservar de nuevo);
   «utiliza las mismas credenciales con las que entras en tu ordenador»; cómo salir del escritorio remoto (X de la barra superior).
   Los clips de voz anteriores están en `voz/antiguo/` de cada carpeta.
-- **Hecho** (versión `final/Tutorial_Sala_Reuniones_HCP_FINAL_v3.mp4`, 4:13): tras salir del escritorio remoto, cerrar SalaRDP con la X
+- **Hecho** (v4: escena de la sala sin puerta, con mesa rectangular larga, 3 sillas por lado y entrada del personaje por la derecha · v3, 4:13): tras salir del escritorio remoto, cerrar SalaRDP con la X
   de su ventana para volver al menú principal (escritorio de la sala) + aviso «Nunca apagues el ordenador de la sala».
   Corregido un tramo sin música en el vídeo 1 (la pista duraba 2:00 y el vídeo 2:20): `video/montar.py` ahora regenera la música
   si se queda más corta que el vídeo.

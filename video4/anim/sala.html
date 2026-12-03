@@ -16,20 +16,21 @@ body{background:#F3F3F3}
 </style></head><body><div id="dots"></div>
 <div id="world">
   <svg class="abs" style="left:0;top:0" width="1920" height="1080">
-    <line x1="60" y1="902" x2="1860" y2="902" stroke="#000" stroke-width="3" opacity=".15"/>
-    <!-- puerta -->
-    <path d="M150 902 V336 L182 304 H392 V902" fill="none" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
-    <path d="M182 902 V350 H360 V902" fill="none" stroke="#000" stroke-width="5" opacity=".35"/>
+    <line x1="60" y1="962" x2="1860" y2="962" stroke="#000" stroke-width="3" opacity=".15"/>
     <!-- carro de la pantalla -->
-    <path d="M1280 560 V826 M1196 700 H1364 M1150 826 H1410" stroke="#000" stroke-width="12" stroke-linecap="square" fill="none"/>
-    <rect x="1156" y="834" width="16" height="16" fill="#000"/><rect x="1388" y="834" width="16" height="16" fill="#000"/>
+    <path d="M1280 560 V826 M1196 680 H1364" stroke="#000" stroke-width="12" stroke-linecap="square" fill="none"/>
     <!-- cámara -->
     <rect x="1252" y="200" width="56" height="22" fill="#000"/>
-    <!-- mesa -->
-    <path d="M830 712 H1600 L1730 778 H700 Z" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
-    <path d="M742 778 V902 M1688 778 V902" stroke="#000" stroke-width="12" stroke-linecap="square"/>
+    <!-- sillas del fondo (detrás de la mesa) -->
+    <path d="M1090.5 622.0 V737.5 M1090.5 694.0 H1129.5 V737.5" fill="none" stroke="#000" stroke-width="13.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M1457.5 622.0 V737.5 M1457.5 694.0 H1418.5 V737.5" fill="none" stroke="#000" stroke-width="13.8" stroke-linecap="square" stroke-linejoin="miter"/>
+    <!-- mesa rectangular larga, en perspectiva hacia la pantalla -->
+    <path d="M1185 640 H1375 L1600 880 H900 Z" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
+    <path d="M900 880 V904 H1600 V880" fill="#F3F3F3" stroke="#000" stroke-width="12" stroke-linejoin="miter"/>
+    <path d="M930 904 V962 M1570 904 V962" stroke="#000" stroke-width="12" stroke-linecap="square"/>
     <!-- altavoz de conferencias -->
-    <ellipse cx="1150" cy="738" rx="58" ry="14" fill="#000"/><ellipse cx="1150" cy="734" rx="40" ry="7" fill="#F3F3F3"/>
+    <ellipse cx="1280" cy="770" rx="62" ry="15" fill="#000"/><ellipse cx="1280" cy="766" rx="42" ry="8" fill="#F3F3F3"/>
+    <!-- sillas de los lados -->
+    <path d="M987.3 677.7 V830.1 M987.3 772.7 H1038.8 V830.1" fill="none" stroke="#000" stroke-width="14.9" stroke-linecap="square" stroke-linejoin="miter"/><path d="M1541.5 677.7 V830.1 M1541.5 772.7 H1490.0 V830.1" fill="none" stroke="#000" stroke-width="14.9" stroke-linecap="square" stroke-linejoin="miter"/><path d="M884.1 733.4 V922.8 M884.1 851.4 H948.1 V922.8" fill="none" stroke="#000" stroke-width="16.1" stroke-linecap="square" stroke-linejoin="miter"/><path d="M1625.5 733.4 V922.8 M1625.5 851.4 H1561.5 V922.8" fill="none" stroke="#000" stroke-width="16.1" stroke-linecap="square" stroke-linejoin="miter"/>
   </svg>
   <div id="scr"><div id="rip" class="rip"></div></div>
   <div id="fig" class="abs"></div>
@@ -115,23 +116,23 @@ function poseName(track, t) { let i = 0; while (i + 1 < track.length && track[i 
 const V = { v01: 0.8, v02: 8.3 };
 const Z0 = 9.8, Z1 = 11.6, TOTAL = 12.2;
 window.TIMES = { V, TOTAL };
-const QS = [[4.0, 470, 190, -12], [5.6, 680, 150, 10], [6.2, 340, 140, -6], [8.3, 560, 70, 4]];
+const QS = [[4.0, 1610, 190, -12], [5.6, 1790, 150, 10], [6.2, 1480, 150, -6], [8.3, 1700, 70, 4]];
 $('qs').innerHTML = QS.map((q, i) => `<div class="q" id="q${i}" style="left:${q[1]}px;top:${q[2]}px">?</div>`).join('');
 const FX0 = 64, FY0 = 150;
 window.render = function (t) {
   // Datum
-  const track = [[-99, 'idle'], [3.8, 'scratch'], [5.4, 'shrug'], [6.8, 'scratch'], [8.2, 'shrug'], [9.1, 'point'], [11, 'idle']];
+  const track = [[-99, 'idle'], [3.8, 'scratch'], [5.4, 'shrug'], [6.8, 'scratch'], [8.2, 'shrug'], [9.1, 'pointL'], [11, 'idle']];
   const p = poseAt(track, t), name = poseName(track, t);
-  const s = 2.2, W = 240 * s, H = 270 * s;
-  let x = 560, walk = null;
-  if (t < 3.0) { const k = seg(t, .3, 3.0); x = lerp(271, 560, easeOut(k)); walk = k > 0 && k < .97 ? t * 2.2 : null; }
+  const s = 2.0, W = 240 * s, H = 270 * s;
+  let x = 1740, walk = null;
+  if (t < 3.0) { const k = seg(t, .3, 3.0); x = lerp(2250, 1740, easeOut(k)); walk = k > 0 && k < .97 ? t * 2.2 : null; }
   let R = p.R, L = p.L;
   if (name === 'scratch') R = [R[0], R[1] + Math.sin(t * 14) * 12];          // se rasca la cabeza
   if (name === 'shrug') { R = [R[0] + Math.sin(t * 9) * 4, R[1]]; L = [L[0] + Math.sin(t * 9) * 4, L[1]]; }
   const tap = t > 5.95 && t < 6.15;
   if (name === 'tap') R = [R[0] - (tap ? 4 : 0), R[1] + (tap ? 8 : 0)];
   const bp = t % 3.3, blink = bp < .12 ? Math.sin(bp / .12 * Math.PI) : 0;
-  const look = t < 3 ? 1 : (t > 7.4 && t < 8.2 ? -1 : 1);
+  const look = t < 3 ? -1 : (t > 7.4 && t < 8.2 ? 1 : -1);
   const f = $('fig'); f.style.left = (x - W / 2) + 'px'; f.style.top = (962 - 262 * s) + 'px'; f.style.width = W + 'px'; f.style.height = H + 'px';
   f.innerHTML = figure({ R, L, walk, blink, look, mouth: 'smile' });
   // interrogaciones
