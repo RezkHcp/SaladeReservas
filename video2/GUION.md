@@ -15,10 +15,12 @@ Personaje: monigote de formas redondeadas, sin género, en negro, con detalles e
 | 08 | Atajos: ↑ ↓ Navegar · ↵ Conectar · Esc Limpiar | También puedes usar las flechas para moverte, Intro para conectar y Escape para empezar de nuevo. |
 | 09 | Pulsar «Conectar». Aparece la ventana de Escritorio remoto de Windows: usuario y contraseña (en puntos) | Al pulsar «Conectar», Windows te pedirá tu usuario y tu contraseña: utiliza las mismas credenciales con las que entras en tu ordenador. |
 | 10 | Transición: la pantalla de la sala muestra «tu PC». El monigote celebra | Y listo: ya estás en tu PC, en la pantalla grande de la sala. |
-| 11 | En tu PC remoto, barra superior de Escritorio remoto: el cursor pulsa la X → vuelve a SalaRDP | Cuando termines, pulsa la X de la barra superior del escritorio remoto para desconectarte. Volverás a SalaRDP y la sala quedará lista para la siguiente persona. |
-| 12 | Tarjeta 03 · ¿Necesitas ayuda? El monigote escribe en el chat del grupo «Incidencias sala de reuniones» y aparece un globo de IT | Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte. |
-| 13 | Fondo de pantalla original del PC de la sala, con zoom suave y el monigote señalando | Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala. |
-| 14 | (Solo en la versión independiente) Cierre con el logo | Sala de reuniones HCP. Reserva y reúnete. |
+| 11 | En tu PC remoto, barra superior de Escritorio remoto: el cursor pulsa la X → vuelve a SalaRDP | Cuando termines, pulsa la X de la barra superior del escritorio remoto para desconectarte. Volverás a SalaRDP. |
+| 12 | En SalaRDP, el cursor pulsa la X de su ventana (esquina superior derecha) → menú principal (escritorio de la sala); el personaje celebra | Después, cierra SalaRDP con la X de la esquina superior derecha para volver al menú principal. Así la sala quedará lista para la siguiente persona. |
+| 13 | Aviso rosa «Nunca apagues el ordenador de la sala»; el personaje niega con la cabeza | Y recuerda: nunca apagues el ordenador de la sala. |
+| 14 | Tarjeta 03 · ¿Necesitas ayuda? El monigote escribe en el chat del grupo «Incidencias sala de reuniones» y aparece un globo de IT | Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte. |
+| 15 | Fondo de pantalla original del PC de la sala, con zoom suave y el monigote señalando | Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala. |
+| 16 | (Solo en la versión independiente) Cierre con el logo | Sala de reuniones HCP. Reserva y reúnete. |
 
 Notas:
 - Teams se representa con una ventana de videollamada genérica (sin logotipos de Microsoft), solo con el nombre «Teams» en el texto.

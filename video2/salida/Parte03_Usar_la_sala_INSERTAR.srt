@@ -39,13 +39,21 @@ Al pulsar «Conectar», Windows te pedirá tu usuario y tu contraseña: utiliza 
 Y listo: ya estás en tu PC, en la pantalla grande de la sala.
 
 11
-00:01:13,800 --> 00:01:24,734
-Cuando termines, pulsa la X de la barra superior del escritorio remoto para desconectarte. Volverás a SalaRDP y la sala quedará lista para la siguiente persona.
+00:01:13,800 --> 00:01:22,174
+Cuando termines, pulsa la X de la barra superior del escritorio remoto para desconectarte. Volverás a SalaRDP.
 
 12
-00:01:25,600 --> 00:01:35,698
-Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte.
+00:01:22,500 --> 00:01:33,225
+Después, cierra SalaRDP con la X de la esquina superior derecha para volver al menú principal. Así la sala quedará lista para la siguiente persona.
 
 13
-00:01:36,200 --> 00:01:42,614
+00:01:33,500 --> 00:01:37,119
+Y recuerda: nunca apagues el ordenador de la sala.
+
+14
+00:01:38,600 --> 00:01:48,698
+Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte.
+
+15
+00:01:49,200 --> 00:01:55,614
 Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala.

@@ -60,6 +60,10 @@ open('salida/Tutorial_Sala_Reuniones_HCP.srt', 'w', encoding='utf-8').write('\n'
 
 # ---------- Filtros ----------
 ta, tb = rel('tabStart') - 0.45, rel('tabEnd')
+# La música tiene que durar al menos lo que el vídeo: si se queda corta (p. ej. tras añadir escenas), se regenera
+_mus = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', 'build/musica2.wav']))
+if _mus < T2 + 6:
+    subprocess.run(['python3', 'musica2.py', str(int(T2 + 12)), 'build/musica2.wav'], check=True)
 inputs = ['-ss', f'{B:.3f}', '-t', f'{T:.3f}', '-i', 'build/raw.mp4', '-i', 'build/musica2.wav']
 for n, _ in voices: inputs += ['-i', f'voz/{n}.mp3']
 inputs += ['-loop', '1', '-framerate', '30', '-i', 'build/tablet_marco.png']   # marco de tablet (esquinas redondeadas, cámara y soporte)
