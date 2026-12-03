@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="es" translate="no"><head><meta name="google" content="notranslate"><meta charset="utf-8"><title>Nueva pestaña</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url("assets/fonts/inter-latin-400-normal.woff2")}
+@font-face{font-family:Inter;font-weight:500;src:url("assets/fonts/inter-latin-500-normal.woff2")}
+@font-face{font-family:"Px Grotesk";src:url("assets/fonts/PxGrotesk-Regular.otf")}
+*{box-sizing:border-box}#z{zoom:1.6;position:absolute;inset:0}html,body{margin:0;height:100%;overflow:hidden;cursor:none;font-family:Inter,sans-serif;background:#fff;color:#222}
+/* Navegador genérico (sin marcas): pestañas, barra de direcciones y barra de favoritos */
+.tabs{height:46px;background:#e8e9ec;display:flex;align-items:flex-end;padding:0 12px;gap:4px}
+.tab{height:38px;width:260px;background:#fff;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px}
+.tab i{width:16px;height:16px;border-radius:4px;background:#cfd2d7}
+.tab .x{margin-left:auto;color:#888;font-size:16px}
+.plus{height:38px;width:38px;display:grid;place-items:center;color:#666;font-size:22px}
+.bar{height:54px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #e3e3e3}
+.nav{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#777;font-size:18px}
+.url{flex:1;height:38px;border-radius:19px;background:#f1f3f4;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:16px;color:#666}
+.url svg{width:16px;height:16px}
+.favs{height:40px;display:flex;align-items:center;gap:6px;padding:0 14px;border-bottom:1px solid #e3e3e3;font-size:14px}
+.fav{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;color:#333;transition:background .15s}
+.fav i{width:16px;height:16px;border-radius:3px;background:#c9ccd1;display:grid;place-items:center}
+.fav.hcp i{background:#000}
+.fav.hcp i svg{width:12px;height:12px;color:#D8FF00}
+.fav.on{background:#e4e6ea;outline:3px solid #6B35FF;outline-offset:2px}
+.page{position:absolute;top:140px;left:0;right:0;height:535px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#fafafa}
+.page .s{width:640px;height:52px;border-radius:26px;border:1px solid #dcdcdc;background:#fff;display:flex;align-items:center;padding:0 22px;color:#999;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.page .h{font-family:"Px Grotesk";font-size:46px;letter-spacing:-.03em;color:#bbb}
+.load{position:absolute;top:140px;left:0;height:3px;width:0;background:#6B35FF}
+.loading .load{width:70%;transition:width .6s ease-out}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="hcp-plus" viewBox="1321.59 528.65 145.68 145.60"><g fill="currentColor"><path d="M 1399.296875 615.910156 L 1321.59375 615.910156 L 1321.59375 596.523438 L 1399.296875 596.523438 Z"/><path d="M 1399.296875 674.25 L 1379.867188 674.25 L 1379.867188 596.523438 L 1399.296875 596.523438 Z"/><path d="M 1467.269531 596.523438 L 1398.589844 596.523438 L 1412.480469 610.296875 C 1416.109375 613.894531 1421.007812 615.910156 1426.113281 615.910156 L 1467.269531 615.910156 Z"/><path d="M 1399.292969 528.652344 L 1379.871094 528.652344 L 1379.871094 569.785156 C 1379.871094 574.921875 1381.910156 579.847656 1385.542969 583.476562 L 1399.292969 597.230469 Z"/></g></symbol></svg>
+<div id="z"><div class="tabs"><div class="tab" id="tab"><i id="tabicon"></i><span id="tabt">Nueva pestaña</span><span class="x">×</span></div><div class="plus">+</div></div>
+<div class="bar"><span class="nav">←</span><span class="nav">→</span><span class="nav">↻</span>
+  <div class="url"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#777" stroke-width="2"/><path d="M15 15l5 5" stroke="#777" stroke-width="2"/></svg><span id="urlt">Busca o escribe una dirección</span></div></div>
+<div class="favs">
+  <span class="fav"><i></i>Correo</span>
+  <span class="fav"><i></i>Intranet</span>
+  <span class="fav hcp" id="fav-hcp"><i><svg><use href="#hcp-plus"/></svg></i>HCP Tools</span>
+  <span class="fav"><i></i>Avantmanager</span>
+  <span class="fav"><i></i>Workmeter</span>
+</div>
+<div class="load"></div>
+<div class="page"><div class="h">Nueva pestaña</div><div class="s">Busca o escribe una dirección</div></div>
+</div>
+<script>
+document.getElementById('fav-hcp').addEventListener('click', () => {
+  document.body.classList.add('loading');
+  document.getElementById('urlt').textContent = 'HCP Tools · Portal interno'; document.getElementById('urlt').style.color = '#222';
+  document.getElementById('tabt').textContent = 'HCP Tools';
+  setTimeout(() => { location.href = 'index.html'; }, 700);
+});
+</script></body></html>

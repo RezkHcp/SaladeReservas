@@ -31,21 +31,25 @@ Escribe tu nombre para buscarte y selecciona tu usuario.
 También puedes usar las flechas para moverte, Intro para conectar y Escape para empezar de nuevo.
 
 9
-00:01:03,200 --> 00:01:11,208
-Al pulsar «Conectar», Windows te pedirá tu usuario y tu contraseña. Introdúcelos y conecta.
+00:01:03,200 --> 00:01:12,592
+Al pulsar «Conectar», Windows te pedirá tu usuario y tu contraseña: utiliza las mismas credenciales con las que entras en tu ordenador.
 
 10
-00:01:11,600 --> 00:01:16,029
+00:01:13,000 --> 00:01:17,429
 Y listo: ya estás en tu PC, en la pantalla grande de la sala.
 
 11
-00:01:16,600 --> 00:01:26,698
-Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte.
+00:01:17,800 --> 00:01:28,734
+Cuando termines, pulsa la X de la barra superior del escritorio remoto para desconectarte. Volverás a SalaRDP y la sala quedará lista para la siguiente persona.
 
 12
-00:01:27,200 --> 00:01:33,614
-Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala.
+00:01:29,600 --> 00:01:39,698
+Si algo no funciona, avisa a IT desde el chat de Teams de la sala, en el grupo «Incidencias sala de reuniones». Estamos para ayudarte.
 
 13
-00:01:36,800 --> 00:01:40,994
+00:01:40,200 --> 00:01:46,614
+Y si lo olvidas, no te preocupes: lo tienes siempre en el fondo de pantalla del ordenador de la sala.
+
+14
+00:01:49,800 --> 00:01:53,994
 Sala de reuniones HCP. Reserva y reúnete.

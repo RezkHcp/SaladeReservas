@@ -1,11 +1,11 @@
 // Graba el recorrido completo del tutorial (portal -> PC -> tablet) en una sola toma.
 // Uso: DISPLAY=:99 node grabar.js <marcas.json>   (con ffmpeg x11grab grabando la pantalla)
-// Las marcas v01..v10 indican dónde arranca cada clip de voz; el script espera lo necesario
+// Las marcas v01..v12 indican dónde arranca cada clip de voz; el script espera lo necesario
 // para que una frase nunca pise a la siguiente.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const BASE = 'http://localhost:8765/';
-const DUR = { v01: 9.7, v02: 6.4, v03: 6.0, v04: 11.4, v05: 5.9, v06: 6.2, v07: 4.7, v08: 8.2, v09: 6.1, v10: 3.9 };
+const DUR = { v01: 9.69, v02: 10.4, v03: 3.6, v04: 6.03, v05: 12.3, v06: 5.88, v07: 11.47, v08: 6.16, v09: 4.68, v10: 11.65, v11: 6.11, v12: 3.94 };
 const out = process.argv[2] || 'marcas.json';
 const T0 = Date.now();
 const marks = {};
@@ -95,6 +95,7 @@ const CURSOR = () => {
     }
   }
 
+  const hl = async (sel, on) => page.evaluate(([sel, on]) => { const e = document.querySelector(sel); e.style.outline = on ? '5px solid #6B35FF' : ''; e.style.outlineOffset = on ? '5px' : ''; }, [sel, on]);
   // ---------- Intro ----------
   await open('card.html?k=logo&e=Tutorial%20%C2%B7%20Sala%20de%20reuniones&t=Reservar%20la|sala%20de%20reuniones');
   await page.evaluate(() => document.getElementById('__c').style.display = 'none');
@@ -105,33 +106,48 @@ const CURSOR = () => {
   await open('card.html?k=plus&light&e=Parte%2001&t=Desde%20el%20ordenador&s=HCP%20Tools%20%C2%B7%20Sala%20de%20reuniones');
   await page.evaluate(() => document.getElementById('__c').style.display = 'none');
   await mark('sec1'); await wait(3200);
-  await open('index.html');
-  await mark('v02'); await wait(1200);
-  await to('#reservar', { click: false, ms: 1400 });
+  // Navegador: barra de favoritos -> HCP Tools
+  await open('navegador.html');
+  await mark('v02'); await wait(1500);
+  await to('#fav-hcp', { click: false, ms: 1500 });
+  await page.evaluate(() => document.getElementById('fav-hcp').classList.add('on'));
+  await wait(2400);
+  await to('#fav-hcp');
+  await page.waitForURL(/index\.html/); await page.evaluate(() => document.fonts.ready); await wait(500);
+  await mark('v03'); await wait(400);
+  await to('#reservar', { click: false, ms: 1200 });
   await page.evaluate(() => document.getElementById('reservar').classList.add('hl'));
-  await wait(2600);
+  await wait(1700);
   await to('#reservar');
   await page.waitForURL(/pc\.html/); await page.evaluate(() => document.fonts.ready); await wait(900);
-  await mark('v03');
+  await mark('v04');
   await to('#stateLabel', { click: false, ms: 1100 }); await wait(1600);
   await to('#focusCard', { click: false, ms: 900 }); await wait(1200);
   await to('#agenda li:nth-child(2)', { click: false, ms: 1100 }); await wait(1800);
-  await mark('v04');
-  await to('#btnBook'); await wait(1000);
+  await mark('v05');
+  await to('#btnBook', { click: false, ms: 900 }); await hl('#btnBook', true); await wait(2700);   // «…en la parte inferior de la pantalla»
+  await hl('#btnBook', false); await to('#btnBook', { ms: 200 }); await wait(1000);
   await to('#fTitle'); await page.keyboard.type('Revisión de proyecto', { delay: 70 }); await wait(400);
   await to('#fPersona', { click: false }); await page.selectOption('#fPersona', 'ana.perez'); await page.dispatchEvent('#fPersona', 'change'); await wait(700);
   await to('#bkDay', { click: false, ms: 700 }); await wait(500);
   await to('#durations button:text-is("1 h")'); await wait(600);
   await to('#slots button:text-is("13:30")'); await wait(1500);
-  await mark('v05');
+  await mark('v06');
   await to('#btnConfirm'); await wait(4200);
   await to('#btnDoneOk', { click: false, ms: 700 }); await wait(600);
   await to('#btnUndo', { click: false, ms: 600 }); await wait(900);
   await to('#btnDoneOk'); await wait(1300);
-  await mark('v06');
+  // Cancelar más tarde: la reunión propia en la agenda -> «Cancelar reserva» (dos pulsaciones)
+  await mark('v07'); await wait(1600);
+  await to('#agenda li:has-text("Revisión de proyecto")', { click: false, ms: 1000 }); await wait(900);
+  await to('#agenda li:has-text("Revisión de proyecto")', { ms: 200 }); await wait(1300);
+  await to('#mtCancel', { click: false, ms: 900 }); await wait(600);
+  await to('#mtCancel', { ms: 200 }); await wait(1300);
+  await to('#mtCancel', { ms: 200 }); await wait(2200);
+  await mark('v08');
   await to('#btnCal'); await wait(1500);
-  await to('#calNext'); await wait(1500);
-  await to('#calGrid .cd[aria-label*="18 de diciembre"] .n'); await wait(2400);
+  await to('#calNext', { click: false, ms: 800 }); await wait(700);
+  await to('#calGrid .cd:not(.is-fuera):not(.is-pasado):not(.is-hoy):not([disabled]):has(.ev) .n'); await wait(2400);
   await to('#diaReservar', { click: false, ms: 800 }); await wait(1200);
   await to('#diaCerrar'); await wait(500); await to('#calClose'); await wait(900);
   await mark('pcEnd');
@@ -142,9 +158,10 @@ const CURSOR = () => {
   await page.evaluate(() => sessionStorage.setItem('__cp', '[1100,820]'));
   await open('tablet.html?hora=11:20');
   await mark('tabStart'); await wait(300);
-  await mark('v07'); await wait(4800);
-  await mark('v08');
-  await to('#btnBook'); await wait(900);
+  await mark('v09'); await wait(4800);
+  await mark('v10');
+  await to('#btnBook', { click: false, ms: 900 }); await hl('#btnBook', true); await wait(3200);
+  await hl('#btnBook', false); await to('#btnBook', { ms: 200 }); await wait(900);
   await to('#fTitle'); await wait(500);
   await vkType('Formación Revit'); await wait(400);
   await to('#fBuscar'); await wait(600);
@@ -154,7 +171,7 @@ const CURSOR = () => {
   await to('#slots button:text-is("15:00")'); await wait(900);
   await to('#btnConfirm'); await wait(3600);
   await to('#btnDoneOk'); await wait(1500);
-  await mark('v09');
+  await mark('v11');
   await to('#btnEnd'); await wait(1100);
   await to('#btnEnd'); await wait(1400);
   await page.evaluate(() => window.__cur.hide()); await wait(3200);
@@ -163,7 +180,7 @@ const CURSOR = () => {
   await open('card.html?k=logo&e=Sala%20de%20reuniones%20HCP&t=Reserva|y%20re%C3%BAnete.');
   await page.evaluate(() => document.getElementById('__c').style.display = 'none');
   await mark('outro'); await wait(800);
-  await mark('v10'); await wait(5500);
+  await mark('v12'); await wait(5500);
   await mark('end');
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

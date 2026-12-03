@@ -531,4 +531,9 @@ python3 final/unir.py
 
 - **Tipografías HCP Narrative** (Regular, Medium, Mono): añadir los `.otf` a `video/site/assets/fonts/`, quitar la sustitución por Inter / IBM Plex Mono en `site.css` y volver a generar.
 - **Regenerar la clave de la API de ElevenLabs** (se compartió en una conversación).
-- **Cambios pedidos tras la revisión** (en curso): velocidad ×1,1; mostrar cómo entrar en HCP Tools; «pulsa Reservar sala en la parte inferior de la pantalla»; explicar cómo cancelar o modificar una reserva más tarde; «utiliza las mismas credenciales con las que entras en tu ordenador»; cómo salir del escritorio remoto al terminar.
+- ~~Cambios pedidos tras la revisión~~ **Hechos** (versión `final/Tutorial_Sala_Reuniones_HCP_FINAL_v2.mp4`, 4:01):
+  velocidad ×1,1 (`SPEED` en `final/unir.py`); paso del navegador con el favorito «HCP Tools» (`video/site/navegador.html`)
+  y aviso de pedirlo a IT; «pulsa Reservar sala, en la parte inferior de la pantalla» (PC y tablet, con el botón resaltado y el
+  subtítulo arriba); cómo cancelar más tarde (reunión en la agenda → «Cancelar reserva»; para cambiarla, cancelar y reservar de nuevo);
+  «utiliza las mismas credenciales con las que entras en tu ordenador»; cómo salir del escritorio remoto (X de la barra superior).
+  Los clips de voz anteriores están en `voz/antiguo/` de cada carpeta.

@@ -7,9 +7,9 @@ import os, re, subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs('salida', exist_ok=True)
 
-P0 = 4.0; TOTAL = 101.5; END_INSERT = P0 + 92.0
-VREL = {'01': 4.0, '02': 10.6, '03': 20.2, '04': 25.6, '05': 32.9, '06': 40.5, '07': 47.4, '08': 51.6, '09': 59.2, '10': 67.6, '11': 72.6, '12': 83.2}
-VABS = {k: v + P0 for k, v in VREL.items()}; VABS['13'] = P0 + 92.0 + 0.8
+P0 = 4.0; TOTAL = 114.5; END_INSERT = P0 + 105.0
+VREL = {'01': 4.0, '02': 10.6, '03': 20.2, '04': 25.6, '05': 32.9, '06': 40.5, '07': 47.4, '08': 51.6, '09': 59.2, '10': 69.0, '11': 73.8, '12': 85.6, '13': 96.2}
+VABS = {k: v + P0 for k, v in VREL.items()}; VABS['14'] = P0 + 105.0 + 0.8
 RDP_SYNC = float(open('build/rdp_sync.txt').read()) if os.path.exists('build/rdp_sync.txt') else 8.067
 RDP_A, RDP_B = P0 + 39.9, P0 + 60.6                 # ventana de la grabación en la animación
 MON = (100, 170, 1216, 684)                         # x, y, ancho, alto de la pantalla del monitor
@@ -64,6 +64,6 @@ def build(name, a, b, voices):
     print(name, round(T, 1), 's')
 
 open('build/segs.txt', 'w').write(''.join(f"file '{os.path.abspath(f'build/seg{i}.mp4')}'\n" for i in (1, 2, 3)))
-allv = [f'{i:02d}' for i in range(1, 13)]
+allv = [f'{i:02d}' for i in range(1, 14)]
 build('Parte03_Usar_la_sala_INSERTAR', P0, END_INSERT, allv)
-build('Parte03_Usar_la_sala_COMPLETO', 0, TOTAL, allv + ['13'])
+build('Parte03_Usar_la_sala_COMPLETO', 0, TOTAL, allv + ['14'])

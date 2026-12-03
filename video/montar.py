@@ -12,8 +12,8 @@ T = E - B
 rel = lambda k: M[k] + O - B
 # Tramo de la tablet sin voz (escribiendo con el teclado táctil): se acelera
 SPEED = 2.0
-_d08 = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', 'voz/08.mp3']))
-S1, S2 = rel('v08') + _d08 + 0.3, rel('v09') - 0.8
+_d08 = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', 'voz/10.mp3']))
+S1, S2 = rel('v10') + _d08 + 0.3, rel('v11') - 0.8
 cut = (S2 - S1) * (1 - 1 / SPEED)
 def tmap(t):
     if t <= S1: return t
@@ -43,10 +43,11 @@ ass = ['[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1920', 'PlayResY: 1080'
        'Style: Sub,Inter,48,&H00FFFFFF,&H00FFFFFF,&H30000000,&H90000000,0,0,0,0,100,100,0.2,0,1,3.2,2,2,200,200,64,1',
        '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text']
 voices = []
-for i in range(1, 11):
+for i in range(1, 13):
     n = f'{i:02d}'; st = tmap(rel('v' + n)); d = dur(n)
     voices.append((n, st))
-    ass.append(f'Dialogue: 0,{ts(st)},{ts(st + d + 0.25)},Sub,,0,0,0,,{{\\blur0.8}}{wrap(TXT[n])}')
+    top = '{\\an8}' if n in ('05', '10') else ''      # «…parte inferior de la pantalla»: el subtítulo arriba para no tapar el botón
+    ass.append(f'Dialogue: 0,{ts(st)},{ts(st + d + 0.25)},Sub,,0,0,0,,{top}{{\\blur0.8}}{wrap(TXT[n])}')
 open('build/subs.ass', 'w', encoding='utf-8').write('\n'.join(ass) + '\n')
 
 # SRT aparte

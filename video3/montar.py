@@ -12,9 +12,9 @@ VOZ = [('01', 1.0, '¿Llegas a la sala y no sabes cómo funciona la tablet de la
        ('02', 5.4, 'No te preocupes: vamos a verlo paso a paso.')]
 V1 = '../video/salida/Tutorial_Sala_Reuniones_HCP.mp4'
 CLOCK_FIX = 1.25                   # el vídeo 1 muestra la hora real ~1 s al aparecer la tablet: se tapa con un fotograma a las 11:20
-CARD_A, CARD_B = 68.3, 71.95       # cortinilla «Parte 02» en el vídeo 1 (hasta que aparece la tablet)
-TAB_V, TAB_A = 72.9, 72.6          # en el vídeo 1: imagen desde la tablet estable; audio un poco antes para no cortar la frase
-PART_END = 106.3                   # fin de la Parte 02 (antes de la Parte 03 / cierre)
+CARD_A, CARD_B = 91.85, 95.48       # cortinilla «Parte 02» en el vídeo 1 (hasta que aparece la tablet)
+TAB_V, TAB_A = 96.4, 96.1          # en el vídeo 1: imagen desde la tablet estable; audio un poco antes para no cortar la frase
+PART_END = 133.43                   # fin de la Parte 02 (antes de la Parte 03 / cierre)
 
 dur = lambda f: float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 ts = lambda s: f'{int(s // 3600)}:{int(s % 3600 // 60):02d}:{s % 60:05.2f}'
