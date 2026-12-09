@@ -55,7 +55,7 @@ fc = [
     '[5:v]setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.4[v5]', '[5:a]asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4[a5]',
     '[6:v]setpts=PTS-STARTPTS,fade=t=in:st=0:d=0.3[v6]', '[6:a]asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.4[a6]',
     ''.join(f'[v{i}][a{i}]' for i in range(1, 7)) + 'concat=n=6:v=1:a=1[vc][ac]', f'[vc]setpts=PTS/{SPEED}[v]', f'[ac]atempo={SPEED}[a]']
-out = 'final/Tutorial_Sala_Reuniones_HCP_FINAL_v7.mp4'
+out = 'final/Tutorial_Sala_Reuniones_HCP_FINAL_v8.mp4'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error'] + sum(IN, []) +
                ['-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-r', '30',
                 '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', out], check=True)
