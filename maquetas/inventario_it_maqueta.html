@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EQUIPOS — HCP · Maqueta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* MAQUETA — datos de ejemplo, sin conexión a la API */
+  :root{
+    --violet:#6B35FF; --violet-dark:#5520EE; --violet-soft:#F1EDFF; --violet-line:#DCD0FF;
+    --lime:#D8FF00; --pink:#FF006E;
+    --dark:#0B0C10; --dark-2:#14161E; --dark-line:#222634;
+    --bg:#F5F6F9; --surface:#FFFFFF; --line:#E1E4EA; --line-strong:#CBD0DA;
+    --text:#0B0C10; --text-2:#4B5565; --mute:#8D95A5;
+    --ok:#047857; --ok-bg:#E7F6EF; --warn:#B45309; --warn-bg:#FEF3E2; --bad:#C81E1E; --bad-bg:#FDECEC; --info-bg:#EEF2FF;
+    --r:10px; --shadow:0 1px 2px rgba(11,12,16,.05),0 8px 24px -12px rgba(11,12,16,.12);
+    --sidebar:248px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'Hanken Grotesk',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;font-size:14px}
+  h1,h2,h3,.disp{font-family:'Schibsted Grotesk',sans-serif;letter-spacing:-.02em;margin:0}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+
+  .mock-banner{position:fixed;bottom:14px;right:14px;z-index:99;background:var(--lime);color:var(--dark);font:600 11px 'IBM Plex Mono',monospace;padding:6px 10px;border-radius:6px;letter-spacing:.04em;box-shadow:var(--shadow)}
+
+  /* ---------- Shell ---------- */
+  .app-shell{display:flex;min-height:100vh}
+  .sidebar{width:var(--sidebar);flex:none;background:var(--dark);color:#C9CDD8;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:20px 14px;border-right:1px solid var(--dark-line)}
+  .sidebar-brand{display:flex;align-items:center;gap:12px;padding:4px 8px 20px;border-bottom:1px solid var(--dark-line);margin-bottom:12px}
+  .sidebar-brand svg{height:22px;width:auto}
+  .sidebar-brand svg path{fill:#fff}
+  .sidebar-brand-name{font:700 13px 'Schibsted Grotesk';letter-spacing:.14em;color:#fff;padding-left:12px;border-left:1px solid var(--dark-line)}
+  .nav-section-label{font:600 10.5px 'IBM Plex Mono';letter-spacing:.12em;color:#6B7285;padding:14px 10px 6px}
+  .nav-link{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:7px;font-weight:500;color:#C9CDD8;margin:1px 0;transition:background .15s,color .15s}
+  .nav-link:hover{background:var(--dark-2);color:#fff}
+  .nav-link.active{background:var(--violet);color:#fff}
+  .nav-link.muted{color:#8A90A0;font-size:13px}
+  .nav-count{font:600 11px 'IBM Plex Mono';background:var(--dark-2);color:#AEB4C2;padding:2px 7px;border-radius:20px}
+  .nav-link.active .nav-count{background:rgba(255,255,255,.18);color:#fff}
+  .nav-link.cta{border:1px dashed #3A4052;color:var(--lime);justify-content:flex-start;gap:6px}
+  .nav-link.cta.active{border-style:solid;border-color:var(--violet)}
+  .sidebar-foot{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--dark-line);display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--violet);display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+
+  .main-content{margin-left:var(--sidebar);flex:1;min-width:0}
+  .eq-tabs{position:sticky;top:0;z-index:20;background:rgba(245,246,249,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 32px;height:54px;align-items:flex-end}
+  .eq-tab{position:relative;padding:0 16px 14px;font-weight:600;color:var(--mute)}
+  .eq-tab.active{color:var(--text)}
+  .eq-tab.active::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--violet)}
+  .eq-tabs .spacer{flex:1}
+  .search-global{align-self:center;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;width:280px;color:var(--mute)}
+  .search-global input{border:0;outline:0;font:inherit;flex:1;background:none}
+  .kbd{font:600 10.5px 'IBM Plex Mono';border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--mute)}
+
+  .eq-view{padding:28px 32px 60px;max-width:1360px}
+
+  /* ---------- Shared ---------- */
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .eyebrow{font:600 11px 'IBM Plex Mono';letter-spacing:.12em;color:var(--violet);text-transform:uppercase;margin-bottom:6px}
+  .page-head h1{font-size:28px}
+  .page-head p{margin:6px 0 0;color:var(--text-2)}
+  .crumbs{font-size:12.5px;color:var(--mute);margin-bottom:8px}
+  .crumbs a:hover{color:var(--violet)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;font-weight:600;font-size:13.5px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);cursor:pointer}
+  .btn:hover{border-color:var(--text-2)}
+  .btn-primary{background:var(--violet);border-color:var(--violet);color:#fff}
+  .btn-primary:hover{background:var(--violet-dark);border-color:var(--violet-dark)}
+  .btn-dark{background:var(--dark);border-color:var(--dark);color:#fff}
+  .btn-sm{padding:6px 10px;font-size:12.5px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .card-pad{padding:20px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .card-head h3{font-size:15px}
+  .card-head .link{font-size:12.5px;color:var(--violet);font-weight:600}
+
+  .grid{display:grid;gap:16px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1fr 1fr}
+  .g-main{grid-template-columns:2fr 1fr}
+
+  .kpi{padding:18px 20px;position:relative;overflow:hidden}
+  .kpi .k-label{font-size:12.5px;color:var(--text-2);font-weight:600;display:flex;align-items:center;gap:8px}
+  .kpi .k-ico{width:28px;height:28px;border-radius:7px;background:var(--violet-soft);color:var(--violet);display:grid;place-items:center}
+  .kpi .k-val{font:700 34px 'Schibsted Grotesk';margin:12px 0 4px;letter-spacing:-.03em}
+  .kpi .k-sub{font-size:12.5px;color:var(--mute)}
+  .kpi .bar{display:flex;height:6px;border-radius:6px;overflow:hidden;margin-top:12px;background:var(--bg)}
+  .kpi .bar i{display:block}
+  .kpi.alert{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .kpi.alert .k-label{color:#C9CDD8}
+  .kpi.alert .k-ico{background:rgba(216,255,0,.15);color:var(--lime)}
+  .kpi.alert .k-val{color:var(--lime)}
+  .kpi.alert .k-sub{color:#8A90A0}
+
+  /* badges */
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-ok{background:var(--ok-bg);color:var(--ok)}
+  .b-stock{background:var(--info-bg);color:#3730A3}
+  .b-rep{background:var(--warn-bg);color:var(--warn)}
+  .b-baja{background:#F0F1F4;color:#6B7285}
+  .b-bad{background:var(--bad-bg);color:var(--bad)}
+  .tag{font:600 11px 'IBM Plex Mono';background:var(--bg);border:1px solid var(--line);padding:2px 7px;border-radius:5px;color:var(--text-2)}
+
+  /* tables */
+  .toolbar{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .input,.select{font:inherit;border:1px solid var(--line-strong);border-radius:8px;padding:8px 11px;background:var(--surface);color:var(--text);outline:none}
+  .input:focus,.select:focus{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+  .toolbar .input{min-width:260px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--text-2);cursor:pointer}
+  .chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+  .chip b{font-family:'IBM Plex Mono';font-weight:600;opacity:.6;margin-left:4px}
+  .toolbar .right{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12.5px}
+  table.tbl{width:100%;border-collapse:collapse}
+  .tbl th{text-align:left;font:600 11px 'IBM Plex Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:11px 16px;border-bottom:1px solid var(--line);background:#FAFAFC;white-space:nowrap}
+  .tbl td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .tbl tbody tr{cursor:pointer;transition:background .12s}
+  .tbl tbody tr:hover{background:var(--violet-soft)}
+  .tbl tr:last-child td{border-bottom:0}
+  .cell-main{font-weight:600}
+  .cell-sub{font-size:12.5px;color:var(--mute);margin-top:2px}
+  .user{display:flex;align-items:center;gap:9px}
+  .user .avatar{width:26px;height:26px;font-size:10.5px}
+  .user .avatar.gray{background:#E6E8EE;color:var(--text-2)}
+  .num{text-align:right;font-family:'IBM Plex Mono';font-size:13px}
+  .warn-txt{color:var(--warn);font-weight:600}
+  .bad-txt{color:var(--bad);font-weight:600}
+  .tbl-foot{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px}
+  .pager{display:flex;gap:4px}
+  .pager span{min-width:28px;height:28px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line);font-weight:600;color:var(--text-2)}
+  .pager span.on{background:var(--violet);border-color:var(--violet);color:#fff}
+
+  /* lists */
+  .list-row{display:flex;gap:12px;align-items:flex-start;padding:13px 20px;border-bottom:1px solid var(--line)}
+  .list-row:last-child{border-bottom:0}
+  .dot-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:14px}
+  .di-v{background:var(--violet-soft);color:var(--violet)} .di-o{background:var(--ok-bg);color:var(--ok)} .di-w{background:var(--warn-bg);color:var(--warn)} .di-b{background:var(--bad-bg);color:var(--bad)} .di-g{background:#F0F1F4;color:#6B7285}
+  .list-row .lr-main{flex:1;min-width:0}
+  .list-row .lr-t{font-weight:600}
+  .list-row .lr-s{font-size:12.5px;color:var(--mute);margin-top:2px}
+  .list-row .lr-r{font-size:12px;color:var(--mute);white-space:nowrap}
+
+  .dist{padding:18px 20px}
+  .dist-row{display:grid;grid-template-columns:120px 1fr 40px;gap:12px;align-items:center;margin:10px 0;font-size:13px}
+  .dist-track{height:8px;background:var(--bg);border-radius:8px;overflow:hidden}
+  .dist-track i{display:block;height:100%;background:var(--violet);border-radius:8px}
+
+  /* ficha */
+  .hero{display:grid;grid-template-columns:260px 1fr;gap:0;overflow:hidden}
+  .hero-photo{background:linear-gradient(135deg,#1A1C26,#0B0C10);display:grid;place-items:center;min-height:220px;position:relative}
+  .hero-photo svg{width:150px;opacity:.95}
+  .hero-photo .ph-btn{position:absolute;bottom:12px;left:12px;font-size:11.5px;color:#C9CDD8;border:1px solid #3A4052;padding:5px 9px;border-radius:6px}
+  .hero-body{padding:22px 24px}
+  .hero-body h2{font-size:24px;margin:6px 0 4px}
+  .hero-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .hm{min-width:120px}
+  .hm .l{font:600 10.5px 'IBM Plex Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .hm .v{font-weight:600;margin-top:4px}
+  .spec{display:grid;grid-template-columns:150px 1fr;gap:0}
+  .spec div{padding:10px 20px;border-bottom:1px solid var(--line)}
+  .spec div:nth-child(odd){color:var(--mute);font-size:13px}
+  .spec div:nth-child(even){font-weight:600}
+  .spec div:nth-last-child(-n+2){border-bottom:0}
+  .file{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+  .file:last-child{border-bottom:0}
+  .file .fi{width:34px;height:40px;border-radius:5px;background:var(--bad-bg);color:var(--bad);display:grid;place-items:center;font:700 10px 'IBM Plex Mono'}
+  .market{padding:18px 20px}
+  .market .mv{font:700 30px 'Schibsted Grotesk';letter-spacing:-.03em}
+  .market .ms{color:var(--mute);font-size:12.5px}
+  .spark{margin-top:12px}
+  .timeline{padding:6px 20px 14px}
+  .tl{position:relative;padding:10px 0 10px 22px;border-left:2px solid var(--line);margin-left:6px}
+  .tl::before{content:"";position:absolute;left:-7px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--violet)}
+  .tl .t{font-weight:600}
+  .tl .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+
+  /* alta form */
+  .type-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .type-card{border:1.5px solid var(--line);border-radius:var(--r);padding:16px;background:var(--surface);cursor:pointer;display:flex;gap:12px;align-items:center}
+  .type-card.on{border-color:var(--violet);background:var(--violet-soft);box-shadow:0 0 0 3px rgba(107,53,255,.12)}
+  .type-card .ti{width:40px;height:40px;border-radius:9px;background:var(--dark);color:var(--lime);display:grid;place-items:center}
+  .type-card .tt{font-weight:700}
+  .type-card .ts{font-size:12px;color:var(--mute)}
+  .form-sec{padding:20px 22px;border-bottom:1px solid var(--line)}
+  .form-sec:last-child{border-bottom:0}
+  .form-sec h3{font-size:15px;margin-bottom:4px}
+  .form-sec .hint{font-size:12.5px;color:var(--mute);margin-bottom:14px}
+  .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+  .field .input,.field .select{width:100%}
+  .field.span2{grid-column:span 2}.field.span3{grid-column:span 3}
+  .drop{border:1.5px dashed var(--violet-line);background:#FBFAFF;border-radius:var(--r);padding:22px;text-align:center;color:var(--text-2)}
+  .drop b{color:var(--violet)}
+  .form-foot{display:flex;justify-content:flex-end;gap:8px;padding:16px 22px;background:#FAFAFC;border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r)}
+
+  /* instalación */
+  .steps-mini{display:flex;gap:4px;margin-top:8px}
+  .steps-mini i{width:18px;height:5px;border-radius:3px;background:var(--line)}
+  .steps-mini i.on{background:var(--violet)}
+
+  /* toast */
+  #toast-container{position:fixed;top:16px;right:16px;z-index:100;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--dark);color:#fff;padding:11px 16px;border-radius:8px;box-shadow:var(--shadow);font-weight:500;border-left:3px solid var(--lime);animation:tin .25s ease}
+  @keyframes tin{from{opacity:0;transform:translateY(-6px)}}
+
+  @media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g-main,.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="917.95 525.84 549.32 152.18"><g fill="#000"><path d="M 1262.144531 584.339844 C 1262.144531 589.152344 1260.65625 593.140625 1257.691406 596.277344 C 1254.726562 599.417969 1250.808594 600.988281 1245.925781 600.988281 L 1203.226562 600.988281 L 1203.226562 547.191406 L 1245.925781 547.191406 C 1251.011719 547.191406 1254.996094 548.613281 1257.851562 551.484375 C 1260.710938 554.339844 1262.144531 558.21875 1262.144531 563.101562 Z M 1281.25 554.40625 C 1279.679688 548.613281 1277.035156 543.808594 1273.347656 539.972656 C 1269.429688 535.921875 1264.75 533.078125 1259.261719 531.441406 C 1253.789062 529.804688 1246.691406 528.972656 1237.972656 528.972656 L 1182.808594 528.972656 L 1182.808594 674.570312 C 1182.808594 674.675781 1182.902344 674.773438 1183.007812 674.773438 L 1203.023438 674.773438 C 1203.132812 674.773438 1203.226562 674.675781 1203.226562 674.570312 L 1203.226562 619.300781 L 1238.171875 619.300781 C 1252.40625 619.300781 1263.539062 615.367188 1271.5625 607.480469 C 1273.46875 605.601562 1275.132812 603.550781 1276.554688 601.296875 C 1276.648438 601.160156 1276.539062 600.988281 1276.394531 600.988281 L 1276.757812 600.988281 C 1278.390625 598.355469 1279.71875 595.484375 1280.726562 592.347656 C 1281.734375 589.222656 1282.46875 586 1282.953125 582.675781 C 1283.382812 579.644531 1283.597656 576.542969 1283.597656 573.351562 C 1283.597656 566.523438 1282.820312 560.203125 1281.25 554.40625 "/><path d="M 1399.296875 615.910156 L 1321.59375 615.910156 L 1321.59375 596.523438 L 1399.296875 596.523438 Z M 1399.296875 615.910156 "/><path d="M 1399.296875 674.25 L 1379.867188 674.25 L 1379.867188 596.523438 L 1399.296875 596.523438 Z M 1399.296875 674.25 "/><path d="M 1049.8125 603.183594 C 1049.8125 591.324219 1051.035156 580.613281 1053.480469 571.050781 C 1055.921875 561.496094 1059.640625 553.347656 1064.636719 546.613281 C 1069.628906 539.878906 1075.914062 534.734375 1083.492188 531.175781 C 1091.070312 527.617188 1099.921875 525.835938 1110.050781 525.835938 C 1117.035156 525.835938 1123.582031 526.867188 1129.695312 528.925781 C 1135.804688 530.984375 1141.144531 533.949219 1145.722656 537.820312 C 1150.296875 541.695312 1153.980469 546.371094 1156.773438 551.847656 C 1159.566406 557.324219 1161.175781 563.515625 1161.59375 570.425781 L 1141.183594 570.425781 C 1140.207031 561.84375 1136.851562 555.230469 1131.121094 550.589844 C 1125.390625 545.953125 1117.738281 543.628906 1108.164062 543.628906 C 1102.992188 543.628906 1098.222656 544.519531 1093.855469 546.300781 C 1089.488281 548.078125 1085.695312 550.539062 1082.480469 553.679688 C 1079.265625 556.816406 1076.769531 560.570312 1074.988281 564.929688 C 1073.203125 569.292969 1072.316406 574.125 1072.316406 579.425781 L 1072.316406 624.429688 C 1072.316406 629.59375 1073.273438 634.339844 1075.195312 638.664062 C 1077.117188 642.992188 1079.773438 646.777344 1083.164062 650.019531 C 1086.550781 653.265625 1090.5 655.777344 1095.007812 657.558594 C 1099.515625 659.335938 1104.320312 660.226562 1109.421875 660.226562 C 1119.105469 660.226562 1126.957031 658.046875 1132.984375 653.683594 C 1139.007812 649.324219 1142.511719 642.1875 1143.484375 632.28125 L 1163.894531 632.28125 C 1163.476562 639.121094 1161.800781 645.382812 1158.867188 651.066406 C 1155.933594 656.757812 1152.074219 661.550781 1147.292969 665.460938 C 1142.507812 669.367188 1136.886719 672.4375 1130.425781 674.671875 C 1123.96875 676.902344 1117.035156 678.019531 1109.632812 678.019531 C 1099.921875 678.019531 1091.347656 676.257812 1083.910156 672.734375 C 1076.472656 669.210938 1070.257812 664.167969 1065.265625 657.609375 C 1060.269531 651.050781 1056.445312 643.203125 1053.792969 634.058594 C 1051.136719 624.921875 1049.8125 614.628906 1049.8125 603.183594 "/><path d="M 1027.535156 528.976562 L 1027.535156 674.773438 L 1007.125 674.773438 L 1007.125 616.074219 L 965.203125 616.074219 C 959.917969 616.074219 954.851562 613.972656 951.113281 610.242188 L 937.664062 596.785156 L 1007.125 596.785156 L 1007.125 528.976562 Z M 1027.535156 528.976562 "/><path d="M 917.949219 596.785156 L 938.359375 596.785156 L 938.359375 674.773438 L 917.949219 674.773438 Z M 917.949219 596.785156 "/><path d="M 938.371094 528.976562 L 938.371094 597.492188 L 938.359375 597.492188 L 923.558594 582.691406 C 919.96875 579.097656 917.949219 574.222656 917.949219 569.144531 L 917.949219 528.976562 Z M 938.371094 528.976562 "/><path d="M 1467.269531 596.523438 L 1398.589844 596.523438 L 1412.480469 610.296875 C 1416.109375 613.894531 1421.007812 615.910156 1426.113281 615.910156 L 1467.269531 615.910156 Z M 1467.269531 596.523438 "/><path d="M 1399.292969 528.652344 L 1379.871094 528.652344 L 1379.871094 569.785156 C 1379.871094 574.921875 1381.910156 579.847656 1385.542969 583.476562 L 1399.292969 597.230469 Z M 1399.292969 528.652344 "/></g></svg>
+      <span class="sidebar-brand-name">EQUIPOS</span>
+    </div>
+    <nav>
+      <div class="nav-section-label">PORTAL</div>
+      <a href="#" class="nav-link muted" onclick="return false">← Menú IT</a>
+      <a href="#" class="nav-link muted" onclick="return false">← Portal HCP</a>
+      <div class="nav-section-label">INVENTARIO</div>
+      <a href="#/dashboard" class="nav-link" data-route="dashboard">Inicio</a>
+      <a href="#/portatiles" class="nav-link" data-route="portatiles">Portátiles <span class="nav-count">48</span></a>
+      <a href="#/sobremesas" class="nav-link" data-route="sobremesas">Sobremesas <span class="nav-count">31</span></a>
+      <a href="#/perifericos" class="nav-link" data-route="perifericos">Periféricos <span class="nav-count">127</span></a>
+      <div class="nav-section-label">INSTALACIÓN</div>
+      <a href="#/instalacion" class="nav-link" data-route="instalacion">Informe de instalación</a>
+      <div class="nav-section-label">GESTIÓN</div>
+      <a href="#/alta" class="nav-link cta" data-route="alta">＋ Añadir equipo</a>
+      <a href="#/historial" class="nav-link" data-route="historial">Historial</a>
+    </nav>
+    <div class="sidebar-foot"><div class="avatar">IT</div><div><div style="color:#fff;font-weight:600">Dpto. IT</div><div style="color:#6B7285">HCP Arquitectos</div></div></div>
+  </aside>
+
+  <main class="main-content">
+    <nav class="eq-tabs">
+      <a href="#/dashboard" class="eq-tab" data-tab="inventario">Inventario</a>
+      <a href="#/instalacion" class="eq-tab" data-tab="instalacion">Instalación</a>
+      <span class="spacer"></span>
+      <label class="search-global">⌕ <input placeholder="Buscar equipo, usuario, nº serie…"><span class="kbd">/</span></label>
+    </nav>
+    <div class="eq-view" id="app-main"></div>
+  </main>
+</div>
+<div id="toast-container"></div>
+<div class="mock-banner">MAQUETA · DATOS DE EJEMPLO</div>
+
+<script>
+/* ===================== DATOS DE EJEMPLO ===================== */
+const ESTADOS={uso:['En uso','b-ok'],stock:['En stock','b-stock'],rep:['En reparación','b-rep'],baja:['De baja','b-baja']};
+const ini=n=>n?n.split(' ').map(p=>p[0]).slice(0,2).join(''):'—';
+const laptops=[
+ {id:'HCP-PT-041',marca:'Dell',modelo:'Precision 5680',serie:'8FJK2Q3',cpu:'i9-13900H',ram:'64 GB',disco:'2 TB SSD',gpu:'RTX 3500 Ada',user:'Laura Méndez',sede:'Madrid',estado:'uso',garantia:'14/03/2027',compra:'14/03/2024',precio:3890,valor:2350},
+ {id:'HCP-PT-039',marca:'HP',modelo:'ZBook Studio G10',serie:'5CG3401XYZ',cpu:'i7-13800H',ram:'32 GB',disco:'1 TB SSD',gpu:'RTX 2000 Ada',user:'Javier Ortega',sede:'Madrid',estado:'uso',garantia:'02/02/2027',compra:'02/02/2024',precio:3120,valor:1890},
+ {id:'HCP-PT-036',marca:'Lenovo',modelo:'ThinkPad P1 Gen 6',serie:'PF4KL2M1',cpu:'i7-13700H',ram:'32 GB',disco:'1 TB SSD',gpu:'RTX A1000',user:'Marta Iglesias',sede:'Valencia',estado:'uso',garantia:'21/01/2027',compra:'21/01/2024',precio:2780,valor:1640},
+ {id:'HCP-PT-031',marca:'Apple',modelo:'MacBook Pro 14" M3 Pro',serie:'C02FK3ZXQ6',cpu:'M3 Pro 11c',ram:'18 GB',disco:'512 GB SSD',gpu:'Integrada 14c',user:'Pablo Ruiz',sede:'Madrid',estado:'uso',garantia:'09/01/2027',compra:'09/11/2023',precio:2449,valor:1580},
+ {id:'HCP-PT-027',marca:'Dell',modelo:'Latitude 7440',serie:'3HXK9P2',cpu:'i7-1365U',ram:'16 GB',disco:'512 GB SSD',gpu:'Iris Xe',user:'',sede:'Madrid',estado:'stock',garantia:'30/06/2026',compra:'30/06/2023',precio:1690,valor:720},
+ {id:'HCP-PT-022',marca:'HP',modelo:'ZBook Firefly 14 G9',serie:'5CG2219ABC',cpu:'i7-1255U',ram:'32 GB',disco:'1 TB SSD',gpu:'T550',user:'Carmen Vidal',sede:'Valencia',estado:'rep',garantia:'12/01/2027',compra:'12/01/2023',precio:2150,valor:860},
+ {id:'HCP-PT-018',marca:'Lenovo',modelo:'ThinkPad X1 Carbon G10',serie:'PF3AB91K',cpu:'i7-1260P',ram:'16 GB',disco:'512 GB SSD',gpu:'Iris Xe',user:'Andrés Molina',sede:'Madrid',estado:'uso',garantia:'05/01/2027',compra:'05/01/2023',precio:1980,valor:690},
+ {id:'HCP-PT-009',marca:'Dell',modelo:'Precision 5560',serie:'1QWE7R2',cpu:'i7-11850H',ram:'32 GB',disco:'1 TB SSD',gpu:'T1200',user:'',sede:'Almacén',estado:'baja',garantia:'18/05/2024',compra:'18/05/2021',precio:2640,valor:410},
+];
+const desktops=[
+ {id:'HCP-SB-024',marca:'Dell',modelo:'Precision 3680 Tower',serie:'9KLM3N4',cpu:'i9-14900K',ram:'128 GB',disco:'2 TB NVMe',gpu:'RTX 4000 Ada',user:'Sala Render 1',sede:'Madrid',estado:'uso',garantia:'11/09/2027',puesto:'Render',valor:3900},
+ {id:'HCP-SB-021',marca:'HP',modelo:'Z4 G5',serie:'CZC3456KLP',cpu:'Xeon w5-2455X',ram:'64 GB',disco:'1 TB NVMe',gpu:'RTX A4000',user:'Elena Castro',sede:'Madrid',estado:'uso',garantia:'03/04/2027',puesto:'BIM',valor:2600},
+ {id:'HCP-SB-019',marca:'Lenovo',modelo:'ThinkStation P360',serie:'S1F7GH22',cpu:'i7-12700K',ram:'64 GB',disco:'1 TB NVMe',gpu:'RTX A2000',user:'Diego Navarro',sede:'Valencia',estado:'uso',garantia:'26/02/2026',puesto:'BIM',valor:1150},
+ {id:'HCP-SB-015',marca:'Dell',modelo:'OptiPlex 7010 SFF',serie:'7TRE8W1',cpu:'i5-13500',ram:'16 GB',disco:'512 GB SSD',gpu:'UHD 770',user:'Recepción',sede:'Madrid',estado:'uso',garantia:'15/11/2026',puesto:'Administración',valor:480},
+ {id:'HCP-SB-011',marca:'HP',modelo:'Z2 G9 Tower',serie:'CZC2299MNB',cpu:'i7-12700',ram:'32 GB',disco:'1 TB NVMe',gpu:'T1000',user:'',sede:'Almacén',estado:'stock',garantia:'08/03/2026',puesto:'—',valor:620},
+];
+const peris=[
+ {id:'HCP-MN-112',tipo:'Monitor',marca:'Dell',modelo:'UltraSharp U2723QE 27" 4K',serie:'CN0H7X3T',asig:'HCP-PT-041 · Laura Méndez',estado:'uso'},
+ {id:'HCP-MN-111',tipo:'Monitor',marca:'Dell',modelo:'UltraSharp U2723QE 27" 4K',serie:'CN0H7X3R',asig:'HCP-PT-041 · Laura Méndez',estado:'uso'},
+ {id:'HCP-DK-034',tipo:'Dock',marca:'Dell',modelo:'WD22TB4 Thunderbolt',serie:'4DK21P0',asig:'HCP-PT-041 · Laura Méndez',estado:'uso'},
+ {id:'HCP-MN-098',tipo:'Monitor',marca:'LG',modelo:'34WN80C 34" UltraWide',serie:'204NTAB1K',asig:'HCP-SB-021 · Elena Castro',estado:'uso'},
+ {id:'HCP-TC-077',tipo:'Teclado/Ratón',marca:'Logitech',modelo:'MX Keys + MX Master 3S',serie:'2318LZ0F',asig:'HCP-PT-039 · Javier Ortega',estado:'uso'},
+ {id:'HCP-TB-006',tipo:'Tableta',marca:'Wacom',modelo:'Intuos Pro M',serie:'1JA00C123',asig:'HCP-SB-024 · Sala Render 1',estado:'uso'},
+ {id:'HCP-MN-071',tipo:'Monitor',marca:'BenQ',modelo:'PD2705U 27" 4K',serie:'ET6B0123',asig:'',estado:'stock'},
+ {id:'HCP-AU-019',tipo:'Auriculares',marca:'Jabra',modelo:'Evolve2 65',serie:'JB7781AX',asig:'',estado:'rep'},
+];
+const informes=[
+ {equipo:'HCP-PT-041',tec:'Rubén Sanz',user:'Laura Méndez',tipo:'Nueva instalación',fecha:'12/12/2026',paso:8,estado:'Entregado'},
+ {equipo:'HCP-SB-024',tec:'Rubén Sanz',user:'Sala Render 1',tipo:'Reinstalación',fecha:'09/12/2026',paso:8,estado:'Entregado'},
+ {equipo:'HCP-PT-039',tec:'Sofía Gil',user:'Javier Ortega',tipo:'Nueva instalación',fecha:'04/12/2026',paso:5,estado:'En curso'},
+ {equipo:'HCP-PT-022',tec:'Sofía Gil',user:'Carmen Vidal',tipo:'Reparación',fecha:'28/11/2026',paso:3,estado:'En curso'},
+ {equipo:'HCP-SB-021',tec:'Rubén Sanz',user:'Elena Castro',tipo:'Nueva instalación',fecha:'20/11/2026',paso:8,estado:'Entregado'},
+];
+const historial=[
+ {ico:'＋',c:'di-v',t:'Alta de equipo',d:'HCP-PT-041 · Dell Precision 5680',who:'Rubén Sanz',when:'Hoy, 10:42'},
+ {ico:'⇄',c:'di-o',t:'Asignación',d:'HCP-PT-041 asignado a Laura Méndez',who:'Rubén Sanz',when:'Hoy, 10:45'},
+ {ico:'✓',c:'di-o',t:'Informe de instalación completado',d:'HCP-SB-024 · Sala Render 1',who:'Rubén Sanz',when:'Ayer, 17:10'},
+ {ico:'⚠',c:'di-w',t:'Enviado a reparación',d:'HCP-PT-022 · Teclado defectuoso — SAT HP',who:'Sofía Gil',when:'14/12/2026'},
+ {ico:'✎',c:'di-g',t:'Edición de ficha',d:'HCP-SB-019 · RAM 32 → 64 GB',who:'Sofía Gil',when:'11/12/2026'},
+ {ico:'⇄',c:'di-o',t:'Cambio de usuario',d:'HCP-MN-098 · de Diego Navarro a Elena Castro',who:'Rubén Sanz',when:'10/12/2026'},
+ {ico:'↓',c:'di-b',t:'Baja de equipo',d:'HCP-PT-009 · Dell Precision 5560 — fin de vida útil',who:'Rubén Sanz',when:'02/12/2026'},
+ {ico:'📄',c:'di-v',t:'PDF adjuntado',d:'HCP-PT-039 · Informe HCPToolKit',who:'Sofía Gil',when:'04/12/2026'},
+];
+const eur=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+const userCell=u=>u?`<div class="user"><div class="avatar">${ini(u)}</div>${u}</div>`:`<div class="user"><div class="avatar gray">—</div><span style="color:var(--mute)">Sin asignar</span></div>`;
+const badge=e=>`<span class="badge ${ESTADOS[e][1]}">${ESTADOS[e][0]}</span>`;
+const garCls=g=>{const [d,m,y]=g.split('/').map(Number);const dt=new Date(y,m-1,d),now=new Date(2026,11,16);const diff=(dt-now)/864e5;return diff<0?'bad-txt':diff<90?'warn-txt':''};
+const ICO={laptop:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
+ desk:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 15v6"/></svg>',
+ peri:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M7 14h10"/></svg>',
+ alert:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'};
+
+/* ===================== PÁGINAS ===================== */
+const P={};
+P.dashboard=()=>`
+<div class="page-head"><div><div class="eyebrow">Departamento de IT</div><h1>Inventario de equipos</h1><p>Resumen del parque informático de HCP · actualizado hoy a las 10:45</p></div>
+<div class="actions"><button class="btn" onclick="toast('Exportando inventario a Excel…')">⬇ Exportar</button><a class="btn btn-primary" href="#/alta">＋ Añadir equipo</a></div></div>
+<div class="grid g4">
+ ${kpi(ICO.laptop,'Portátiles',48,'41 en uso · 5 en stock · 2 en reparación',[[41,'var(--violet)'],[5,'#A5B4FC'],[2,'#F59E0B']])}
+ ${kpi(ICO.desk,'Sobremesas',31,'28 en uso · 3 en stock',[[28,'var(--violet)'],[3,'#A5B4FC']])}
+ ${kpi(ICO.peri,'Periféricos',127,'112 asignados · 15 libres',[[112,'var(--violet)'],[15,'#A5B4FC']])}
+ <div class="card kpi alert"><div class="k-label"><span class="k-ico">${ICO.alert}</span>Requieren atención</div><div class="k-val">6</div><div class="k-sub">3 garantías caducan en &lt; 90 días · 2 en reparación · 1 sin informe</div></div>
+</div>
+<div class="grid g-main" style="margin-top:16px">
+ <div class="card"><div class="card-head"><h3>Últimos equipos añadidos</h3><a class="link" href="#/portatiles">Ver todos →</a></div>
+  <table class="tbl"><thead><tr><th>Equipo</th><th>Usuario</th><th>Estado</th><th>Alta</th></tr></thead><tbody>
+  ${laptops.slice(0,4).map(l=>`<tr onclick="go('ficha')"><td><div class="cell-main">${l.marca} ${l.modelo}</div><div class="cell-sub mono">${l.id}</div></td><td>${userCell(l.user)}</td><td>${badge(l.estado)}</td><td class="mono" style="font-size:12.5px;color:var(--mute)">${l.compra}</td></tr>`).join('')}
+  </tbody></table></div>
+ <div class="card"><div class="card-head"><h3>Avisos</h3></div>
+  <div class="list-row"><div class="dot-ico di-b">!</div><div class="lr-main"><div class="lr-t">Garantía caducada</div><div class="lr-s">HCP-SB-019 · ThinkStation P360 · Diego Navarro</div></div><div class="lr-r">26/02/2026</div></div>
+  <div class="list-row"><div class="dot-ico di-w">⏱</div><div class="lr-main"><div class="lr-t">Garantía caduca pronto</div><div class="lr-s">HCP-SB-011 · HP Z2 G9 (stock)</div></div><div class="lr-r">en 82 días</div></div>
+  <div class="list-row"><div class="dot-ico di-w">🔧</div><div class="lr-main"><div class="lr-t">En reparación desde hace 2 días</div><div class="lr-s">HCP-PT-022 · ZBook Firefly · SAT HP</div></div><div class="lr-r">14/12</div></div>
+  <div class="list-row"><div class="dot-ico di-v">📄</div><div class="lr-main"><div class="lr-t">Informe de instalación pendiente</div><div class="lr-s">HCP-PT-039 · paso 5 de 8</div></div><div class="lr-r"><a class="link" style="color:var(--violet);font-weight:600" href="#/instalacion">Abrir</a></div></div>
+ </div>
+</div>
+<div class="grid g3" style="margin-top:16px">
+ <div class="card"><div class="card-head"><h3>Por marca</h3></div><div class="dist">${[['Dell',34],['HP',24],['Lenovo',15],['Apple',6]].map(([k,v])=>`<div class="dist-row"><span>${k}</span><div class="dist-track"><i style="width:${v/34*100}%"></i></div><span class="mono num">${v}</span></div>`).join('')}</div></div>
+ <div class="card"><div class="card-head"><h3>Por sede</h3></div><div class="dist">${[['Madrid',52],['Valencia',21],['Almacén',6]].map(([k,v])=>`<div class="dist-row"><span>${k}</span><div class="dist-track"><i style="width:${v/52*100}%;background:var(--dark)"></i></div><span class="mono num">${v}</span></div>`).join('')}</div></div>
+ <div class="card"><div class="card-head"><h3>Antigüedad del parque</h3></div><div class="dist">${[['< 1 año',22],['1–2 años',29],['2–3 años',18],['> 3 años',10]].map(([k,v])=>`<div class="dist-row"><span>${k}</span><div class="dist-track"><i style="width:${v/29*100}%;background:${k=='> 3 años'?'#F59E0B':'var(--violet)'}"></i></div><span class="mono num">${v}</span></div>`).join('')}</div></div>
+</div>`;
+function kpi(ico,label,val,sub,bar){const t=bar.reduce((a,b)=>a+b[0],0);return `<div class="card kpi"><div class="k-label"><span class="k-ico">${ico}</span>${label}</div><div class="k-val">${val}</div><div class="k-sub">${sub}</div><div class="bar">${bar.map(([n,c])=>`<i style="width:${n/t*100}%;background:${c}"></i>`).join('')}</div></div>`}
+
+function listPage(title,eyebrow,rows,cols,counts){return `
+<div class="page-head"><div><div class="crumbs"><a href="#/dashboard">Inventario</a> / ${title}</div><h1>${title}</h1><p>${eyebrow}</p></div>
+<div class="actions"><button class="btn" onclick="toast('Exportando CSV…')">⬇ Exportar</button><a class="btn btn-primary" href="#/alta">＋ Añadir</a></div></div>
+<div class="card">
+ <div class="toolbar"><input class="input" placeholder="Buscar por modelo, usuario o nº serie…">
+  <div class="chips">${counts.map((c,i)=>`<span class="chip ${i==0?'on':''}" onclick="this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${c[0]}<b>${c[1]}</b></span>`).join('')}</div>
+  <div class="right"><select class="select"><option>Todas las sedes</option><option>Madrid</option><option>Valencia</option></select><select class="select"><option>Todas las marcas</option><option>Dell</option><option>HP</option><option>Lenovo</option></select></div></div>
+ <table class="tbl"><thead><tr>${cols.map(c=>`<th${c[2]?' style="text-align:right"':''}>${c[0]}</th>`).join('')}</tr></thead>
+ <tbody>${rows.map(r=>`<tr onclick="go('ficha')">${cols.map(c=>`<td${c[2]?' class="num"':''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <div class="tbl-foot"><span>Mostrando ${rows.length} de ${counts[0][1]}</span><div class="pager"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>›</span></div></div>
+</div>`}
+const colEquipo=r=>`<div class="cell-main">${r.marca} ${r.modelo}</div><div class="cell-sub mono">${r.id} · S/N ${r.serie}</div>`;
+const colSpecs=r=>`<div style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag">${r.cpu}</span><span class="tag">${r.ram}</span><span class="tag">${r.disco}</span></div><div class="cell-sub">${r.gpu}</div>`;
+P.portatiles=()=>listPage('Portátiles','48 portátiles registrados en Madrid, Valencia y almacén',laptops,[
+ ['Equipo',colEquipo],['Especificaciones',colSpecs],['Usuario',r=>userCell(r.user)],['Sede',r=>r.sede],['Estado',r=>badge(r.estado)],
+ ['Garantía',r=>`<span class="mono ${garCls(r.garantia)}" style="font-size:12.5px">${r.garantia}</span>`],['Valor actual',r=>eur(r.valor),1]],
+ [['Todos',48],['En uso',41],['En stock',5],['En reparación',2],['De baja',3]]);
+P.sobremesas=()=>listPage('Sobremesas','31 estaciones de trabajo y equipos de puesto fijo',desktops,[
+ ['Equipo',colEquipo],['Especificaciones',colSpecs],['Puesto',r=>`<span class="tag">${r.puesto}</span>`],['Usuario / ubicación',r=>userCell(r.user)],['Estado',r=>badge(r.estado)],
+ ['Garantía',r=>`<span class="mono ${garCls(r.garantia)}" style="font-size:12.5px">${r.garantia}</span>`],['Valor actual',r=>eur(r.valor),1]],
+ [['Todos',31],['En uso',28],['En stock',3]]);
+P.perifericos=()=>listPage('Periféricos','Monitores, docks, teclados, tabletas y otros accesorios',peris,[
+ ['Tipo',r=>`<span class="tag">${r.tipo}</span>`],['Modelo',r=>`<div class="cell-main">${r.marca} ${r.modelo}</div><div class="cell-sub mono">${r.id} · S/N ${r.serie}</div>`],
+ ['Asignado a',r=>r.asig?`<span style="font-weight:500">${r.asig}</span>`:'<span style="color:var(--mute)">Libre</span>'],['Estado',r=>badge(r.estado)]],
+ [['Todos',127],['Monitores',58],['Docks',22],['Teclado/Ratón',31],['Tabletas',6],['Otros',10]]);
+
+P.ficha=()=>{const l=laptops[0];return `
+<div class="page-head"><div><div class="crumbs"><a href="#/dashboard">Inventario</a> / <a href="#/portatiles">Portátiles</a> / ${l.id}</div></div>
+<div class="actions"><button class="btn" onclick="toast('Abriendo editor…')">✎ Editar</button><button class="btn" onclick="toast('Reasignar equipo')">⇄ Reasignar</button><a class="btn btn-dark" href="#/instalacion">📄 Informe de instalación</a></div></div>
+<div class="card hero"><div class="hero-photo">${ICO.laptop.replace('width="16" height="16"','width="150" height="150"').replace('currentColor','#6B35FF')}<span class="ph-btn">📷 Cambiar foto</span></div>
+ <div class="hero-body"><div style="display:flex;gap:8px;align-items:center"><span class="mono" style="font-size:12.5px;color:var(--mute)">${l.id}</span>${badge(l.estado)}<span class="tag">Portátil</span></div>
+ <h2>${l.marca} ${l.modelo}</h2><div style="color:var(--text-2)">S/N <span class="mono">${l.serie}</span> · ${l.cpu} · ${l.ram} · ${l.disco} · ${l.gpu}</div>
+ <div class="hero-meta"><div class="hm"><div class="l">Usuario</div><div class="v">${userCell(l.user)}</div></div><div class="hm"><div class="l">Sede</div><div class="v">${l.sede} · Planta 2</div></div><div class="hm"><div class="l">Fecha compra</div><div class="v mono">${l.compra}</div></div><div class="hm"><div class="l">Garantía hasta</div><div class="v mono">${l.garantia}</div></div><div class="hm"><div class="l">Proveedor</div><div class="v">Dell Pro Support</div></div></div></div></div>
+<div class="grid g-main" style="margin-top:16px">
+ <div style="display:grid;gap:16px;align-content:start">
+  <div class="card"><div class="card-head"><h3>Especificaciones</h3><span class="tag">Fuente: HCPToolKit</span></div><div class="spec">
+   <div>Procesador</div><div>Intel Core i9-13900H · 14 núcleos · 5,4 GHz</div><div>Memoria</div><div>64 GB DDR5 4800 MHz (2×32)</div><div>Almacenamiento</div><div>2 TB NVMe PCIe 4.0</div><div>Gráfica</div><div>NVIDIA RTX 3500 Ada · 12 GB</div><div>Pantalla</div><div>16" OLED 3840×2400 táctil</div><div>Sistema</div><div>Windows 11 Pro 24H2</div><div>MAC Wi-Fi</div><div class="mono">3C:22:FB:7A:91:0E</div><div>Hostname</div><div class="mono">HCP-MAD-LMENDEZ</div></div></div>
+  <div class="card"><div class="card-head"><h3>Periféricos asignados</h3><a class="link" href="#/perifericos">Gestionar →</a></div>
+   <table class="tbl"><tbody>${peris.slice(0,3).map(p=>`<tr><td><span class="tag">${p.tipo}</span></td><td class="cell-main">${p.marca} ${p.modelo}</td><td class="mono" style="color:var(--mute);font-size:12.5px">${p.id}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><div class="card-head"><h3>Historial del equipo</h3></div><div class="timeline">
+   <div class="tl"><div class="t">Asignado a Laura Méndez</div><div class="s">Hoy, 10:45 · Rubén Sanz</div></div>
+   <div class="tl"><div class="t">Informe de instalación completado</div><div class="s">12/12/2026 · Nueva instalación · 8/8 pasos</div></div>
+   <div class="tl"><div class="t">Alta en inventario</div><div class="s">12/12/2026 · Rubén Sanz</div></div></div></div>
+ </div>
+ <div style="display:grid;gap:16px;align-content:start">
+  <div class="card market"><div class="eyebrow" style="color:var(--mute)">Valor de mercado estimado</div><div class="mv">${eur(l.valor)}</div><div class="ms">Precio de compra ${eur(l.precio)} · −40% en 33 meses</div>
+   <svg class="spark" viewBox="0 0 240 60" width="100%" height="60"><polyline fill="none" stroke="#6B35FF" stroke-width="2.5" points="0,6 40,14 80,22 120,30 160,36 200,42 240,46"/><polyline fill="rgba(107,53,255,.08)" stroke="none" points="0,6 40,14 80,22 120,30 160,36 200,42 240,46 240,60 0,60"/></svg>
+   <div class="ms">Referencia: 3 anuncios de segunda mano · consultado hoy</div></div>
+  <div class="card"><div class="card-head"><h3>Documentos</h3><button class="btn btn-sm" onclick="toast('Selecciona un PDF…')">⬆ Subir</button></div>
+   <div class="file"><div class="fi">PDF</div><div style="flex:1"><div class="cell-main">Factura_Dell_2024-0312.pdf</div><div class="cell-sub">212 KB · 14/03/2024</div></div></div>
+   <div class="file"><div class="fi">PDF</div><div style="flex:1"><div class="cell-main">HCPToolKit_HCP-PT-041.pdf</div><div class="cell-sub">88 KB · 12/12/2026</div></div></div>
+   <div class="file"><div class="fi">PDF</div><div style="flex:1"><div class="cell-main">Informe_instalacion_PT-041.pdf</div><div class="cell-sub">340 KB · 12/12/2026</div></div></div></div>
+  <div class="card card-pad"><div class="eyebrow" style="color:var(--mute)">Notas</div><div style="color:var(--text-2);line-height:1.5">Equipo de proyectos BIM. Licencia Revit 2025 y Enscape asignadas. Cargador USB-C 130W adicional entregado.</div></div>
+ </div>
+</div>`};
+
+P.instalacion=()=>`
+<div class="page-head"><div><div class="eyebrow">Instalación</div><h1>Informes de instalación</h1><p>Procesos de preparación y entrega de equipos</p></div>
+<div class="actions"><button class="btn">🗂 Historial</button><button class="btn">⚙ Gestión</button><button class="btn btn-primary" onclick="toast('Abriendo asistente de nuevo informe…')">＋ Nuevo informe</button></div></div>
+<div class="grid g3" style="margin-bottom:16px">
+ <div class="card kpi"><div class="k-label">En curso</div><div class="k-val">2</div><div class="k-sub">Pendientes de terminar</div></div>
+ <div class="card kpi"><div class="k-label">Entregados este mes</div><div class="k-val">7</div><div class="k-sub">+3 respecto a noviembre</div></div>
+ <div class="card kpi"><div class="k-label">Tiempo medio</div><div class="k-val">3,4 h</div><div class="k-sub">Desde inicio hasta entrega</div></div>
+</div>
+<div class="card"><table class="tbl"><thead><tr><th>Equipo</th><th>Usuario asignado</th><th>Técnico</th><th>Tipo</th><th>Progreso</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>
+${informes.map(i=>`<tr><td class="cell-main mono">${i.equipo}</td><td>${userCell(i.user)}</td><td>${i.tec}</td><td><span class="tag">${i.tipo}</span></td><td><span class="mono" style="font-size:12px;color:var(--mute)">${i.paso}/8</span><div class="steps-mini">${Array.from({length:8},(_,k)=>`<i class="${k<i.paso?'on':''}"></i>`).join('')}</div></td><td class="mono" style="font-size:12.5px">${i.fecha}</td><td><span class="badge ${i.estado=='Entregado'?'b-ok':'b-rep'}">${i.estado}</span></td></tr>`).join('')}
+</tbody></table></div>
+<p style="color:var(--mute);font-size:12.5px;margin-top:12px">ⓘ El asistente paso a paso del informe lo rediseñaremos en la siguiente fase.</p>`;
+
+P.alta=()=>`
+<div class="page-head"><div><div class="crumbs"><a href="#/dashboard">Inventario</a> / Añadir equipo</div><h1>Añadir equipo</h1><p>Registra un nuevo equipo en el inventario</p></div></div>
+<div class="type-pick">
+ <div class="type-card on"><div class="ti">${ICO.laptop}</div><div><div class="tt">Portátil</div><div class="ts">Equipo móvil asignado a usuario</div></div></div>
+ <div class="type-card"><div class="ti">${ICO.desk}</div><div><div class="tt">Sobremesa</div><div class="ts">Torre o estación de trabajo</div></div></div>
+ <div class="type-card"><div class="ti">${ICO.peri}</div><div><div class="tt">Periférico</div><div class="ts">Monitor, dock, teclado…</div></div></div>
+</div>
+<div class="card">
+ <div class="form-sec"><h3>Importar desde HCPToolKit</h3><div class="hint">Sube el PDF generado y rellenaremos las especificaciones automáticamente.</div>
+  <div class="drop">📄 Arrastra el PDF aquí o <b>selecciona un archivo</b></div></div>
+ <div class="form-sec"><h3>Identificación</h3><div class="hint">Datos básicos del equipo.</div><div class="fields">
+  <div class="field"><label>Código interno</label><input class="input mono" value="HCP-PT-042"></div>
+  <div class="field"><label>Marca</label><select class="select"><option>Dell</option></select></div>
+  <div class="field"><label>Modelo</label><input class="input" value="Precision 5690"></div>
+  <div class="field"><label>Nº de serie</label><input class="input mono" value="7GHJ8K1"></div>
+  <div class="field"><label>Fecha de compra</label><input class="input" type="date" value="2026-12-10"></div>
+  <div class="field"><label>Precio de compra</label><input class="input" value="3.950 €"></div></div></div>
+ <div class="form-sec"><h3>Especificaciones</h3><div class="hint">Se completan solas si importas el PDF.</div><div class="fields">
+  <div class="field"><label>Procesador</label><input class="input" value="Intel Core Ultra 9 185H"></div>
+  <div class="field"><label>RAM</label><input class="input" value="64 GB"></div>
+  <div class="field"><label>Almacenamiento</label><input class="input" value="2 TB SSD"></div>
+  <div class="field span2"><label>Gráfica</label><input class="input" value="NVIDIA RTX 3500 Ada"></div>
+  <div class="field"><label>Sistema operativo</label><select class="select"><option>Windows 11 Pro</option></select></div></div></div>
+ <div class="form-sec"><h3>Asignación</h3><div class="hint">Puedes dejarlo en stock y asignarlo más tarde.</div><div class="fields">
+  <div class="field"><label>Estado</label><select class="select"><option>En stock</option><option>En uso</option></select></div>
+  <div class="field"><label>Usuario</label><input class="input" placeholder="Sin asignar"></div>
+  <div class="field"><label>Sede</label><select class="select"><option>Madrid</option><option>Valencia</option></select></div>
+  <div class="field span3"><label>Notas</label><input class="input" placeholder="Observaciones, accesorios entregados…"></div></div></div>
+ <div class="form-foot"><a class="btn" href="#/dashboard">Cancelar</a><button class="btn btn-primary" onclick="toast('Equipo HCP-PT-042 guardado')">Guardar equipo</button></div>
+</div>`;
+
+P.historial=()=>`
+<div class="page-head"><div><div class="crumbs"><a href="#/dashboard">Inventario</a> / Historial</div><h1>Historial</h1><p>Registro de todos los movimientos del inventario</p></div>
+<div class="actions"><button class="btn">⬇ Exportar</button></div></div>
+<div class="card"><div class="toolbar"><input class="input" placeholder="Buscar por equipo o usuario…"><div class="chips"><span class="chip on">Todo</span><span class="chip">Altas</span><span class="chip">Asignaciones</span><span class="chip">Reparaciones</span><span class="chip">Bajas</span><span class="chip">Ediciones</span></div></div>
+${historial.map(h=>`<div class="list-row"><div class="dot-ico ${h.c}">${h.ico}</div><div class="lr-main"><div class="lr-t">${h.t}</div><div class="lr-s">${h.d}</div></div><div style="text-align:right"><div class="lr-r">${h.when}</div><div class="lr-s" style="font-size:12px;color:var(--mute)">${h.who}</div></div></div>`).join('')}
+</div>`;
+
+/* ===================== ROUTER ===================== */
+function go(r){location.hash='#/'+r}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.getElementById('toast-container').appendChild(t);setTimeout(()=>t.remove(),2200)}
+function render(){
+  const r=(location.hash.replace('#/','')||'dashboard');const page=P[r]?r:'dashboard';
+  document.getElementById('app-main').innerHTML=P[page]();
+  const navR=page=='ficha'?'portatiles':page;
+  document.querySelectorAll('.nav-link[data-route]').forEach(a=>a.classList.toggle('active',a.dataset.route==navR));
+  document.querySelectorAll('.eq-tab').forEach(a=>a.classList.toggle('active',a.dataset.tab==(page=='instalacion'?'instalacion':'inventario')));
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
