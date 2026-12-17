@@ -8,16 +8,24 @@
   - Crea la aplicacion /formaciones dentro del sitio indicado (por defecto "Default Web Site").
   - Copia los archivos publicados (dotnet publish) y CONSERVA los datos (App_Data), los logs
     y appsettings.Production.json.
-  - Guarda la contrasena del panel y la clave de la tablet en appsettings.Production.json,
+  - Acceso al panel de gestion:
+      -AdminGroup  -> usuarios de Windows del grupo indicado (recomendado). Activa en IIS la autenticacion
+                      de Windows junto a la anonima: la tablet sigue entrando sin usuario y solo /admin
+                      identifica a quien entra (sin pedir contrasena en los PC del dominio).
+      -AdminPassword -> contrasena unica (si no hay dominio).
+  - Guarda la configuracion (grupo o contrasena, clave de la tablet, sala...) en appsettings.Production.json,
     fuera del codigo, con permisos NTFS restringidos.
-  - Da permiso de escritura en App_Data a la identidad del pool (alli se guardan formaciones e inscripciones).
+  - Da permiso de escritura en App_Data a la identidad del pool (alli se guardan formaciones, inscripciones e imagenes).
 
   Ejecutar en PowerShell COMO ADMINISTRADOR en el servidor Windows.
 
 .EXAMPLE
   dotnet publish -c Release -o .\publish
-  .\deploy\install-iis.ps1 -SourcePath .\publish -KioskKey "una-clave-larga-y-aleatoria"
-  (la contrasena del panel de administracion se pide de forma oculta si no se pasa con -AdminPassword)
+  .\deploy\install-iis.ps1 -SourcePath .\publish -AdminGroup "HCP\Formacion-Gestores" -KioskKey "una-clave-larga-y-aleatoria"
+
+.EXAMPLE
+  # Sin dominio: contrasena unica (se pide de forma oculta)
+  .\deploy\install-iis.ps1 -SourcePath .\publish -UsePassword
 
 .EXAMPLE
   # Actualizar a una version nueva (conserva datos y configuracion)
@@ -31,9 +39,13 @@ param(
     [string]$PoolName     = 'Formaciones',
     [string]$PhysicalPath = 'C:\inetpub\formaciones',
 
+    [string]$AdminGroup,          # DOMINIO\Grupo (varios separados por comas)
+    [string]$AdminUsers,          # DOMINIO\usuario con acceso aunque no este en el grupo (opcional)
+    [switch]$UsePassword,         # contrasena unica en lugar de usuarios de Windows
     [securestring]$AdminPassword,
     [string]$KioskKey,
     [string]$Title,
+    [string]$Room,                # nombre de la sala de formacion
     [switch]$NoSampleData
 )
 
@@ -70,7 +82,7 @@ if (Test-Path "IIS:\AppPools\$PoolName") {
     $t = 0; while ((Get-WebAppPoolState -Name $PoolName).Value -ne 'Stopped' -and $t -lt 30) { Start-Sleep -Seconds 1; $t++ }
 }
 
-# Copia de seguridad de los datos antes de actualizar
+# Copia de seguridad de los datos antes de actualizar (las imagenes de App_Data\media no se tocan)
 $dataFile = Join-Path $PhysicalPath 'App_Data\formaciones.json'
 if (Test-Path $dataFile) {
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -102,29 +114,45 @@ Set-ItemProperty $app -Name preloadEnabled -Value $true
 
 # --- Configuracion (appsettings.Production.json) -----------------------------
 $prodFile = Join-Path $PhysicalPath 'appsettings.Production.json'
-$wantsConfig = $AdminPassword -or $KioskKey -or $Title -or $NoSampleData
+$wantsConfig = $AdminGroup -or $AdminUsers -or $UsePassword -or $AdminPassword -or $KioskKey -or $Title -or $Room -or $NoSampleData
+
+function ConvertTo-Hashtable($obj) {
+    $h = @{}
+    if ($obj) { foreach ($p in $obj.PSObject.Properties) { $h[$p.Name] = $p.Value } }
+    return $h
+}
+
+$cfg = @{}
+if (Test-Path $prodFile) { $cfg = ConvertTo-Hashtable (Get-Content $prodFile -Raw | ConvertFrom-Json) }
+$admin = ConvertTo-Hashtable $cfg['Admin']
 
 if ($wantsConfig -or -not (Test-Path $prodFile)) {
-    $cfg = @{}
-    if (Test-Path $prodFile) {
-        # Conserva lo que ya hubiera y solo cambia lo indicado
-        $old = Get-Content $prodFile -Raw | ConvertFrom-Json
-        foreach ($p in $old.PSObject.Properties) { $cfg[$p.Name] = $p.Value }
+    # Acceso al panel: grupo de Windows (recomendado) o contrasena
+    if (-not $AdminGroup -and -not $AdminUsers -and -not $UsePassword -and -not $AdminPassword -and -not $admin.ContainsKey('Mode')) {
+        $AdminGroup = Read-Host 'Grupo de Windows con acceso al panel (ej. HCP\Formacion-Gestores). Vacio = usar contrasena'
+        if (-not $AdminGroup) { $UsePassword = $true }
     }
-    if (-not $AdminPassword -and -not $cfg.ContainsKey('Admin')) {
-        $AdminPassword = Read-Host 'Contrasena del panel de administracion (/formaciones/admin)' -AsSecureString
+    if ($AdminGroup -or $AdminUsers) {
+        $admin['Mode'] = 'Windows'
+        if ($AdminGroup) { $admin['Groups'] = $AdminGroup }
+        if ($AdminUsers) { $admin['Users'] = $AdminUsers }
+        $admin.Remove('Password')
     }
-    if ($AdminPassword) {
-        $cfg['Admin'] = @{ Password = [System.Net.NetworkCredential]::new('', $AdminPassword).Password }
+    elseif ($UsePassword -or $AdminPassword) {
+        if (-not $AdminPassword) { $AdminPassword = Read-Host 'Contrasena del panel de gestion (/formaciones/admin)' -AsSecureString }
+        $admin['Mode'] = 'Password'
+        $admin['Password'] = [System.Net.NetworkCredential]::new('', $AdminPassword).Password
     }
+    $cfg['Admin'] = $admin
+
     if (-not $KioskKey -and -not $cfg.ContainsKey('Kiosk')) {
         $KioskKey = Read-Host 'Clave de acceso de la tablet (deja vacio para no exigirla)'
     }
     if ($PSBoundParameters.ContainsKey('KioskKey') -or -not $cfg.ContainsKey('Kiosk')) { $cfg['Kiosk'] = @{ AccessKey = $KioskKey } }
 
-    $appCfg = @{}
-    if ($cfg.ContainsKey('App')) { foreach ($p in $cfg['App'].PSObject.Properties) { $appCfg[$p.Name] = $p.Value } }
+    $appCfg = ConvertTo-Hashtable $cfg['App']
     if ($Title) { $appCfg['Title'] = $Title }
+    if ($Room) { $appCfg['Room'] = $Room }
     if ($NoSampleData) { $appCfg['SeedSampleData'] = $false }
     if ($appCfg.Count -gt 0) { $cfg['App'] = $appCfg }
 
@@ -132,12 +160,30 @@ if ($wantsConfig -or -not (Test-Path $prodFile)) {
     [System.IO.File]::WriteAllText($prodFile, $json, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host "Configuracion guardada en $prodFile"
 }
+$windowsMode = ($admin['Mode'] -eq 'Windows')
+
+# --- Autenticacion en IIS -----------------------------------------------------
+# Anonima siempre activa (la tablet no tiene usuario). Con el modo Windows se activa tambien
+# la autenticacion de Windows: IIS solo la usa cuando la app la pide, es decir, en /admin.
+$loc = "$SiteName/$AppName"
+if ($windowsMode) {
+    if (Get-Command Install-WindowsFeature -ErrorAction SilentlyContinue) {
+        if (-not (Get-WindowsFeature Web-Windows-Auth).Installed) { Install-WindowsFeature Web-Windows-Auth | Out-Null }
+    } elseif (Get-Command Enable-WindowsOptionalFeature -ErrorAction SilentlyContinue) {
+        $f = Get-WindowsOptionalFeature -Online -FeatureName IIS-WindowsAuthentication
+        if ($f.State -ne 'Enabled') { Enable-WindowsOptionalFeature -Online -FeatureName IIS-WindowsAuthentication -NoRestart | Out-Null }
+    }
+}
+Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Location $loc `
+    -Filter 'system.webServer/security/authentication/anonymousAuthentication' -Name enabled -Value $true
+Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Location $loc `
+    -Filter 'system.webServer/security/authentication/windowsAuthentication' -Name enabled -Value $windowsMode
 
 # --- Permisos NTFS ------------------------------------------------------------
 $identity = "IIS AppPool\$PoolName"
 icacls $PhysicalPath /grant "${identity}:(OI)(CI)RX" /T /C | Out-Null
 icacls (Join-Path $PhysicalPath 'logs') /grant "${identity}:(OI)(CI)M" /C | Out-Null
-icacls (Join-Path $PhysicalPath 'App_Data') /grant "${identity}:(OI)(CI)M" /T /C | Out-Null   # datos: lectura y escritura
+icacls (Join-Path $PhysicalPath 'App_Data') /grant "${identity}:(OI)(CI)M" /T /C | Out-Null   # datos e imagenes: lectura y escritura
 if (Test-Path $prodFile) {
     icacls $prodFile /inheritance:r | Out-Null
     icacls $prodFile /grant 'SYSTEM:(R)' 'BUILTIN\Administrators:(F)' "${identity}:(R)" | Out-Null
@@ -150,6 +196,7 @@ Write-Host 'Instalacion terminada.' -ForegroundColor Green
 Write-Host "  Aplicacion : $SiteName/$AppName   ->  $PhysicalPath"
 Write-Host "  Pool       : $PoolName (sin codigo administrado, 1 proceso)"
 Write-Host "  Datos      : $PhysicalPath\App_Data\formaciones.json (copia .bak y copias *.backup.json al actualizar)"
+Write-Host "  Imagenes   : $PhysicalPath\App_Data\media"
 Write-Host ("  Tablet     : https://<nombre-del-servidor>/$AppName/" + $(if ($KioskKey) { '?key=<clave>' } else { '' }))
-Write-Host "  Panel      : https://<nombre-del-servidor>/$AppName/admin"
+Write-Host ("  Panel      : https://<nombre-del-servidor>/$AppName/admin  (" + $(if ($windowsMode) { "usuarios de Windows: $($admin['Groups']) $($admin['Users'])".Trim() + ')' } else { 'contrasena)' }))
 Write-Host '  Si falla   : revisa .\logs y el Visor de eventos > Aplicacion (origen IIS AspNetCore Module V2).'

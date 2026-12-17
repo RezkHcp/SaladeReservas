@@ -4,24 +4,31 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>@ViewBag.Title · Administración · HCP Formaciones</title>
+  <title>@ViewBag.Title · Gestión · HCP Formaciones</title>
   <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
   <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
 <body>
   @await Html.PartialAsync("_Sprite")
   <header class="a-top">
-    <a class="a-brand" href="~/admin" aria-label="Inicio de la administración">
+    <a class="a-brand" href="~/admin" aria-label="Inicio del panel de gestión">
       <svg class="a-logo" role="img" aria-label="HCP"><use href="#hcp-logo"/></svg>
     </a>
-    <div class="a-label"><span>Formaciones</span><span class="muted">Administración</span></div>
-    @if (User.Identity?.IsAuthenticated == true)
+    <div class="a-label"><span>Formaciones</span><span class="muted">Gestión</span></div>
+    @if (User.Identity?.IsAuthenticated == true && ViewBag.Title != "Sin acceso")
     {
       <nav class="a-nav">
         <a href="~/admin">Formaciones</a>
         <a href="~/admin/exportar">Exportar inscritos</a>
         <a href="~/" target="_blank" rel="noopener">Ver tablet</a>
-        <form method="post" asp-antiforgery="true" action="~/admin/logout"><button type="submit" class="linklike">Salir</button></form>
+        @if (ViewBag.WindowsAuth == true)
+        {
+          <span class="a-user" title="Usuario de Windows">@User.Identity?.Name</span>
+        }
+        else
+        {
+          <form method="post" asp-antiforgery="true" action="~/admin/logout"><button type="submit" class="linklike">Salir</button></form>
+        }
       </nav>
     }
   </header>
@@ -30,5 +37,6 @@
     @if (TempData["Err"] is string err) { <div class="flash err">@err</div> }
     @RenderBody()
   </main>
+  @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

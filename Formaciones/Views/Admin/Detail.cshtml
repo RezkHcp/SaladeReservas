@@ -16,18 +16,27 @@
   </div>
 </div>
 
-<section class="summary" data-dept="@Model.Department">
-  <dl>
-    <div><dt>Día</dt><dd>@Fmt.LongDay(Model.Date)</dd></div>
-    <div><dt>Horario</dt><dd>@Model.Start – @Model.End</dd></div>
-    <div><dt>Departamento</dt><dd><span class="dept" data-dept="@Model.Department"><svg class="plus"><use href="#hcp-plus"/></svg>@Fmt.Dept(Model.Department)</span></dd></div>
-    <div><dt>Modalidad</dt><dd>@Model.Modality</dd></div>
-    <div><dt>Imparte</dt><dd>@(string.IsNullOrWhiteSpace(Model.Trainer) ? "—" : Model.Trainer)</dd></div>
-    <div><dt>Lugar</dt><dd>@(string.IsNullOrWhiteSpace(Model.Location) ? "—" : Model.Location)</dd></div>
-    <div><dt>Plazas</dt><dd>@Model.Taken / @Model.Capacity · @free libres</dd></div>
-    <div><dt>Estado</dt><dd>@(ViewBag.Published == true ? Fmt.State(Model) : "Oculta en la tablet")</dd></div>
-  </dl>
-  @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="desc">@Model.Description</p> }
+<section class="summary has-media">
+  <div class="sum-media">
+    @if (Model.Cover != null) { <img class="sum-cover" src="~/media/@Model.Cover" alt="Portada" /> }
+    else { <div class="sum-cover none"><svg class="plus"><use href="#hcp-plus"/></svg><span>Sin foto</span></div> }
+  </div>
+  <div class="sum-data">
+    <div class="org">
+      @if (Model.Logo != null) { <span class="org-logo"><img src="~/media/@Model.Logo" alt="" /></span> }
+      <div><div class="eyebrow muted">Organiza</div><div class="org-name">@Model.Company</div></div>
+    </div>
+    <dl>
+      <div><dt>Día</dt><dd>@Fmt.LongDay(Model.Date)</dd></div>
+      <div><dt>Horario</dt><dd>@Model.Start – @Model.End</dd></div>
+      <div><dt>Sala</dt><dd>@Model.Location</dd></div>
+      <div><dt>Ponente</dt><dd>@(string.IsNullOrWhiteSpace(Model.Trainer) ? "—" : Model.Trainer)</dd></div>
+      <div><dt>Plazas</dt><dd>@Model.Taken / @Model.Capacity · @free libres</dd></div>
+      <div><dt>Estado</dt><dd>@(ViewBag.Published == true ? Fmt.State(Model) : "Oculta en la tablet")</dd></div>
+    </dl>
+    @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="desc">@Model.Description</p> }
+    <p class="hint">Último cambio: @ViewBag.Updated</p>
+  </div>
 </section>
 
 <div class="page-head small">
@@ -67,7 +76,7 @@ else
 <form method="post" asp-antiforgery="true" action="~/admin/@Model.Id/inscribir" class="inline-add">
   <span class="eyebrow">Añadir inscripción</span>
   <input name="name" maxlength="80" placeholder="Nombre y apellidos" required />
-  <input name="email" maxlength="120" type="email" placeholder="Correo (opcional)" />
+  <input name="email" maxlength="120" type="email" placeholder="Correo electrónico" required />
   <button type="submit" class="btn">Añadir</button>
 </form>
 

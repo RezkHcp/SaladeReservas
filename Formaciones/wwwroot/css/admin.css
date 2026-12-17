@@ -87,16 +87,9 @@ svg.plus { width: .9em; height: .9em; flex: none; }
 .tag { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; padding: .2rem .45rem; border: 1px solid var(--black); border-radius: var(--radius); white-space: nowrap; }
 .tag.off { background: var(--soft); border-color: #bbb; color: #6f6f6f; }
 
-/* Etiqueta de departamento: el símbolo plus toma el color del departamento (manual 2.7 y 5.3) */
-.dept { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; background: var(--black); color: var(--white); padding: .3rem .55rem; border-radius: var(--radius); white-space: nowrap; }
-.dept[data-dept="architecture"] .plus { color: var(--lime); }
-.dept[data-dept="landscape"] .plus { color: #8f68ff; }
-.dept[data-dept="engineering"] .plus { color: var(--pink); }
-.dept[data-dept="general"] .plus { color: var(--white); }
-
 /* Resumen de una formación */
 .summary { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.2rem 0; }
-.summary dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem 1.6rem; margin: 0; }
+.summary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem 1.6rem; margin: 0; }
 .summary dt { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #6f6f6f; margin-bottom: .25rem; }
 .summary dd { margin: 0; font-family: var(--font-head); font-size: 1.1rem; letter-spacing: -.01em; }
 .summary .desc { margin: 1.2rem 0 0; max-width: 60rem; white-space: pre-line; }
@@ -137,3 +130,53 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 .foot-note { margin-top: 2.5rem; font-size: .82rem; color: #6f6f6f; }
 .login { max-width: 30rem; }
 .login .h1 { margin-bottom: 1.6rem; }
+
+/* Usuario de Windows en la cabecera */
+.a-user { padding: .3rem .6rem; background: var(--soft); border-radius: var(--radius); text-transform: none; letter-spacing: 0; }
+
+/* Logos de empresa: siempre sobre placa blanca (cada empresa trae sus colores) */
+.org { display: flex; align-items: center; gap: .9rem; margin-bottom: 1.1rem; }
+.org-name { font-family: var(--font-head); font-size: 1.5rem; letter-spacing: -.03em; line-height: 1.1; }
+.org-logo { display: inline-grid; place-items: center; width: 5.5rem; height: 3.4rem; padding: .35rem .5rem; background: var(--white); border: 1px solid #dcdcdc; border-radius: var(--radius); flex: none; }
+.org-logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.org-logo.sm { width: 3.4rem; height: 2rem; padding: .2rem .3rem; }
+.company { display: inline-flex; align-items: center; gap: .6rem; }
+
+/* Listado: miniatura de la portada */
+.thumb-cell { width: 5.6rem; padding-right: 0 !important; }
+.thumb { width: 5rem; height: 3.2rem; object-fit: cover; display: block; border-radius: var(--radius); }
+.thumb.none { display: grid; place-items: center; background: var(--black); color: var(--lime); }
+.thumb.none .plus { width: 1rem; height: 1rem; }
+
+/* Detalle: portada + datos */
+.summary.has-media { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 1.8rem; }
+.sum-cover { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-radius: var(--radius); }
+.sum-cover.none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; background: var(--black); color: var(--white); font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+.sum-cover.none .plus { width: 2.4rem; height: 2.4rem; color: var(--lime); }
+@media (max-width: 900px) { .summary.has-media { grid-template-columns: 1fr; } }
+
+/* Formulario con imágenes y vista previa */
+.edit-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem); gap: 2.2rem; align-items: start; }
+@media (max-width: 1100px) { .edit-cols { grid-template-columns: 1fr; } }
+.images { display: flex; flex-direction: column; gap: 1.2rem; position: sticky; top: 1rem; }
+.img-field { display: flex; flex-direction: column; gap: .45rem; }
+.img-head { display: flex; justify-content: space-between; align-items: center; }
+.check-sm { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; cursor: pointer; }
+.check-sm input { width: auto; accent-color: var(--black); }
+.img-field input[type=file] { padding: .55rem; font-size: .9rem; }
+
+.pv {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: .4rem;
+  background: var(--violet); color: var(--white); margin-top: -.6rem;
+}
+.pv-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 25%, rgba(0,0,0,.82) 100%), linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,0) 70%); }
+.pv-plus { position: absolute; right: -8%; top: -12%; width: 62%; height: 80%; color: rgba(255,255,255,.18); }
+.pv:has(.pv-cover:not([hidden])) .pv-plus { display: none; }
+.pv-date { position: absolute; z-index: 1; left: .7rem; top: .7rem; background: var(--lime); color: var(--black); padding: .35rem .5rem; font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .04em; border-radius: .2rem; }
+.pv-body { position: absolute; z-index: 1; left: .8rem; right: .8rem; bottom: .8rem; }
+.pv-org { display: flex; align-items: center; gap: .5rem; font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .35rem; }
+.pv-logo { display: inline-grid; place-items: center; height: 1.6rem; width: 2.8rem; padding: .15rem .25rem; background: var(--white); border-radius: .2rem; }
+.pv-logo[hidden] { display: none; }
+.pv-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pv-title { font-family: var(--font-head); font-size: 1.35rem; line-height: 1; letter-spacing: -.035em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .1em; }

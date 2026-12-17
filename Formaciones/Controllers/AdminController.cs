@@ -5,14 +5,18 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Options;
 using Formaciones.Models;
 using Formaciones.Services;
 
 namespace Formaciones.Controllers;
 
 /// <summary>
-/// Panel de administración (desde un PC): alta, edición y borrado de formaciones,
-/// lista de inscritos y exportación a CSV. Protegido con Admin:Password.
+/// Panel de gestión (desde un PC): alta, edición y borrado de formaciones con su foto y el logo
+/// de la empresa, lista de inscritos y exportación a CSV.
+/// Acceso: usuarios de Windows de los grupos de Admin:Groups (Admin:Mode = Windows)
+/// o contraseña única Admin:Password (Admin:Mode = Password).
 /// </summary>
 [Authorize]
 [Route("admin")]
@@ -21,28 +25,62 @@ public class AdminController : Controller
 {
     private readonly TrainingStore _store;
     private readonly TrainingService _svc;
+    private readonly MediaStore _media;
     private readonly OfficeClock _clock;
-    private readonly IConfiguration _cfg;
+    private readonly AdminOptions _admin;
+    private readonly AppOptions _opt;
     private readonly ILogger<AdminController> _log;
 
-    public AdminController(TrainingStore store, TrainingService svc, OfficeClock clock, IConfiguration cfg, ILogger<AdminController> log)
+    public AdminController(TrainingStore store, TrainingService svc, MediaStore media, OfficeClock clock,
+        IOptions<AdminOptions> admin, IOptions<AppOptions> opt, ILogger<AdminController> log)
     {
-        _store = store; _svc = svc; _clock = clock; _cfg = cfg; _log = log;
+        _store = store; _svc = svc; _media = media; _clock = clock; _admin = admin.Value; _opt = opt.Value; _log = log;
     }
 
     /* ---------------- Acceso ---------------- */
 
+    /// <summary>Modo Windows: además de identificarse, hay que pertenecer a uno de los grupos (o usuarios) configurados.</summary>
+    public override async Task OnActionExecutionAsync(ActionExecutingContext ctx, ActionExecutionDelegate next)
+    {
+        ViewBag.WindowsAuth = _admin.IsWindows;
+        if (_admin.IsWindows && User.Identity?.IsAuthenticated == true && !IsAllowed(User, _admin))
+        {
+            _log.LogWarning("Acceso denegado al panel para {User}", User.Identity?.Name);
+            ViewBag.Title = "Sin acceso";
+            ViewBag.Groups = AdminOptions.List(_admin.Groups);
+            ctx.Result = new ViewResult { ViewName = "Denied", ViewData = ViewData, StatusCode = StatusCodes.Status403Forbidden };
+            return;
+        }
+        await next();
+    }
+
+    public static bool IsAllowed(ClaimsPrincipal user, AdminOptions o)
+    {
+        var name = user.Identity?.Name ?? "";
+        if (AdminOptions.List(o.Users).Any(u => string.Equals(u, name, StringComparison.OrdinalIgnoreCase))) return true;
+        foreach (var g in AdminOptions.List(o.Groups))
+        {
+            try { if (user.IsInRole(g)) return true; }
+            catch (Exception) { /* grupo inexistente o dominio no disponible: se prueba el siguiente */ }
+        }
+        return false;
+    }
+
+    private string Who => _admin.IsWindows ? (User.Identity?.Name ?? "") : "admin";
+
     [AllowAnonymous, HttpGet("login")]
     public IActionResult Login(string? returnUrl)
     {
-        ViewBag.Configured = !string.IsNullOrEmpty(_cfg["Admin:Password"]);
+        if (_admin.IsWindows) return RedirectToAction(nameof(Index));
+        ViewBag.Configured = !string.IsNullOrEmpty(_admin.Password);
         return View(new LoginForm { ReturnUrl = returnUrl });
     }
 
     [AllowAnonymous, HttpPost("login")]
     public async Task<IActionResult> Login(LoginForm form)
     {
-        var expected = _cfg["Admin:Password"] ?? "";
+        if (_admin.IsWindows) return RedirectToAction(nameof(Index));
+        var expected = _admin.Password ?? "";
         ViewBag.Configured = expected.Length > 0;
         var ok = expected.Length > 0 && CryptographicOperations.FixedTimeEquals(
             SHA256.HashData(Encoding.UTF8.GetBytes(form.Password ?? "")), SHA256.HashData(Encoding.UTF8.GetBytes(expected)));
@@ -62,6 +100,7 @@ public class AdminController : Controller
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
+        if (_admin.IsWindows) return RedirectToAction(nameof(Index));
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Login));
     }
@@ -81,6 +120,7 @@ public class AdminController : Controller
             return (past ? sel.Reverse() : sel).ToList();   // pasadas: la más reciente primero
         });
         ViewBag.Past = past;
+        ViewBag.Room = _opt.Room;
         ViewBag.DataFile = _store.FilePath;
         return View(rows);
     }
@@ -90,12 +130,13 @@ public class AdminController : Controller
     [HttpGet("nueva")]
     public async Task<IActionResult> Create(string? copy)
     {
-        var form = new TrainingForm { Date = _clock.NowLocal.AddDays(7).ToString("yyyy-MM-dd") };
+        var form = new TrainingForm { Date = _clock.NowLocal.AddDays(7).ToString("yyyy-MM-dd"), Location = _opt.Room };
         if (!string.IsNullOrEmpty(copy))
         {
             var src = await _store.ReadAsync(d => d.Trainings.FirstOrDefault(t => t.Id == copy));
             if (src != null) { form = ToForm(src); form.Id = null; form.Date = ""; }
         }
+        await FillLists();
         return View("Edit", form);
     }
 
@@ -105,20 +146,70 @@ public class AdminController : Controller
         var t = await _store.ReadAsync(d => d.Trainings.FirstOrDefault(x => x.Id == id));
         if (t == null) return NotFound();
         ViewBag.Taken = t.Registrations.Count;
+        await FillLists();
         return View(ToForm(t));
     }
 
-    [HttpPost("guardar")]
-    public async Task<IActionResult> Save(TrainingForm form)
+    /// <summary>Empresas ya usadas (para autocompletar) y si tienen logo guardado.</summary>
+    private async Task FillLists()
     {
-        if (!ModelState.IsValid) return View("Edit", form);
+        ViewBag.Room = _opt.Room;
+        ViewBag.Companies = await _store.ReadAsync(d => d.Trainings
+            .Where(t => t.Company.Length > 0)
+            .GroupBy(t => TrainingService.Key(t.Company))
+            .Select(g => g.OrderByDescending(t => t.UpdatedUtc).First())
+            .OrderBy(t => t.Company, StringComparer.CurrentCultureIgnoreCase)
+            .Select(t => (t.Company, Logo: LatestLogo(d, t.Company)))
+            .ToList());
+    }
 
+    private static string LatestLogo(StoreData d, string company)
+    {
+        var key = TrainingService.Key(company);
+        return d.Trainings.Where(t => t.Logo.Length > 0 && TrainingService.Key(t.Company) == key)
+                          .OrderByDescending(t => t.UpdatedUtc).Select(t => t.Logo).FirstOrDefault() ?? "";
+    }
+
+    [HttpPost("guardar")]
+    [RequestSizeLimit(60 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 60 * 1024 * 1024)]
+    public async Task<IActionResult> Save(TrainingForm form, CancellationToken ct)
+    {
+        async Task<IActionResult> Again()
+        {
+            ViewBag.Taken = await _store.ReadAsync(d => d.Trainings.FirstOrDefault(x => x.Id == form.Id)?.Registrations.Count ?? 0);
+            await FillLists();
+            return View("Edit", form);
+        }
+        if (!ModelState.IsValid) return await Again();
+
+        // 1) Imágenes nuevas (fuera del bloqueo de datos)
+        string? newCover = null, newLogo = null;
+        if (form.CoverFile is { Length: > 0 })
+        {
+            var (name, err) = await _media.SaveAsync(form.CoverFile, "portada", ct);
+            if (err != null) { ModelState.AddModelError(nameof(form.CoverFile), err); return await Again(); }
+            newCover = name;
+        }
+        if (form.LogoFile is { Length: > 0 })
+        {
+            var (name, err) = await _media.SaveAsync(form.LogoFile, "logo", ct);
+            if (err != null) { ModelState.AddModelError(nameof(form.LogoFile), err); return await Again(); }
+            newLogo = name;
+        }
+
+        // 2) Datos
+        var who = Who;
         var (ok, error, id) = await _store.WriteAsync(d =>
         {
             Training? t;
+            string keepCover, keepLogo;
             if (string.IsNullOrEmpty(form.Id))
             {
-                t = new Training();
+                t = new Training { CreatedUtc = DateTime.UtcNow };
+                // Al duplicar se conservan las imágenes de la original (solo nombres válidos que existan)
+                keepCover = _media.PathOf(form.Cover ?? "") != null ? form.Cover! : "";
+                keepLogo = _media.PathOf(form.Logo ?? "") != null ? form.Logo! : "";
                 d.Trainings.Add(t);
             }
             else
@@ -127,33 +218,50 @@ public class AdminController : Controller
                 if (t == null) return (false, (false, "La formación ya no existe.", ""));
                 if (form.Capacity < t.Registrations.Count)
                     return (false, (false, $"Ya hay {t.Registrations.Count} personas inscritas: las plazas no pueden ser menos.", t.Id));
+                keepCover = t.Cover; keepLogo = t.Logo;
             }
+            var company = TrainingService.CleanName(form.Company);
             t.Title = form.Title.Trim();
+            t.Company = company;
             t.Description = (form.Description ?? "").Trim();
             t.Trainer = (form.Trainer ?? "").Trim();
-            t.Location = (form.Location ?? "").Trim();
-            t.Modality = Modalities.Normalize(form.Modality);
-            t.Department = Departments.Normalize(form.Department);
+            t.Location = string.IsNullOrWhiteSpace(form.Location) ? _opt.Room : form.Location.Trim();
             t.Date = form.Date; t.Start = form.Start; t.End = form.End;
             t.Capacity = form.Capacity;
             t.Published = form.Published;
+            t.Cover = newCover ?? (form.RemoveCover ? "" : keepCover);
+            t.Logo = newLogo ?? (form.RemoveLogo ? "" : keepLogo);
+            // Empresa conocida sin logo: se usa el que ya tenga de otras formaciones
+            if (t.Logo.Length == 0 && !form.RemoveLogo) t.Logo = LatestLogo(d, company);
             t.UpdatedUtc = DateTime.UtcNow;
+            t.UpdatedBy = who;
             return (true, (true, "", t.Id));
-        });
+        }, ct);
 
         if (!ok)
         {
             ModelState.AddModelError(nameof(form.Capacity), error);
-            return View("Edit", form);
+            return await Again();
         }
+        _log.LogInformation("Formación {Id} guardada por {User}", id, who);
+        await CleanupMedia();
         TempData["Msg"] = "Formación guardada.";
         return RedirectToAction(nameof(Detail), new { id });
+    }
+
+    private async Task CleanupMedia()
+    {
+        var inUse = await _store.ReadAsync(d => d.Trainings.SelectMany(t => new[] { t.Cover, t.Logo })
+                                                           .Where(n => n.Length > 0).ToHashSet());
+        _media.Cleanup(inUse);
     }
 
     [HttpPost("{id}/borrar")]
     public async Task<IActionResult> Delete(string id)
     {
         await _store.WriteAsync(d => (d.Trainings.RemoveAll(t => t.Id == id) > 0, 0));
+        _log.LogInformation("Formación {Id} eliminada por {User}", id, Who);
+        await CleanupMedia();
         TempData["Msg"] = "Formación eliminada.";
         return RedirectToAction(nameof(Index));
     }
@@ -167,10 +275,12 @@ public class AdminController : Controller
         var data = await _store.ReadAsync(d =>
         {
             var t = d.Trainings.FirstOrDefault(x => x.Id == id);
-            return t == null ? null : new { Dto = _svc.ToDto(t, now), t.Published, Regs = t.Registrations.OrderBy(r => r.CreatedUtc).Select(r => new Registration { Id = r.Id, Name = r.Name, Email = r.Email, CreatedUtc = r.CreatedUtc, Source = r.Source }).ToList() };
+            return t == null ? null : new { Dto = _svc.ToDto(t, now), t.Published, t.UpdatedUtc, t.UpdatedBy, Regs = t.Registrations.OrderBy(r => r.CreatedUtc).Select(r => new Registration { Id = r.Id, Name = r.Name, Email = r.Email, CreatedUtc = r.CreatedUtc, Source = r.Source }).ToList() };
         });
         if (data == null) return NotFound();
         ViewBag.Published = data.Published;
+        ViewBag.Updated = TimeZoneInfo.ConvertTimeFromUtc(data.UpdatedUtc, _clock.Zone).ToString("dd/MM/yyyy HH:mm")
+                          + (string.IsNullOrEmpty(data.UpdatedBy) ? "" : " · " + data.UpdatedBy);
         ViewBag.Regs = data.Regs;
         ViewBag.Zone = _clock.Zone;
         return View(data.Dto);
@@ -179,7 +289,7 @@ public class AdminController : Controller
     [HttpPost("{id}/inscribir")]
     public async Task<IActionResult> AddRegistration(string id, string name, string? email)
     {
-        var r = await _svc.RegisterAsync(id, new RegisterRequest { Name = name ?? "", Email = email }, "admin", HttpContext.RequestAborted);
+        var r = await _svc.RegisterAsync(id, new RegisterRequest { Name = name ?? "", Email = email ?? "" }, "admin", HttpContext.RequestAborted);
         TempData[r.Success ? "Msg" : "Err"] = r.Success ? "Inscripción añadida." : r.Message;
         return RedirectToAction(nameof(Detail), new { id });
     }
@@ -194,6 +304,7 @@ public class AdminController : Controller
             if (removed) t!.UpdatedUtc = DateTime.UtcNow;
             return (removed, 0);
         });
+        _log.LogInformation("Inscripción {Reg} de {Id} quitada por {User}", regId, id, Who);
         TempData["Msg"] = "Inscripción eliminada.";
         return RedirectToAction(nameof(Detail), new { id });
     }
@@ -206,7 +317,7 @@ public class AdminController : Controller
             .Where(t => id == null || t.Id == id)
             .SelectMany(t => t.Registrations.OrderBy(r => r.CreatedUtc).Select(r => new[]
             {
-                t.Date, t.Start, t.End, t.Title, Departments.Labels[Departments.Normalize(t.Department)], t.Trainer, t.Location,
+                t.Date, t.Start, t.End, t.Title, t.Company, t.Trainer, _svc.RoomOf(t),
                 r.Name, r.Email, TimeZoneInfo.ConvertTimeFromUtc(r.CreatedUtc, _clock.Zone).ToString("yyyy-MM-dd HH:mm"), r.Source,
             })).ToList());
 
@@ -217,7 +328,7 @@ public class AdminController : Controller
             return "\"" + s.Replace("\"", "\"\"") + "\"";
         }
         var sb = new StringBuilder();
-        sb.AppendLine("Día;Inicio;Fin;Formación;Departamento;Imparte;Lugar;Nombre;Correo;Inscrito el;Origen");
+        sb.AppendLine("Día;Inicio;Fin;Formación;Empresa;Ponente;Sala;Nombre;Correo;Inscrito el;Origen");
         foreach (var r in rows) sb.AppendLine(string.Join(';', r.Select(Esc)));
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
         return File(bytes, "text/csv; charset=utf-8", $"inscritos-{(id ?? "todas")}-{_clock.Today}.csv");
@@ -225,8 +336,7 @@ public class AdminController : Controller
 
     private static TrainingForm ToForm(Training t) => new()
     {
-        Id = t.Id, Title = t.Title, Description = t.Description, Trainer = t.Trainer, Location = t.Location,
-        Modality = t.Modality, Department = Departments.Normalize(t.Department), Date = t.Date, Start = t.Start, End = t.End,
-        Capacity = t.Capacity, Published = t.Published,
+        Id = t.Id, Title = t.Title, Company = t.Company, Description = t.Description, Trainer = t.Trainer, Location = t.Location,
+        Date = t.Date, Start = t.Start, End = t.End, Capacity = t.Capacity, Published = t.Published, Cover = t.Cover, Logo = t.Logo,
     };
 }

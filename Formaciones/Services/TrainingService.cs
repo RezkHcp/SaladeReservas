@@ -39,9 +39,13 @@ public class TrainingService
         var state = end <= nowLocal ? "past" : start <= nowLocal ? "live" : "upcoming";
         var closesAt = start.AddMinutes(-Math.Max(0, _opt.CloseMinutesBefore));
         var can = t.Published && nowLocal < closesAt && taken < t.Capacity;
-        return new TrainingDto(t.Id, t.Title, t.Description, t.Trainer, t.Location, t.Modality,
-            Departments.Normalize(t.Department), t.Date, t.Start, t.End, t.Capacity, taken, state, can);
+        var canCancel = t.Published && nowLocal < start && taken > 0;
+        return new TrainingDto(t.Id, t.Title, t.Description, t.Company, t.Trainer, RoomOf(t),
+            NullIfEmpty(t.Cover), NullIfEmpty(t.Logo), t.Date, t.Start, t.End, t.Capacity, taken, state, can, canCancel);
     }
+
+    public string RoomOf(Training t) => string.IsNullOrWhiteSpace(t.Location) ? _opt.Room : t.Location;
+    private static string? NullIfEmpty(string s) => string.IsNullOrEmpty(s) ? null : s;
 
     public static IEnumerable<Training> Ordered(IEnumerable<Training> list) =>
         list.OrderBy(t => t.Date, StringComparer.Ordinal).ThenBy(t => t.Start, StringComparer.Ordinal).ThenBy(t => t.Title);
@@ -82,7 +86,7 @@ public class TrainingService
         if (name.Length < 3 || name.Length > 80 || !name.Any(char.IsLetter))
             return "Escribe tu nombre y apellidos.";
         if (email.Length == 0)
-            return _opt.RequireEmail ? "Escribe tu correo electrónico." : null;
+            return "Escribe tu correo electrónico.";
         if (email.Length > 120 || !MailAddress.TryCreate(email, out var addr) || addr.Address != email || !email.Contains('.'))
             return "El correo electrónico no es válido.";
         if (_domains.Length > 0 && !_domains.Contains(addr.Host.ToLowerInvariant()))
@@ -112,8 +116,10 @@ public class TrainingService
                 return (false, new RegisterResult(false, msg, dto));
             }
 
+            if (t.Registrations.Any(r => r.Email == email))
+                return (false, new RegisterResult(false, $"El correo {email} ya tiene plaza reservada en esta formación.", dto));
             var key = Key(name);
-            if (t.Registrations.Any(r => Key(r.Name) == key || (email.Length > 0 && r.Email == email)))
+            if (t.Registrations.Any(r => Key(r.Name) == key))
                 return (false, new RegisterResult(false, $"{name} ya tiene plaza reservada en esta formación.", dto));
 
             t.Registrations.Add(new Registration { Name = name, Email = email, Source = source });
@@ -121,5 +127,41 @@ public class TrainingService
             _log.LogInformation("Inscripción en {Training} ({Id}) desde {Source}", t.Title, t.Id, source);
             return (true, new RegisterResult(true, "Plaza reservada.", ToDto(t, now)));
         }, ct);
+    }
+
+    /* ---------------- Cancelación desde la tablet ---------------- */
+
+    /// <summary>
+    /// Cancela la plaza reservada con ese correo. Se hace antes de que empiece la formación;
+    /// el correo es la comprobación (la persona escribe el mismo con el que reservó).
+    /// </summary>
+    public async Task<RegisterResult> CancelAsync(string id, string? emailIn, CancellationToken ct)
+    {
+        var email = (emailIn ?? "").Trim().ToLowerInvariant();
+        if (email.Length == 0 || email.Length > 120 || !MailAddress.TryCreate(email, out _))
+            return new RegisterResult(false, "Escribe el correo con el que reservaste.");
+
+        var res = await _store.WriteAsync(d =>
+        {
+            var now = _clock.NowLocal;
+            var t = d.Trainings.FirstOrDefault(x => x.Id == id);
+            if (t == null || !t.Published)
+                return (false, new RegisterResult(false, "Esta formación ya no está disponible."));
+            if (OfficeClock.At(t.Date, t.Start) <= now)
+                return (false, new RegisterResult(false, "La formación ya ha empezado: la reserva ya no se puede cancelar desde la tablet.", ToDto(t, now)));
+
+            var r = t.Registrations.FirstOrDefault(x => x.Email == email);
+            if (r == null)
+                return (false, new RegisterResult(false, "No hay ninguna reserva con ese correo en esta formación.", ToDto(t, now)));
+
+            t.Registrations.Remove(r);
+            t.UpdatedUtc = DateTime.UtcNow;
+            _log.LogInformation("Reserva cancelada desde la tablet en {Training} ({Id})", t.Title, t.Id);
+            return (true, new RegisterResult(true, r.Name, ToDto(t, now)));
+        }, ct);
+
+        // Frena a quien pruebe correos al azar para averiguar quién está inscrito
+        if (!res.Success) await Task.Delay(600, ct);
+        return res;
     }
 }

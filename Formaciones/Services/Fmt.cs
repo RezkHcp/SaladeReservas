@@ -18,8 +18,6 @@ public static class Fmt
         return char.ToUpper(s[0]) + s[1..];
     }
 
-    public static string Dept(string d) => Departments.Labels.TryGetValue(d, out var l) ? l : d;
-
     public static string State(TrainingDto t) => t.State switch
     {
         "past" => "Finalizada",

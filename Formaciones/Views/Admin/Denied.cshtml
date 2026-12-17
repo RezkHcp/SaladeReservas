@@ -1,0 +1,16 @@
+@{
+    var groups = (string[])(ViewBag.Groups ?? Array.Empty<string>());
+}
+<section class="login">
+  <div class="eyebrow">Panel de gestión</div>
+  <h1 class="h1">Sin acceso</h1>
+  <p>Has entrado como <strong>@User.Identity?.Name</strong>, pero este usuario no tiene permiso para gestionar las formaciones.</p>
+  @if (groups.Length > 0)
+  {
+    <p class="muted">Pide a Sistemas que te añadan al grupo @string.Join(" o ", groups.Select(g => "«" + g + "»")) y vuelve a iniciar sesión en Windows.</p>
+  }
+  else
+  {
+    <div class="flash err">No hay ningún grupo autorizado. Defínelo en <code>appsettings.Production.json</code> (<code>"Admin": { "Groups": "DOMINIO\\Grupo" }</code>) y reinicia el Application Pool.</div>
+  }
+</section>

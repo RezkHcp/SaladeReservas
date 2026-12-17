@@ -6,51 +6,47 @@ public class AppOptions
 {
     /// <summary>Nombre que se muestra en la cabecera.</summary>
     public string Title { get; set; } = "Formaciones";
+    /// <summary>Sala donde se imparten las formaciones (se propone al crear una formación nueva).</summary>
+    public string Room { get; set; } = "Sala de formación";
     /// <summary>Zona horaria de la oficina (nombre de Windows; "Romance Standard Time" = Madrid).</summary>
     public string TimeZone { get; set; } = "Romance Standard Time";
     /// <summary>Archivo de datos (relativo a la carpeta de la aplicación).</summary>
     public string DataFile { get; set; } = "App_Data/formaciones.json";
+    /// <summary>Carpeta de las imágenes subidas (portadas y logos).</summary>
+    public string MediaDir { get; set; } = "App_Data/media";
     /// <summary>Crea formaciones de ejemplo la primera vez (si el archivo de datos no existe).</summary>
     public bool SeedSampleData { get; set; } = true;
     /// <summary>Días hacia atrás que se siguen mostrando en la tablet (formaciones ya realizadas).</summary>
-    public int PastDays { get; set; } = 60;
+    public int PastDays { get; set; } = 30;
     public int RefreshSeconds { get; set; } = 60;
     /// <summary>Sin tocar la pantalla este tiempo, se cierra todo y vuelve a la próxima formación.</summary>
     public int IdleSeconds { get; set; } = 60;
     /// <summary>En reposo, pasa a la siguiente formación cada N segundos (0 = desactivado).</summary>
-    public int AutoplaySeconds { get; set; } = 12;
-    /// <summary>Exigir correo electrónico al reservar.</summary>
-    public bool RequireEmail { get; set; }
+    public int AutoplaySeconds { get; set; } = 10;
     /// <summary>Dominios de correo admitidos, separados por comas (vacío = cualquiera). Ej.: "hcp.es,hcp.com".</summary>
     public string EmailDomains { get; set; } = "";
     /// <summary>Minutos antes del inicio en que se cierran las inscripciones (0 = hasta la hora de inicio).</summary>
     public int CloseMinutesBefore { get; set; }
+    /// <summary>Tamaño máximo de cada imagen subida, en MB.</summary>
+    public int MaxImageMb { get; set; } = 8;
 }
 
-public static class Departments
+/// <summary>Acceso al panel de gestión.</summary>
+public class AdminOptions
 {
-    public const string Architecture = "architecture";
-    public const string Landscape = "landscape";
-    public const string Engineering = "engineering";
-    public const string General = "general";
+    /// <summary>"Windows" (usuarios del dominio, recomendado en IIS) o "Password" (contraseña única).</summary>
+    public string Mode { get; set; } = "Password";
+    /// <summary>Modo Windows: grupos con acceso, separados por comas. Ej.: "HCP\Formacion-Gestores".</summary>
+    public string Groups { get; set; } = "";
+    /// <summary>Modo Windows: usuarios con acceso aunque no estén en los grupos. Ej.: "HCP\mgarcia".</summary>
+    public string Users { get; set; } = "";
+    /// <summary>Modo Password: contraseña del panel.</summary>
+    public string Password { get; set; } = "";
 
-    /// <summary>Color por departamento (Manual de marca, 5.3): Lime, Violet, Pink. General = neutro.</summary>
-    public static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
-    {
-        [Architecture] = "Architecture",
-        [Landscape] = "Landscape",
-        [Engineering] = "Engineering",
-        [General] = "General",
-    };
+    public bool IsWindows => string.Equals(Mode, "Windows", StringComparison.OrdinalIgnoreCase);
 
-    public static string Normalize(string? d) =>
-        d != null && Labels.ContainsKey(d.Trim().ToLowerInvariant()) ? d.Trim().ToLowerInvariant() : General;
-}
-
-public static class Modalities
-{
-    public static readonly string[] All = { "Presencial", "Online", "Híbrida" };
-    public static string Normalize(string? m) => All.FirstOrDefault(x => string.Equals(x, m?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? All[0];
+    public static string[] List(string s) =>
+        s.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
 
 /* ---------------- Datos persistidos ---------------- */
@@ -66,10 +62,16 @@ public class Training
     public string Id { get; set; } = NewId();
     public string Title { get; set; } = "";
     public string Description { get; set; } = "";
+    /// <summary>Empresa colaboradora que organiza e imparte la formación.</summary>
+    public string Company { get; set; } = "";
+    /// <summary>Ponente(s) de la empresa (opcional).</summary>
     public string Trainer { get; set; } = "";
+    /// <summary>Sala (por defecto App:Room).</summary>
     public string Location { get; set; } = "";
-    public string Modality { get; set; } = "Presencial";
-    public string Department { get; set; } = Departments.General;
+    /// <summary>Archivo de la foto de portada en la carpeta de imágenes (vacío = sin foto).</summary>
+    public string Cover { get; set; } = "";
+    /// <summary>Archivo del logo de la empresa en la carpeta de imágenes (vacío = sin logo).</summary>
+    public string Logo { get; set; } = "";
     /// <summary>Día en hora de la oficina, yyyy-MM-dd.</summary>
     public string Date { get; set; } = "";
     /// <summary>HH:mm (hora de la oficina).</summary>
@@ -80,6 +82,8 @@ public class Training
     public List<Registration> Registrations { get; set; } = new();
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedUtc { get; set; } = DateTime.UtcNow;
+    /// <summary>Quién hizo el último cambio desde el panel (usuario de Windows o "admin").</summary>
+    public string UpdatedBy { get; set; } = "";
 
     public static string NewId() => Guid.NewGuid().ToString("N")[..12];
 }
@@ -97,9 +101,9 @@ public class Registration
 /* ---------------- API de la tablet ---------------- */
 
 public record TrainingDto(
-    string Id, string Title, string Description, string Trainer, string Location, string Modality,
-    string Department, string Date, string Start, string End,
-    int Capacity, int Taken, string State, bool CanRegister);
+    string Id, string Title, string Description, string Company, string Trainer, string Location,
+    string? Cover, string? Logo, string Date, string Start, string End,
+    int Capacity, int Taken, string State, bool CanRegister, bool CanCancel);
 
 public class FeedDto
 {
@@ -118,8 +122,14 @@ public class RegisterRequest
     [Required, StringLength(80, MinimumLength = 3)]
     public string Name { get; set; } = "";
 
-    [StringLength(120)]
-    public string? Email { get; set; }
+    [Required, StringLength(120)]
+    public string Email { get; set; } = "";
+}
+
+public class CancelRequest
+{
+    [Required, StringLength(120)]
+    public string Email { get; set; } = "";
 }
 
 public record RegisterResult(bool Success, string Message, TrainingDto? Training = null);
@@ -134,21 +144,19 @@ public class TrainingForm : IValidatableObject
     [Display(Name = "Título")]
     public string Title { get; set; } = "";
 
+    [Required(ErrorMessage = "Indica la empresa que organiza la formación."), StringLength(80, ErrorMessage = "El nombre de la empresa admite como máximo 80 caracteres.")]
+    [Display(Name = "Empresa organizadora")]
+    public string Company { get; set; } = "";
+
     [StringLength(1500, ErrorMessage = "La descripción admite como máximo 1500 caracteres.")]
     [Display(Name = "Descripción")]
     public string? Description { get; set; }
 
-    [StringLength(100), Display(Name = "Imparte")]
+    [StringLength(100), Display(Name = "Ponente")]
     public string? Trainer { get; set; }
 
-    [StringLength(100), Display(Name = "Lugar")]
+    [StringLength(100), Display(Name = "Sala")]
     public string? Location { get; set; }
-
-    [Display(Name = "Modalidad")]
-    public string Modality { get; set; } = "Presencial";
-
-    [Display(Name = "Departamento")]
-    public string Department { get; set; } = Departments.General;
 
     [Required(ErrorMessage = "Indica el día."), Display(Name = "Día")]
     public string Date { get; set; } = "";
@@ -164,6 +172,14 @@ public class TrainingForm : IValidatableObject
 
     [Display(Name = "Visible en la tablet")]
     public bool Published { get; set; } = true;
+
+    /* Imágenes: el archivo nuevo (si se sube), el actual y la orden de quitarlo */
+    public IFormFile? CoverFile { get; set; }
+    public IFormFile? LogoFile { get; set; }
+    public string? Cover { get; set; }
+    public string? Logo { get; set; }
+    public bool RemoveCover { get; set; }
+    public bool RemoveLogo { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

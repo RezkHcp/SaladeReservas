@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Server.IIS;
 using Formaciones.Models;
 using Formaciones.Services;
 
@@ -8,7 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Configuración: appsettings.json < appsettings.Production.json < variables de entorno (App__Title, Admin__Password…)
 builder.Services.Configure<AppOptions>(builder.Configuration.GetSection("App"));
+builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection("Admin"));
 builder.Services.AddSingleton<OfficeClock>();
+builder.Services.AddSingleton<MediaStore>();
 builder.Services.AddSingleton<TrainingStore>();
 builder.Services.AddSingleton<TrainingService>();
 
@@ -26,20 +29,33 @@ builder.Services.AddAntiforgery(o =>
     o.Cookie.SecurePolicy = secureCookies;
 });
 
-// Panel de administración: contraseña única (Admin:Password) y cookie de sesión de 8 h.
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(o =>
-    {
-        o.LoginPath = "/admin/login";
-        o.LogoutPath = "/admin/logout";
-        o.AccessDeniedPath = "/admin/login";
-        o.Cookie.Name = "formaciones.admin";
-        o.Cookie.HttpOnly = true;
-        o.Cookie.SameSite = SameSiteMode.Strict;
-        o.Cookie.SecurePolicy = secureCookies;
-        o.ExpireTimeSpan = TimeSpan.FromHours(8);
-        o.SlidingExpiration = true;
-    });
+// Panel de gestión:
+//  - Admin:Mode = "Windows": IIS identifica al usuario del dominio (autenticación de Windows, sin pedir
+//    contraseña en los PC de la oficina) y el panel comprueba que esté en Admin:Groups / Admin:Users.
+//    La tablet sigue entrando de forma anónima: en IIS están activas la anónima y la de Windows,
+//    y solo /admin pide identificarse.
+//  - Admin:Mode = "Password": contraseña única (Admin:Password) y cookie de sesión de 8 h.
+var adminOpt = builder.Configuration.GetSection("Admin").Get<AdminOptions>() ?? new AdminOptions();
+if (adminOpt.IsWindows)
+{
+    builder.Services.AddAuthentication(IISServerDefaults.AuthenticationScheme);
+}
+else
+{
+    builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+        .AddCookie(o =>
+        {
+            o.LoginPath = "/admin/login";
+            o.LogoutPath = "/admin/logout";
+            o.AccessDeniedPath = "/admin/login";
+            o.Cookie.Name = "formaciones.admin";
+            o.Cookie.HttpOnly = true;
+            o.Cookie.SameSite = SameSiteMode.Strict;
+            o.Cookie.SecurePolicy = secureCookies;
+            o.ExpireTimeSpan = TimeSpan.FromHours(8);
+            o.SlidingExpiration = true;
+        });
+}
 builder.Services.AddAuthorization();
 builder.Services.AddHsts(o => o.MaxAge = TimeSpan.FromDays(365));
 
@@ -47,6 +63,8 @@ var app = builder.Build();
 
 // Fuerza la carga (o creación) del archivo de datos al arrancar: un error de permisos aparece en el log enseguida.
 app.Services.GetRequiredService<TrainingStore>();
+if (adminOpt.IsWindows && AdminOptions.List(adminOpt.Groups).Length == 0 && AdminOptions.List(adminOpt.Users).Length == 0)
+    app.Logger.LogWarning("Admin:Mode es Windows pero no hay grupos (Admin:Groups) ni usuarios (Admin:Users): nadie podrá entrar al panel.");
 
 // En IIS la subcarpeta (/formaciones) la aporta el módulo ASP.NET Core automáticamente.
 // "PathBase" solo hace falta para ejecutar fuera de IIS con la misma URL (dotnet run).
@@ -78,7 +96,7 @@ if (app.Configuration.GetValue("RequireHttps", !app.Environment.IsDevelopment())
 }
 
 // Clave de acceso de la tablet (opcional). Protege la pantalla de la tablet y su API;
-// el panel /admin tiene su propia contraseña y los archivos estáticos son públicos.
+// el panel /admin tiene su propio acceso y los archivos estáticos y las imágenes (/media, nombres aleatorios) son públicos.
 // Se abre una vez  https://servidor/formaciones/?key=CLAVE  y queda en una cookie segura de 1 año.
 var kioskKey = app.Configuration["Kiosk:AccessKey"];
 if (!string.IsNullOrEmpty(kioskKey))
@@ -127,6 +145,30 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 app.UseRouting();
+
+// Modo Windows sin la autenticación de Windows activa en IIS (o fuera de IIS): aviso claro en vez de un error 500.
+if (adminOpt.IsWindows)
+{
+    app.Use(async (ctx, next) =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase))
+        {
+            var schemes = ctx.RequestServices.GetRequiredService<Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider>();
+            if (await schemes.GetSchemeAsync(IISServerDefaults.AuthenticationScheme) == null)
+            {
+                ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                ctx.Response.ContentType = "text/plain; charset=utf-8";
+                await ctx.Response.WriteAsync(
+                    "El panel usa usuarios de Windows (Admin:Mode = Windows), pero la autenticación de Windows no está activa.\n" +
+                    "En IIS: aplicación /formaciones > Autenticación > habilitar «Autenticación de Windows» (y dejar también la anónima), " +
+                    "o vuelve a ejecutar deploy/install-iis.ps1 con -AdminGroup.");
+                return;
+            }
+        }
+        await next();
+    });
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");

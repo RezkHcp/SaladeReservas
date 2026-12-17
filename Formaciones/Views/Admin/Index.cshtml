@@ -24,19 +24,28 @@ else
 {
   <table class="list">
     <thead>
-      <tr><th>Día</th><th>Horario</th><th>Formación</th><th>Departamento</th><th class="num">Inscritos</th><th>Estado</th><th></th></tr>
+      <tr><th></th><th>Día</th><th>Horario</th><th>Formación</th><th>Empresa</th><th class="num">Inscritos</th><th>Estado</th><th></th></tr>
     </thead>
     <tbody>
       @foreach (var (t, published) in Model)
       {
         <tr>
+          <td class="thumb-cell">
+            @if (t.Cover != null) { <img class="thumb" src="~/media/@t.Cover" alt="" loading="lazy" /> }
+            else { <span class="thumb none"><svg class="plus"><use href="#hcp-plus"/></svg></span> }
+          </td>
           <td class="nowrap">@Fmt.Day(t.Date)</td>
           <td class="nowrap mono">@t.Start–@t.End</td>
           <td>
             <a class="title-link" href="~/admin/@t.Id">@t.Title</a>
-            <div class="sub">@string.Join(" · ", new[] { t.Trainer, t.Location, t.Modality }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
+            <div class="sub">@string.Join(" · ", new[] { t.Trainer, t.Location == (string)ViewBag.Room ? "" : t.Location }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
           </td>
-          <td><span class="dept" data-dept="@t.Department"><svg class="plus"><use href="#hcp-plus"/></svg>@Fmt.Dept(t.Department)</span></td>
+          <td>
+            <span class="company">
+              @if (t.Logo != null) { <span class="org-logo sm"><img src="~/media/@t.Logo" alt="" loading="lazy" /></span> }
+              <span>@t.Company</span>
+            </span>
+          </td>
           <td class="num mono">@t.Taken / @t.Capacity</td>
           <td>
             @if (!published) { <span class="tag off">Oculta</span> }

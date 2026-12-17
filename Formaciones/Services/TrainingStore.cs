@@ -21,7 +21,7 @@ public class TrainingStore
 
     public string FilePath { get; }
 
-    public TrainingStore(IOptions<AppOptions> opt, IWebHostEnvironment env, ILogger<TrainingStore> log)
+    public TrainingStore(IOptions<AppOptions> opt, IWebHostEnvironment env, MediaStore media, ILogger<TrainingStore> log)
     {
         _log = log;
         var file = opt.Value.DataFile;
@@ -48,7 +48,9 @@ public class TrainingStore
             if (opt.Value.SeedSampleData)
             {
                 var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Zone(opt.Value.TimeZone)));
-                _data.Trainings.AddRange(SampleData.Create(today));
+                var sampleDir = Path.Combine(env.WebRootPath, "img", "sample");
+                _data.Trainings.AddRange(SampleData.Create(today, opt.Value.Room,
+                    file => media.Import(Path.Combine(sampleDir, file)) ?? ""));
             }
             Save(_data);
         }

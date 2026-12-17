@@ -5,15 +5,18 @@
   'use strict';
 
   const CFG = Object.assign(
-    { base: '/', title: 'Formaciones', refreshMs: 60000, idleMs: 60000, autoplayMs: 12000, requireEmail: false },
+    { base: '/', title: 'Formaciones', room: 'Sala de formación', refreshMs: 60000, idleMs: 60000, autoplayMs: 10000 },
     window.FORM_CFG || {});
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
   const api = p => CFG.base + p;
+  const media = n => n ? CFG.base + 'media/' + encodeURIComponent(n) : '';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id, cls) => `<svg class="${cls || ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
-  const DEPT = { architecture: 'Architecture', landscape: 'Landscape', engineering: 'Engineering', general: 'General' };
-  const DEPT_ORDER = ['architecture', 'landscape', 'engineering', 'general'];
+
+  /* Sin foto: fondo de color de la marca, siempre el mismo para cada formación */
+  const TONES = ['violet', 'pink', 'graphite'];
+  const toneOf = id => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TONES[h % TONES.length]; };
 
   /* ---------------- Reloj (hora de la oficina, anclado al servidor) ---------------- */
   const clock = { nowMs: null, offsetMin: 0, at: 0 };
@@ -36,7 +39,7 @@
   const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
   const durLabel = m => m < 60 ? m + ' min' : (m % 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : (m / 60) + ' h');
   const longDate = s => cap(fmt(s, { weekday: 'long', day: 'numeric', month: 'long' }));
-  const shortDate = s => fmt(s, { day: 'numeric', month: 'short' }).replace('.', '');
+  const short = (s, o) => fmt(s, o).replace('.', '');
 
   function relative(t) {
     if (t.state === 'live') return 'En curso ahora';
@@ -53,12 +56,16 @@
     if (d < 60) return `En ${Math.floor(d / 7)} semanas`;
     return `En ${Math.round(d / 30)} meses`;
   }
+  function badgeKind(t) {
+    if (t.state === 'live') return 'live';
+    if (t.state === 'past') return 'past';
+    if (t.taken >= t.capacity) return 'full';
+    return daysTo(t.date) <= 1 ? 'soon' : '';
+  }
 
   /* ---------------- Estado ---------------- */
   let feed = null;          // última respuesta de /api/trainings
-  let all = [];             // todas las formaciones visibles
-  let items = [];           // las del filtro actual (lo que se desliza)
-  let filter = 'all';
+  let items = [];           // formaciones visibles (lo que se desliza)
   let idx = 0;
   let sig = '';
   let bootVersion = null;
@@ -66,7 +73,7 @@
   let pointerDown = false;
   let pendingRebuild = false;
 
-  const app = $('app'), track = $('track'), tl = $('tl');
+  const app = $('app'), track = $('track'), dots = $('dots');
 
   function openOv(el) { el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); }
   function closeOv(el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
@@ -93,9 +100,8 @@
       bootVersion = bootVersion || data.version;
 
       feed = data;
-      all = data.items;
       showError('');
-      const s = data.dataVersion + '|' + all.map(t => [t.id, t.state, t.taken, t.canRegister ? 1 : 0].join(':')).join(',');
+      const s = data.dataVersion + '|' + data.items.map(t => [t.id, t.state, t.taken, t.canRegister ? 1 : 0, t.canCancel ? 1 : 0].join(':')).join(',');
       if (s !== sig) {
         sig = s;
         if (pointerDown) pendingRebuild = true; else rebuild(items[idx] && items[idx].id);
@@ -109,7 +115,7 @@
   }
 
   /* =========================================================
-     Diapositivas y línea de tiempo
+     Tarjetas
      ========================================================= */
   const firstUpcoming = () => {
     const i = items.findIndex(t => t.state !== 'past');
@@ -118,157 +124,177 @@
 
   function seatsHtml(t) {
     const free = Math.max(0, t.capacity - t.taken);
-    let label;
-    if (t.state === 'past') label = `<strong>${t.taken}</strong><span>${t.taken === 1 ? 'asistente' : 'asistentes'}</span>`;
-    else if (free === 0) label = `<strong>Completa</strong><span>${t.capacity} plazas</span>`;
-    else label = `<strong>${free}</strong><span>${free === 1 ? 'plaza libre' : 'plazas libres'} de ${t.capacity}</span>`;
-
-    let viz;
-    if (t.capacity <= 60) {
-      let cells = '';
-      for (let i = 0; i < t.capacity; i++) cells += `<i class="${i < t.taken ? 'on' : ''}"></i>`;
-      viz = `<div class="cells" aria-hidden="true">${cells}</div>`;
-    } else {
-      viz = `<div class="bar" aria-hidden="true"><i style="width:${Math.min(100, t.taken / t.capacity * 100).toFixed(1)}%"></i></div>`;
-    }
-    return `<div class="seats-num">${label}</div>${viz}`;
+    let num, label;
+    if (t.state === 'past') { num = t.taken; label = t.taken === 1 ? 'asistente' : 'asistentes'; }
+    else if (free === 0) { num = 'Completa'; label = `${t.capacity} plazas`; }
+    else { num = free; label = `${free === 1 ? 'plaza libre' : 'plazas libres'} de ${t.capacity}`; }
+    const pct = Math.min(100, t.taken / Math.max(1, t.capacity) * 100).toFixed(1);
+    return `<div class="seats-num"><strong>${num}</strong><span>${label}</span></div>
+      <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
   }
 
   function ctaHtml(t) {
-    if (t.canRegister) return `<button type="button" class="cta" data-reg="${esc(t.id)}"><span>Reservar plaza</span>${icon('hcp-plus', 'plus')}</button>`;
+    if (t.canRegister) return `<button type="button" class="cta" data-act="book" data-id="${esc(t.id)}"><span>Reservar plaza</span>${icon('hcp-plus', 'plus')}</button>`;
     const why = t.state === 'past' ? 'Formación finalizada'
-      : t.taken >= t.capacity ? 'Sin plazas libres'
-      : t.state === 'live' ? 'En curso' : 'Inscripción cerrada';
+      : t.state === 'live' ? 'En curso'
+      : t.taken >= t.capacity ? 'Sin plazas libres' : 'Inscripción cerrada';
     return `<div class="cta is-off">${why}</div>`;
   }
 
-  function slideHtml(t, i) {
+  function orgHtml(t, cls) {
+    return `<div class="org ${cls || ''}">
+        ${t.logo ? `<span class="plate"><img src="${media(t.logo)}" alt="" decoding="async"></span>` : ''}
+        <span class="org-txt"><small>Organiza</small><b>${esc(t.company)}</b></span>
+      </div>`;
+  }
+
+  function cardHtml(t, i) {
     const dur = toMin(t.end) - toMin(t.start);
     const meta = [
-      t.trainer && ['Imparte', t.trainer],
-      t.location && ['Lugar', t.location],
-      ['Modalidad', t.modality],
-      ['Duración', durLabel(dur)],
-    ].filter(Boolean).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-
-    return `<article class="slide" data-theme="${t.department}" data-state="${t.state}" data-i="${i}"
-        role="group" aria-roledescription="formación" aria-label="${i + 1} de ${items.length}">
-      <div class="s-head">
-        <div class="s-a eyebrow">${pad(i + 1)} <span class="sep">/</span> ${pad(items.length)}</div>
-        <div class="s-b eyebrow">${icon('hcp-plus', 'plus')}${DEPT[t.department]}<span class="sep">/</span>${esc(t.modality)}</div>
-        <div class="s-badge" data-rel>${esc(relative(t))}</div>
+      t.trainer && `<span>${icon('i-user')}${esc(t.trainer)}</span>`,
+      `<span>${icon('i-pin')}${esc(t.location || CFG.room)}</span>`,
+      `<span>${icon('i-clock')}${durLabel(dur)}</span>`,
+    ].filter(Boolean).join('');
+    const kind = badgeKind(t);
+    return `<article class="card${t.cover ? '' : ' no-cover'}" data-i="${i}" data-state="${t.state}" data-tone="${toneOf(t.id)}"
+        role="group" aria-roledescription="formación" aria-label="${i + 1} de ${items.length}: ${esc(t.title)}">
+      <div class="c-media">${t.cover
+        ? `<img src="${media(t.cover)}" alt="" decoding="async"${Math.abs(i - idx) > 2 ? ' loading="lazy"' : ''}>`
+        : icon('hcp-plus', 'c-plus')}</div>
+      <div class="c-shade"></div>
+      <div class="c-date">
+        <span class="c-wd">${short(t.date, { weekday: 'long' })}</span>
+        <span class="c-day">${toDate(t.date).getUTCDate()}</span>
+        <span class="c-mon">${short(t.date, { month: 'long' })}</span>
+        <span class="c-time">${t.start}<i>–</i>${t.end}</span>
       </div>
-      <div class="s-body">
-        <div class="s-date">
-          <div class="s-wd">${cap(fmt(t.date, { weekday: 'long' }))}</div>
-          <div class="s-day">${toDate(t.date).getUTCDate()}</div>
-          <div class="s-month">${cap(fmt(t.date, { month: 'long', year: 'numeric' }))}</div>
-          <div class="s-time">${t.start}<span>—</span>${t.end}</div>
-        </div>
-        <div class="s-main">
-          <h2 class="s-title">${esc(t.title)}</h2>
-          ${t.description ? `<p class="s-desc">${esc(t.description)}</p>` : ''}
-          <dl class="s-meta">${meta}</dl>
-        </div>
+      <div class="c-badge" data-kind="${kind}" data-rel>${esc(relative(t))}</div>
+      <div class="c-body">
+        ${orgHtml(t)}
+        <h2 class="c-title">${esc(t.title)}</h2>
+        ${t.description ? `<p class="c-desc">${esc(t.description)}</p>` : ''}
+        <div class="c-meta">${meta}</div>
       </div>
-      <div class="s-foot">
-        <div class="s-seats">${seatsHtml(t)}</div>
+      <div class="c-side">
+        <div class="c-seats">${seatsHtml(t)}</div>
         ${ctaHtml(t)}
+        ${t.canCancel ? `<button type="button" class="c-cancel" data-act="cancel" data-id="${esc(t.id)}">¿No puedes ir? <u>Cancelar mi plaza</u></button>` : ''}
       </div>
+      <div class="c-veil"></div>
     </article>`;
   }
 
-  function timelineHtml() {
-    const today = todayStr();
-    let html = '', month = '', todayPut = false;
+  function dotsHtml() {
+    let html = '', month = '';
     items.forEach((t, i) => {
       const m = t.date.slice(0, 7);
-      if (!todayPut && t.date >= today) {
-        html += `<div class="tl-today" aria-hidden="true"><span>Hoy</span></div>`;
-        todayPut = true;
-      }
-      if (m !== month) {
-        month = m;
-        html += `<div class="tl-month" aria-hidden="true">${cap(fmt(t.date, { month: 'short' }).replace('.', ''))}<br>${t.date.slice(0, 4)}</div>`;
-      }
-      html += `<button type="button" class="tl-item${t.state === 'past' ? ' is-past' : ''}" data-i="${i}" data-theme="${t.department}">
-          <span class="tl-top">${icon('hcp-plus', 'plus')}<span class="tl-date">${shortDate(t.date)}</span><span class="tl-hour">${t.start}</span></span>
-          <span class="tl-name">${esc(t.title)}</span>
-        </button>`;
+      if (month && m !== month) html += '<span class="dot-gap" aria-hidden="true"></span>';
+      month = m;
+      html += `<button type="button" class="dot${t.state === 'past' ? ' is-past' : ''}" data-i="${i}" aria-label="${esc(short(t.date, { day: 'numeric', month: 'long' }) + ': ' + t.title)}"></button>`;
     });
-    if (!todayPut && items.length) html += `<div class="tl-today" aria-hidden="true"><span>Hoy</span></div>`;
     return html;
   }
 
-  function filtersHtml() {
-    const present = DEPT_ORDER.filter(d => all.some(t => t.department === d));
-    if (present.length < 2) return '';
-    return ['all'].concat(present).map(d =>
-      `<button type="button" class="chip${filter === d ? ' on' : ''}" data-f="${d}">${d === 'all' ? 'Todas' : icon('hcp-plus', 'plus') + DEPT[d]}</button>`).join('');
-  }
+  const cards = () => track.querySelectorAll('.card');
 
   function rebuild(keepId) {
     pendingRebuild = false;
-    if (filter !== 'all' && !all.some(t => t.department === filter)) filter = 'all';
-    items = all.filter(t => filter === 'all' || t.department === filter);
-    $('filters').innerHTML = filtersHtml();
-    track.innerHTML = items.map(slideHtml).join('');
-    tl.innerHTML = timelineHtml();
-    show($('empty'), items.length === 0);
-    $('total').textContent = pad(items.length);
+    items = feed ? feed.items : [];
     let i = keepId ? items.findIndex(t => t.id === keepId) : -1;
     if (i < 0) i = firstUpcoming();
+    idx = i;
+    track.innerHTML = items.map(cardHtml).join('');
+    dots.innerHTML = dotsHtml();
+    show($('empty'), items.length === 0);
+    $('total').textContent = pad(items.length);
     go(i, false);
+  }
+
+  /* ---------------- Desplazamiento ---------------- */
+  function leftOf(i) {
+    const c = cards()[i];
+    return c ? c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2 : 0;
+  }
+  function indexAtScroll() {
+    const cs = cards(); if (cs.length < 2) return 0;
+    const step = cs[1].offsetLeft - cs[0].offsetLeft;
+    return Math.max(0, Math.min(cs.length - 1, Math.round((track.scrollLeft - leftOf(0)) / step)));
   }
 
   function go(i, smooth = true) {
     if (!items.length) { setActive(0); return; }
     i = Math.max(0, Math.min(items.length - 1, i));
-    const left = i * track.clientWidth;
+    const left = leftOf(i);
     if (smooth && Math.abs(track.scrollLeft - left) > 2) {
       jumping = i;
       clearTimeout(go.t); go.t = setTimeout(() => { jumping = null; }, 900);
     }
     track.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
     setActive(i);
+    paintDepth();
   }
 
   function setActive(i) {
     idx = i;
     const t = items[i];
-    app.dataset.theme = t ? t.department : 'general';
     $('pos').textContent = items.length ? pad(i + 1) : '--';
     $('btnPrev').disabled = i <= 0;
     $('btnNext').disabled = i >= items.length - 1;
-    track.querySelectorAll('.slide').forEach(s => s.setAttribute('aria-hidden', s.dataset.i == i ? 'false' : 'true'));
-    tl.querySelectorAll('.tl-item').forEach(b => b.classList.toggle('on', b.dataset.i == i));
-    const b = tl.querySelector(`.tl-item[data-i="${i}"]`);
-    if (b) tl.scrollTo({ left: b.offsetLeft - (tl.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-    const up = firstUpcoming();
-    $('btnUpcoming').classList.toggle('dim', i === up);
+    $('month').textContent = t ? cap(fmt(t.date, { month: 'long', year: 'numeric' })) : '\u00a0';
+    cards().forEach(c => { const on = +c.dataset.i === i; c.classList.toggle('on', on); c.setAttribute('aria-hidden', on ? 'false' : 'true'); });
+    dots.querySelectorAll('.dot').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+    const d = dots.querySelector(`.dot[data-i="${i}"]`);
+    if (d && dots.scrollWidth > dots.clientWidth) dots.scrollTo({ left: d.offsetLeft - dots.clientWidth / 2, behavior: 'smooth' });
+    $('btnUpcoming').classList.toggle('dim', i === firstUpcoming());
+    ambient(t);
   }
 
-  // Desplazamiento táctil nativo (scroll-snap): se detecta la formación visible
+  /* Profundidad: las tarjetas vecinas se ven más pequeñas y oscuras (se calcula al desplazar) */
+  function paintDepth() {
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    cards().forEach(c => {
+      const d = Math.min(1, Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) / (c.offsetWidth + 1));
+      c.style.setProperty('--d', d.toFixed(3));
+    });
+  }
+
+  /* Fondo desenfocado con la portada de la formación activa (fundido entre dos capas) */
+  let ambOn = 0, ambSrc = '';
+  function ambient(t) {
+    const src = t && t.cover ? media(t.cover) : '';
+    if (src === ambSrc) return;
+    ambSrc = src;
+    const next = $('amb' + (1 - ambOn)), cur = $('amb' + ambOn);
+    cur.classList.remove('on');
+    if (!src) { app.dataset.tone = t ? toneOf(t.id) : ''; return; }
+    app.dataset.tone = '';
+    next.onload = () => { if (ambSrc === src) next.classList.add('on'); };
+    next.src = src;
+    ambOn = 1 - ambOn;
+  }
+
+  // Desplazamiento táctil nativo (scroll-snap): se detecta la tarjeta centrada
   let rafPending = false;
   track.addEventListener('scroll', () => {
     if (rafPending) return;
     rafPending = true;
     requestAnimationFrame(() => {
       rafPending = false;
-      const w = track.clientWidth || 1;
-      const i = Math.round(track.scrollLeft / w);
+      paintDepth();
+      const i = indexAtScroll();
       if (jumping != null) { if (i === jumping) jumping = null; return; }
       if (i !== idx && items[i]) setActive(i);
     });
   }, { passive: true });
 
   // Con ratón (o si el sistema entrega el dedo como ratón): arrastrar también desliza
+  let moved = 0;
   (() => {
-    let x0 = 0, s0 = 0, drag = false, moved = 0;
+    let x0 = 0, s0 = 0, drag = false;
     track.addEventListener('pointerdown', e => {
-      pointerDown = true;
+      pointerDown = true; moved = 0;
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      drag = true; moved = 0; x0 = e.clientX; s0 = track.scrollLeft;
+      drag = true; x0 = e.clientX; s0 = track.scrollLeft;
       track.classList.add('dragging');
     });
     window.addEventListener('pointermove', e => {
@@ -281,16 +307,13 @@
       if (drag) {
         drag = false;
         track.classList.remove('dragging');
-        const dx = e.clientX - x0, w = track.clientWidth;
-        const base = Math.round(s0 / w);
-        go(Math.abs(dx) > w * 0.12 ? base + (dx < 0 ? 1 : -1) : base);
+        const dx = e.clientX - x0, c = cards()[0], w = c ? c.offsetWidth : track.clientWidth;
+        go(Math.abs(dx) > w * 0.12 ? idx + (dx < 0 ? 1 : -1) : idx);
       }
       if (pendingRebuild) setTimeout(() => rebuild(items[idx] && items[idx].id), 400);
     };
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
-    // Tras arrastrar no se dispara el botón «Reservar» que quedó debajo
-    track.addEventListener('click', e => { if (moved > 8) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
   })();
 
   // Al cambiar el tamaño o entrar en pantalla completa se cancela cualquier animación: se vuelve a encajar
@@ -301,14 +324,14 @@
   $('btnPrev').onclick = () => go(idx - 1);
   $('btnNext').onclick = () => go(idx + 1);
   $('btnUpcoming').onclick = () => go(firstUpcoming());
-  tl.addEventListener('click', e => { const b = e.target.closest('.tl-item'); if (b) go(+b.dataset.i); });
-  $('filters').addEventListener('click', e => {
-    const b = e.target.closest('.chip'); if (!b || b.dataset.f === filter) return;
-    filter = b.dataset.f; rebuild(null);
-  });
+  dots.addEventListener('click', e => { const b = e.target.closest('.dot'); if (b) go(+b.dataset.i); });
   track.addEventListener('click', e => {
-    const b = e.target.closest('[data-reg]');
-    if (b) openSheet(items.find(t => t.id === b.dataset.reg));
+    if (moved > 8) { moved = 0; return; }   // fue un arrastre, no un toque
+    const card = e.target.closest('.card'); if (!card) return;
+    const i = +card.dataset.i;
+    if (i !== idx) { go(i); return; }       // tocar una tarjeta vecina la trae al centro
+    const b = e.target.closest('[data-act]');
+    if (b) openSheet(items.find(t => t.id === b.dataset.id), b.dataset.act);
   });
   document.addEventListener('keydown', e => {
     if (isOpen($('sheet'))) { if (e.key === 'Escape') closeSheet(); return; }
@@ -320,42 +343,61 @@
   function tick() {
     const p = nowParts();
     $('time').textContent = pad(p.hh) + ':' + pad(p.mm);
-    const t = todayStr();
-    $('date').textContent = cap(fmt(t, { weekday: 'long', day: 'numeric', month: 'long' }));
+    $('date').textContent = cap(fmt(todayStr(), { weekday: 'long', day: 'numeric', month: 'long' }));
     if (p.mm !== tick.m) {   // cada minuto: «Hoy · en 20 min», «Mañana»…
       tick.m = p.mm;
-      track.querySelectorAll('.slide').forEach(s => {
-        const it = items[+s.dataset.i];
-        if (it) s.querySelector('[data-rel]').textContent = relative(it);
+      cards().forEach(c => {
+        const it = items[+c.dataset.i]; if (!it) return;
+        const b = c.querySelector('[data-rel]'); b.textContent = relative(it); b.dataset.kind = badgeKind(it);
       });
     }
   }
 
   /* =========================================================
-     Reserva de plaza
+     Reservar o cancelar plaza
      ========================================================= */
   let current = null;
+  let mode = 'book';
   let doneTimer = null;
 
-  function openSheet(t) {
-    if (!t || !t.canRegister) return;
-    current = t;
-    $('sheetBox').dataset.theme = t.department;
-    $('shDept').textContent = DEPT[t.department];
+  function fillSide(t) {
+    const side = $('shSide');
+    side.dataset.tone = toneOf(t.id);
+    side.classList.toggle('no-cover', !t.cover);
+    const img = $('shCover');
+    if (t.cover) img.src = media(t.cover); else img.removeAttribute('src');
+    $('shLogoBox').hidden = !t.logo;
+    if (t.logo) $('shLogo').src = media(t.logo);
+    $('shCompany').textContent = t.company;
     $('shTitle').textContent = t.title;
     $('shDate').textContent = longDate(t.date);
     $('shTime').textContent = `${t.start} – ${t.end}`;
-    $('shPlace').textContent = t.location || t.modality;
+    $('shPlace').textContent = t.location || CFG.room;
     $('shTrainer').textContent = t.trainer || '—';
-    $('shSeats').innerHTML = seatsHtml(t);
+  }
+
+  function openSheet(t, m) {
+    if (!t) return;
+    if (m === 'cancel' ? !t.canCancel : !t.canRegister) return;
+    current = t; mode = m === 'cancel' ? 'cancel' : 'book';
+    const box = $('sheetBox');
+    box.dataset.mode = mode;
+    fillSide(t);
+    const book = mode === 'book';
+    $('shKicker').textContent = book ? 'Reserva de plaza' : 'Cancelar reserva';
+    $('shH').textContent = book ? 'Tus datos' : 'Libera tu plaza';
+    $('shNote').textContent = book
+      ? 'Usa tu correo de trabajo: te lo pediremos si luego necesitas cancelar la plaza.'
+      : 'Escribe el mismo correo con el que reservaste. La plaza quedará libre para otra persona.';
+    $('btnConfirmTxt').textContent = book ? 'Confirmar reserva' : 'Cancelar mi plaza';
+    show($('nameField'), book);
     $('fName').value = ''; $('fEmail').value = '';
-    $('emailOpt').textContent = CFG.requireEmail ? '' : '(opcional)';
     hideMsg();
     show($('done'), false);
-    $('sheetBox').classList.remove('is-done');
+    box.classList.remove('is-done');
     updateConfirm();
     openOv($('sheet'));
-    setTimeout(() => $('fName').focus(), 60);
+    setTimeout(() => (book ? $('fName') : $('fEmail')).focus(), 60);
   }
   function closeSheet() {
     clearTimeout(doneTimer);
@@ -367,11 +409,21 @@
   const nameOk = v => v.trim().length >= 3 && /\p{L}/u.test(v);
   const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
   function updateConfirm() {
-    const n = $('fName').value, m = $('fEmail').value.trim();
-    $('btnConfirm').disabled = !nameOk(n) || (CFG.requireEmail ? !emailOk(m) : (m.length > 0 && !emailOk(m)));
+    const okName = mode === 'cancel' || nameOk($('fName').value);
+    $('btnConfirm').disabled = !okName || !emailOk($('fEmail').value);
   }
   function showMsg(t) { const m = $('shMsg'); m.textContent = t; m.classList.remove('d-none'); }
   function hideMsg() { $('shMsg').classList.add('d-none'); }
+
+  async function post(path, body) {
+    const tk = await fetch(api('api/token'), { cache: 'no-store', credentials: 'same-origin' }).then(r => r.json());
+    const r = await fetch(api(path), {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tk.token },
+      body: JSON.stringify(body),
+    });
+    return r.json().catch(() => ({ success: false, message: 'Respuesta no válida del servidor.' }));
+  }
 
   async function confirm() {
     if (!current) return;
@@ -379,21 +431,23 @@
     btn.disabled = true; hideMsg();
     const name = $('fName').value.trim().replace(/\s+/g, ' ');
     const email = $('fEmail').value.trim().toLowerCase();
+    const id = encodeURIComponent(current.id);
     try {
-      const tk = await fetch(api('api/token'), { cache: 'no-store', credentials: 'same-origin' }).then(r => r.json());
-      const r = await fetch(api(`api/trainings/${encodeURIComponent(current.id)}/register`), {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': tk.token },
-        body: JSON.stringify({ name, email: email || null }),
-      });
-      const res = await r.json().catch(() => ({ success: false, message: 'Respuesta no válida del servidor.' }));
+      const res = mode === 'book'
+        ? await post(`api/trainings/${id}/register`, { name, email })
+        : await post(`api/trainings/${id}/cancel`, { email });
       if (res.training) patch(res.training);
-      if (!res.success) { showMsg(res.message || 'No se ha podido reservar.'); updateConfirm(); return; }
+      if (!res.success) { showMsg(res.message || 'No se ha podido completar.'); updateConfirm(); return; }
 
       VK.close();
       const t = res.training || current;
-      $('doneText').textContent = `${name.split(' ')[0]}, te esperamos el ${longDate(t.date).toLowerCase().replace(',', '')} a las ${t.start}` +
-        (t.location ? ` · ${t.location}.` : '.');
+      if (mode === 'book') {
+        $('doneTitle').textContent = 'Plaza reservada';
+        $('doneText').textContent = `${name.split(' ')[0]}, te esperamos el ${longDate(t.date).toLowerCase().replace(',', '')} a las ${t.start} · ${t.location || CFG.room}.`;
+      } else {
+        $('doneTitle').textContent = 'Reserva cancelada';
+        $('doneText').textContent = `Hemos liberado la plaza de ${res.message} en «${t.title}».`;
+      }
       $('sheetBox').classList.add('is-done');
       show($('done'), true);
       doneTimer = setTimeout(closeSheet, 7000);
@@ -404,23 +458,21 @@
     }
   }
 
-  // Actualiza una formación tras reservar sin esperar al siguiente refresco
+  // Actualiza una formación tras reservar/cancelar sin esperar al siguiente refresco
   function patch(t) {
     const i = items.findIndex(x => x.id === t.id);
-    const j = all.findIndex(x => x.id === t.id);
-    if (j >= 0) all[j] = t;
     if (i < 0) return;
     items[i] = t;
-    const old = track.querySelector(`.slide[data-i="${i}"]`);
-    if (old) { old.insertAdjacentHTML('afterend', slideHtml(t, i)); old.remove(); }
-    if (current && current.id === t.id) { current = t; $('shSeats').innerHTML = seatsHtml(t); }
-    setActive(idx);
+    const old = track.querySelector(`.card[data-i="${i}"]`);
+    if (old) { old.insertAdjacentHTML('afterend', cardHtml(t, i)); old.remove(); }
+    if (current && current.id === t.id) current = t;
+    setActive(idx); paintDepth();
   }
 
   $('fName').addEventListener('input', () => { hideMsg(); updateConfirm(); });
   $('fEmail').addEventListener('input', () => { hideMsg(); updateConfirm(); });
   $('btnConfirm').onclick = confirm;
-  $('btnCancel').onclick = closeSheet;
+  $('btnBack').onclick = closeSheet;
   $('btnClose').onclick = closeSheet;
   $('btnDone').onclick = closeSheet;
 
@@ -594,7 +646,7 @@
     if (!idleDone) {
       idleDone = true; autoAt = Date.now();
       if (isOpen($('sheet'))) closeSheet();
-      if (filter !== 'all') { filter = 'all'; rebuild(null); } else go(firstUpcoming());
+      go(firstUpcoming());
       return;
     }
     if (CFG.autoplayMs > 0 && items.length > 1 && Date.now() - autoAt >= CFG.autoplayMs) {

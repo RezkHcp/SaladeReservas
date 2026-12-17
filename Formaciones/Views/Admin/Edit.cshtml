@@ -2,6 +2,13 @@
 @{
     var isNew = string.IsNullOrEmpty(Model.Id);
     ViewBag.Title = isNew ? "Nueva formación" : "Editar formación";
+    var companies = (List<(string Company, string Logo)>)(ViewBag.Companies ?? new List<(string, string)>());
+    var media = Url.Content("~/media/");
+    var coverUrl = string.IsNullOrEmpty(Model.Cover) ? "" : media + Model.Cover;
+    var logoUrl = string.IsNullOrEmpty(Model.Logo) ? "" : media + Model.Logo;
+    // Empresa -> logo guardado (para proponerlo al escribir el nombre)
+    var known = System.Text.Json.JsonSerializer.Serialize(
+        companies.Where(c => c.Logo.Length > 0).ToDictionary(c => TrainingService.Key(c.Company), c => media + c.Logo));
 }
 <div class="page-head">
   <div>
@@ -10,67 +17,91 @@
   </div>
 </div>
 
-<form method="post" asp-antiforgery="true" action="~/admin/guardar" class="form">
+<form method="post" asp-antiforgery="true" action="~/admin/guardar" enctype="multipart/form-data" class="form edit-form" id="editForm">
   <div asp-validation-summary="All" class="flash err empty-hide"></div>
   <input type="hidden" asp-for="Id" />
+  <input type="hidden" asp-for="Cover" />
+  <input type="hidden" asp-for="Logo" />
 
-  <div class="grid">
-    <label class="f span2">
-      <span class="eyebrow">Título</span>
-      <input asp-for="Title" maxlength="140" required placeholder="Ej. Revit avanzado: familias paramétricas" />
-    </label>
+  <div class="edit-cols">
+    <div class="grid">
+      <label class="f span2">
+        <span class="eyebrow">Título</span>
+        <input asp-for="Title" maxlength="140" required placeholder="Ej. Revit avanzado: familias paramétricas" data-pv="title" />
+      </label>
 
-    <label class="f">
-      <span class="eyebrow">Departamento (color en la tablet)</span>
-      <select asp-for="Department">
-        @foreach (var d in Departments.Labels)
-        {
-          <option value="@d.Key">@d.Value</option>
-        }
-      </select>
-    </label>
-    <label class="f">
-      <span class="eyebrow">Modalidad</span>
-      <select asp-for="Modality">
-        @foreach (var m in Modalities.All)
-        {
-          <option value="@m">@m</option>
-        }
-      </select>
-    </label>
+      <label class="f">
+        <span class="eyebrow">Empresa organizadora</span>
+        <input asp-for="Company" maxlength="80" required list="companyList" autocomplete="off" placeholder="Ej. Lumen BIM Lab" data-pv="company" />
+        <datalist id="companyList">
+          @foreach (var c in companies) { <option value="@c.Company"></option> }
+        </datalist>
+      </label>
+      <label class="f">
+        <span class="eyebrow">Ponente</span>
+        <input asp-for="Trainer" maxlength="100" placeholder="Quién la imparte (opcional)" data-pv="trainer" />
+      </label>
 
-    <label class="f">
-      <span class="eyebrow">Día</span>
-      <input asp-for="Date" type="date" required />
-    </label>
-    <div class="f two">
-      <label><span class="eyebrow">Inicio</span><input asp-for="Start" type="time" step="300" required /></label>
-      <label><span class="eyebrow">Fin</span><input asp-for="End" type="time" step="300" required /></label>
+      <label class="f">
+        <span class="eyebrow">Día</span>
+        <input asp-for="Date" type="date" required data-pv="date" />
+      </label>
+      <div class="f two">
+        <label><span class="eyebrow">Inicio</span><input asp-for="Start" type="time" step="300" required data-pv="start" /></label>
+        <label><span class="eyebrow">Fin</span><input asp-for="End" type="time" step="300" required data-pv="end" /></label>
+      </div>
+
+      <label class="f">
+        <span class="eyebrow">Sala</span>
+        <input asp-for="Location" maxlength="100" placeholder="@ViewBag.Room" />
+      </label>
+      <label class="f">
+        <span class="eyebrow">Plazas</span>
+        <input asp-for="Capacity" type="number" min="1" max="500" required />
+        @if (ViewBag.Taken is int taken && taken > 0) { <span class="hint">Inscritos ahora: @taken</span> }
+      </label>
+
+      <label class="f span2">
+        <span class="eyebrow">Descripción</span>
+        <textarea asp-for="Description" rows="5" maxlength="1500" placeholder="Contenido, objetivos, a quién va dirigida…" data-pv="desc"></textarea>
+      </label>
+
+      <label class="f check span2">
+        <input asp-for="Published" type="checkbox" />
+        <span>Visible en la tablet</span>
+      </label>
     </div>
 
-    <label class="f">
-      <span class="eyebrow">Imparte</span>
-      <input asp-for="Trainer" maxlength="100" placeholder="Nombre de quien imparte" />
-    </label>
-    <label class="f">
-      <span class="eyebrow">Lugar</span>
-      <input asp-for="Location" maxlength="100" placeholder="Ej. Sala de formación · Online · Teams" />
-    </label>
+    <aside class="images">
+      <div class="eyebrow">Vista previa en la tablet</div>
+      <div class="pv" id="pv" data-known="@known">
+        <img class="pv-cover" id="pvCover" alt="" src="@coverUrl" @(coverUrl == "" ? "hidden" : "") />
+        <svg class="pv-plus" aria-hidden="true"><use href="#hcp-plus"/></svg>
+        <div class="pv-date" id="pvDate"></div>
+        <div class="pv-body">
+          <div class="pv-org"><span class="pv-logo" id="pvLogoBox" @(logoUrl == "" ? "hidden" : "")><img id="pvLogo" alt="" src="@logoUrl" /></span><span id="pvCompany"></span></div>
+          <div class="pv-title" id="pvTitle"></div>
+        </div>
+      </div>
 
-    <label class="f">
-      <span class="eyebrow">Plazas</span>
-      <input asp-for="Capacity" type="number" min="1" max="500" required />
-      @if (ViewBag.Taken is int taken && taken > 0) { <span class="hint">Inscritos ahora: @taken</span> }
-    </label>
-    <label class="f check">
-      <input asp-for="Published" type="checkbox" />
-      <span>Visible en la tablet</span>
-    </label>
+      <div class="img-field">
+        <div class="img-head">
+          <span class="eyebrow">Foto de portada</span>
+          @if (coverUrl != "") { <label class="check-sm"><input asp-for="RemoveCover" type="checkbox" data-remove="cover" /> Quitar</label> }
+        </div>
+        <input asp-for="CoverFile" type="file" accept="image/jpeg,image/png,image/webp" data-kind="cover" />
+        <span class="hint">Horizontal, idealmente 1920 × 1200 px. Se reduce sola antes de subirla. Sin foto se usa un fondo de color de la marca.</span>
+      </div>
 
-    <label class="f span2">
-      <span class="eyebrow">Descripción</span>
-      <textarea asp-for="Description" rows="5" maxlength="1500" placeholder="Contenido, objetivos, requisitos…"></textarea>
-    </label>
+      <div class="img-field">
+        <div class="img-head">
+          <span class="eyebrow">Logo de la empresa</span>
+          @if (logoUrl != "") { <label class="check-sm"><input asp-for="RemoveLogo" type="checkbox" data-remove="logo" /> Quitar</label> }
+        </div>
+        <input asp-for="LogoFile" type="file" accept="image/png,image/jpeg,image/webp" data-kind="logo" />
+        <span class="hint">PNG con fondo transparente si es posible. Si la empresa ya tiene logo de otra formación, se usa ese.</span>
+      </div>
+    </aside>
   </div>
 
   <div class="form-foot">
@@ -78,3 +109,7 @@
     <button type="submit" class="btn primary">Guardar <svg class="plus"><use href="#hcp-plus"/></svg></button>
   </div>
 </form>
+
+@section Scripts {
+  <script src="~/js/admin.js" asp-append-version="true"></script>
+}

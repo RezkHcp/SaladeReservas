@@ -1,15 +1,17 @@
 # Formaciones HCP · calendario y reservas para tablet
 
-Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones de la oficina **una a una**, como diapositivas que se **deslizan** con el dedo a lo largo del tiempo, y permite **reservar plaza** desde la propia pantalla. Un **panel de administración** (desde cualquier PC) sirve para crear las formaciones, ver los inscritos y exportarlos a Excel.
+Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones que imparten **empresas colaboradoras externas** en la sala de formación, como **tarjetas con foto** que se **deslizan** con el dedo, y permite **reservar o cancelar plaza** desde la propia pantalla. Una persona encargada gestiona el calendario desde un **panel web** al que entra con su **usuario de Windows**.
 
-![Tablet: una formación por pantalla](docs/tablet.jpg)
+![Tablet: tarjeta central con foto y las vecinas asomando](docs/tablet.jpg)
 
-- **Una formación por pantalla:** día en grande, horario, título, descripción, quién la imparte, lugar, modalidad, duración y plazas libres (cada cuadrado es una plaza).
-- **Deslizar** a izquierda/derecha para pasar de una a otra (o las flechas). Al abrir se muestra **la próxima**; deslizando hacia atrás se ven las ya realizadas.
-- **Línea de tiempo** inferior con todas las formaciones, separadas por meses y con la marca **HOY**: se toca una para ir a ella. Botón **Próxima** para volver.
-- **Filtro por departamento** (Architecture, Landscape, Engineering, General).
-- **Reservar plaza:** nombre y apellidos (y correo, opcional u obligatorio) con **teclado táctil propio**. No admite dos reservas de la misma persona (ignora mayúsculas y tildes) ni más inscritos que plazas, aunque reserven a la vez desde dos sitios.
-- **Modo reposo:** si nadie toca la pantalla durante 1 min, vuelve a la próxima formación y las va pasando solas cada 12 s (configurable). Se actualiza cada minuto y se recarga sola al publicar una versión nueva.
+**En la tablet**
+- **Tarjetas que asoman:** la formación activa ocupa el centro y a los lados se ven la anterior y la siguiente. Se pasa de una a otra **deslizando**, con las flechas, tocando una tarjeta vecina o tocando los **puntos** de abajo (separados por meses; los huecos son formaciones ya realizadas).
+- Cada tarjeta muestra la **foto de portada** a sangre, el **logo y el nombre de la empresa que organiza**, el título, el día y el horario (bloque Lime), el ponente, la sala, la duración, las **plazas libres** y el botón **Reservar plaza**. El fondo de la pantalla toma la foto activa, desenfocada.
+- Sin foto, la tarjeta usa un color de la marca (Violet, Pink o grafito) con el símbolo plus.
+- Al abrir se muestra **la próxima** formación; hacia atrás se ven las realizadas del último mes. Botón **Próxima** para volver.
+- **Reservar plaza:** **nombre y correo obligatorios**, con **teclado táctil propio**. La confirmación se muestra solo en pantalla (no se envía correo). No admite dos reservas con el mismo correo ni con el mismo nombre (sin distinguir mayúsculas ni tildes), ni más inscritos que plazas, aunque reserven a la vez.
+- **Cancelar plaza:** en la tarjeta, «¿No puedes ir? Cancelar mi plaza» pide **el mismo correo con el que se reservó** y libera la plaza. Se puede hasta la hora de inicio.
+- **Modo reposo:** si nadie toca la pantalla durante 1 min, vuelve a la próxima formación y las va pasando solas cada 10 s. Se actualiza cada minuto y se recarga sola al publicar una versión nueva.
 
 ![Reserva de plaza con teclado táctil](docs/reserva.jpg)
 
@@ -17,10 +19,10 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 
 | Elemento | Aplicación |
 |---|---|
-| **Color por departamento (5.3)** | Cada formación toma el color de su área: **Architecture = HCP Lime `#D8FF00`**, **Landscape = HCP Violet `#6B35FF`**, **Engineering = HCP Pink `#FF006E`**. *General* usa un fondo neutro. Texto negro sobre Lime y blanco sobre Violet/Pink (2.8). |
-| **Símbolo plus (2.3, 2.7)** | En la etiqueta de departamento, en el botón *Reservar plaza* y en la línea de tiempo, donde se colorea según el departamento sobre negro. |
+| **Paleta (2.8)** | Fondo negro; **HCP Lime `#D8FF00`** como acento (bloque de fecha, botón *Reservar plaza*, punto activo, iconos). **HCP Violet `#6B35FF`** y **HCP Pink `#FF006E`** para estados (*En curso*, *Completa*) y para las tarjetas sin foto. *HCP Gray* para las formaciones realizadas. Texto negro sobre Lime y blanco sobre Violet/Pink. |
+| **Símbolo plus (2.3, 2.7)** | En los botones, en la confirmación y como gran elemento gráfico de las tarjetas sin foto. |
 | **Logotipo (2.4, 2.5)** | Vectorial, extraído del manual, con altura mínima de 50 px. |
-| **Retícula** | Como las páginas del manual: filetes finos y columna izquierda (≈26 %) para fecha y datos, columna derecha para el contenido. |
+| **Logos de las empresas** | Siempre sobre una placa blanca, para que cualquier logo (con sus colores) se lea sobre la foto. |
 | **Tipografía (4.x)** | Titulares en *Px Grotesk* con tracking negativo; texto en *HCP/APK Narrative*; etiquetas en *Narrative Mono*. Son fuentes comerciales y **no se incluyen**: se usan *Inter Tight*, *Inter* e *IBM Plex Mono* (libres, en `wwwroot/fonts`). Si tienes las licencias, copia los `.woff2` a `wwwroot/fonts` y añade sus `@font-face` en `kiosk.css` y `admin.css` con los nombres `"Px Grotesk"`, `"HCP Narrative"` y `"HCP Narrative Mono"`: las hojas de estilo ya los priorizan. |
 
 ## Estructura
@@ -28,29 +30,30 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 ```
 Formaciones/
 ├─ Formaciones.csproj
-├─ Program.cs                     arranque, HTTPS, clave de la tablet, login del panel
+├─ Program.cs                     arranque, HTTPS, clave de la tablet, acceso al panel (Windows o contraseña)
 ├─ appsettings.json               configuración (sin secretos)
 ├─ web.config                     hosting in-process en IIS + cabeceras de seguridad
 ├─ Controllers/
-│  ├─ HomeController.cs           pantalla de la tablet + API (/api/trainings, /api/token, /api/trainings/{id}/register)
-│  └─ AdminController.cs          panel /admin (formaciones, inscritos, CSV)
+│  ├─ HomeController.cs           tablet + API (/api/trainings, /api/token, …/register, …/cancel) + imágenes (/media)
+│  └─ AdminController.cs          panel /admin (formaciones, imágenes, inscritos, CSV)
 ├─ Models/Models.cs
 ├─ Services/
 │  ├─ TrainingStore.cs            archivo JSON con escritura atómica y copia .bak
-│  ├─ TrainingService.cs          reglas: estado, plazas, validaciones, duplicados
+│  ├─ TrainingService.cs          reglas: estado, plazas, validaciones, duplicados, cancelación
+│  ├─ MediaStore.cs               fotos y logos subidos (solo JPG/PNG/WebP), limpieza de los que no se usan
 │  ├─ OfficeClock.cs              hora de la oficina (zona horaria del servidor)
-│  └─ SampleData.cs               formaciones de ejemplo (primera puesta en marcha)
+│  └─ SampleData.cs               formaciones de ejemplo (empresas ficticias)
 ├─ Views/ (tablet, panel, iconos SVG)
-├─ wwwroot/ (css, js, fuentes, logo, manifest)
+├─ wwwroot/ (css, js, fuentes, logo, imágenes de ejemplo, manifest)
 ├─ deploy/install-iis.ps1         instalador / actualizador para IIS
 └─ kiosk-linux/                   arranque de la tablet Linux
 ```
 
-No necesita base de datos: las formaciones y las inscripciones se guardan en `App_Data/formaciones.json` en el servidor. Cada cambio se escribe de forma atómica y se conserva la versión anterior como `.bak`; el instalador hace además una copia con fecha antes de cada actualización. Inclúyelo en la copia de seguridad del servidor.
+No necesita base de datos: las formaciones y las inscripciones se guardan en `App_Data/formaciones.json` y las imágenes en `App_Data/media`, en el servidor. Cada cambio se escribe de forma atómica y se conserva la versión anterior como `.bak`; el instalador hace además una copia con fecha antes de cada actualización. **Incluye `App_Data` en la copia de seguridad del servidor.**
 
 ## 1. Probar en tu equipo
 
-Requiere el SDK de .NET 8.
+Requiere el SDK de .NET 8. En local el panel usa contraseña (la autenticación de Windows la aporta IIS).
 
 ```bash
 cd Formaciones
@@ -62,28 +65,39 @@ RequireHttps=false PathBase=/formaciones Admin__Password=prueba dotnet run --url
 
 En PowerShell: `$env:RequireHttps="false"; $env:PathBase="/formaciones"; $env:Admin__Password="prueba"; dotnet run --urls http://localhost:5080`
 
-La primera vez se crean **formaciones de ejemplo** para ver el diseño; bórralas desde el panel o arranca con `App__SeedSampleData=false` (o borra `App_Data/formaciones.json`).
+La primera vez se crean **formaciones de ejemplo** de empresas ficticias, con fotos y logos generados, para ver el diseño. Bórralas desde el panel, arranca con `App__SeedSampleData=false` o borra la carpeta `App_Data`.
 
 ## 2. Publicar en IIS (aplicación `/formaciones`)
 
-**Requisitos del servidor:** Windows Server con el rol *Servidor web (IIS)*, el [**.NET 8 Hosting Bundle**](https://dotnet.microsoft.com/download/dotnet/8.0) (después `iisreset`) y un sitio con **enlace HTTPS** y certificado válido.
+**Requisitos del servidor:** Windows Server con el rol *Servidor web (IIS)*, el [**.NET 8 Hosting Bundle**](https://dotnet.microsoft.com/download/dotnet/8.0) (después `iisreset`) y un sitio con **enlace HTTPS** y certificado válido. Para entrar al panel con el usuario de Windows, el servidor debe estar **unido al dominio**.
 
 1. En una máquina con el SDK, dentro de `Formaciones`: `dotnet publish -c Release -o .\publish`
 2. Copia la carpeta `publish` y `deploy\install-iis.ps1` al servidor.
 3. PowerShell **como administrador**:
    ```powershell
-   .\install-iis.ps1 -SourcePath .\publish -KioskKey "<clave-larga-aleatoria>" -NoSampleData
+   .\install-iis.ps1 -SourcePath .\publish -AdminGroup "HCP\Formacion-Gestores" -KioskKey "<clave-larga-aleatoria>" -NoSampleData
    ```
-   Pedirá la contraseña del panel de forma oculta. El script:
+   - `-AdminGroup`: grupo del Directorio Activo cuyos miembros pueden gestionar las formaciones (varios, separados por comas). Con `-AdminUsers "HCP\mgarcia"` se da acceso a personas concretas.
+   - Sin dominio: `-UsePassword` (pide una contraseña única de forma oculta).
+   - `-Room "Sala de formación"`: nombre de la sala que se propone en cada formación nueva.
+
+   El script:
    - crea el Application Pool `Formaciones` (sin código administrado, siempre activo, **un solo proceso**),
    - crea la aplicación `/formaciones` bajo *Default Web Site* (`-SiteName` para otro sitio; `-AppName` para otra ruta),
-   - guarda la contraseña del panel y la clave de la tablet en `appsettings.Production.json` con permisos NTFS restringidos,
+   - instala y activa la **autenticación de Windows** junto a la **anónima** solo en `/formaciones`: la tablet entra sin usuario y solo `/admin` identifica a quien entra,
+   - guarda el grupo, la clave de la tablet y la sala en `appsettings.Production.json` con permisos NTFS restringidos,
    - da permiso de escritura en `App_Data` a la identidad del pool.
-4. Comprueba `https://<servidor>/formaciones/?key=<clave>` y `https://<servidor>/formaciones/admin`.
+4. Comprueba `https://<servidor>/formaciones/?key=<clave>` y, desde un PC del dominio, `https://<servidor>/formaciones/admin`.
 
-**Actualizar:** vuelve a publicar y ejecuta `.\install-iis.ps1 -SourcePath .\publish`. Conserva datos, logs y configuración, y hace una copia de los datos. La tablet detecta la nueva versión y se recarga sola.
+**Entrar al panel sin que pida usuario:** Edge y Chrome envían el usuario de Windows automáticamente a los sitios de la zona **Intranet local**. Si el navegador pide usuario y contraseña, añade `https://<servidor>` a esa zona (Opciones de Internet > Seguridad > Intranet local > Sitios, o por directiva de grupo).
 
-**Instalación manual (sin script):** crea un pool *Sin código administrado* con *Maximum Worker Processes = 1*, una aplicación `formaciones` que apunte a la carpeta publicada, da permiso de **Modificar** sobre `App_Data` a `IIS AppPool\<pool>` y define `Admin__Password` y `Kiosk__AccessKey` como variables de entorno o en `appsettings.Production.json`.
+**Actualizar:** vuelve a publicar y ejecuta `.\install-iis.ps1 -SourcePath .\publish`. Conserva datos, imágenes, logs y configuración, y hace una copia de los datos. La tablet detecta la nueva versión y se recarga sola.
+
+**Instalación manual (sin script):** crea un pool *Sin código administrado* con *Maximum Worker Processes = 1* y una aplicación `formaciones` que apunte a la carpeta publicada; en *Autenticación* de la aplicación habilita **Anónima** y **Windows**; da permiso de **Modificar** sobre `App_Data` a `IIS AppPool\<pool>`; y define en `appsettings.Production.json`:
+
+```json
+{ "Admin": { "Mode": "Windows", "Groups": "HCP\\Formacion-Gestores" }, "Kiosk": { "AccessKey": "<clave>" } }
+```
 
 > Convive sin problemas con la app de reservas de sala (`/salareservas`) en el mismo sitio de IIS: cada una tiene su pool, su carpeta y sus cookies.
 
@@ -104,12 +118,14 @@ FORM_URL="https://servidor.tudominio.com/formaciones/" FORM_KEY="<clave>" ./star
 - **Certificado de una CA interna:** `sudo apt install libnss3-tools` y `certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n "CA-interna" -i ca.crt`.
 - **Sin pantalla completa automática** (para pruebas en un PC): abre una vez `…/formaciones/?fs=0` (`?fs=1` para volver).
 
-## 4. Panel de administración (`/formaciones/admin`)
+## 4. Panel de gestión (`/formaciones/admin`)
 
-![Panel de administración](docs/admin.jpg)
+![Panel de gestión: formulario con vista previa de la tarjeta](docs/admin.jpg)
 
-- **Nueva formación:** título, departamento (define el color en la tablet), modalidad, día, horario, quién la imparte, lugar, plazas, descripción y si es visible en la tablet.
-- **Detalle:** datos, lista de inscritos (con fecha y si se apuntaron desde la tablet o el panel), **añadir** o **quitar** inscripciones, **exportar CSV** y **duplicar** (para repetir una formación en otra fecha).
+- **Acceso:** con el usuario de Windows, sin contraseña, si pertenece al grupo configurado. Quien no esté en el grupo ve «Sin acceso» y a qué grupo pedir que le añadan. Cada formación guarda quién hizo el último cambio.
+- **Nueva formación:** título, **empresa organizadora** (autocompleta las ya usadas), ponente, día, horario, sala (propone la habitual), plazas, descripción, **foto de portada**, **logo de la empresa** y si es visible en la tablet. A la derecha, una **vista previa** de cómo se verá la tarjeta.
+- **Imágenes:** JPG, PNG o WebP. El navegador las **reduce antes de subirlas** (portada a 1920 px, logo a 800 px), así que se puede subir una foto del móvil sin más. Si la empresa ya tiene logo de otra formación, **se reutiliza** solo. Las imágenes que dejan de usarse se borran.
+- **Detalle:** portada, datos, lista de inscritos (con fecha y si se apuntaron desde la tablet o el panel), **añadir** o **quitar** inscripciones (cancelación desde la plataforma), **exportar CSV** y **duplicar** (para repetir una formación en otra fecha con las mismas imágenes).
 - **Exportar inscritos:** CSV de todas las formaciones (separador `;`, se abre directamente en Excel).
 - No deja bajar las plazas por debajo de los inscritos ni guardar una hora de fin anterior a la de inicio.
 
@@ -118,36 +134,44 @@ FORM_URL="https://servidor.tudominio.com/formaciones/" FORM_KEY="<clave>" ./star
 | Clave | Por defecto | Descripción |
 |---|---|---|
 | `App:Title` | Formaciones | Nombre en la cabecera |
+| `App:Room` | Sala de formación | Sala habitual (se propone en cada formación nueva) |
 | `App:TimeZone` | Romance Standard Time | Zona horaria de la oficina (Madrid) |
-| `App:PastDays` | 60 | Días hacia atrás que se siguen mostrando formaciones realizadas |
+| `App:PastDays` | 30 | Días hacia atrás que se siguen mostrando formaciones realizadas |
 | `App:IdleSeconds` | 60 | Sin tocar la pantalla, vuelve a la próxima formación |
-| `App:AutoplaySeconds` | 12 | En reposo, pasa a la siguiente cada N segundos (0 = no) |
+| `App:AutoplaySeconds` | 10 | En reposo, pasa a la siguiente cada N segundos (0 = no) |
 | `App:RefreshSeconds` | 60 | Cada cuánto consulta cambios al servidor |
-| `App:RequireEmail` | false | Exigir correo al reservar |
-| `App:EmailDomains` | vacío | Dominios admitidos, p. ej. `hcp.es,hcp.com` (vacío = cualquiera) |
+| `App:EmailDomains` | vacío | Dominios de correo admitidos, p. ej. `hcp.es,hcp.com` (vacío = cualquiera) |
 | `App:CloseMinutesBefore` | 0 | Minutos antes del inicio en que se cierran las inscripciones |
-| `App:DataFile` | App_Data/formaciones.json | Archivo de datos (ruta relativa o absoluta) |
+| `App:MaxImageMb` | 8 | Tamaño máximo de cada imagen subida |
+| `App:DataFile` / `App:MediaDir` | App_Data/… | Archivo de datos y carpeta de imágenes (ruta relativa o absoluta) |
 | `App:SeedSampleData` | true | Crear formaciones de ejemplo si no hay archivo de datos |
-| `Admin:Password` | vacío | Contraseña del panel (sin ella el panel no deja entrar) |
-| `Kiosk:AccessKey` | vacío | Clave de la tablet. Si se define, solo los dispositivos que la hayan usado ven la pantalla y reservan. Vacía = cualquiera en la red puede consultar y reservar desde el navegador |
+| `Admin:Mode` | Password | `Windows` (usuarios del dominio, lo que configura el instalador con `-AdminGroup`) o `Password` |
+| `Admin:Groups` | vacío | Modo Windows: grupos con acceso, `DOMINIO\Grupo`, separados por comas |
+| `Admin:Users` | vacío | Modo Windows: usuarios con acceso aunque no estén en los grupos |
+| `Admin:Password` | vacío | Modo Password: contraseña del panel |
+| `Kiosk:AccessKey` | vacío | Clave de la tablet. Si se define, solo los dispositivos que la hayan usado ven la pantalla, reservan y cancelan. Vacía = cualquiera en la red puede hacerlo desde el navegador |
 | `RequireHttps` | true | Redirige HTTP a HTTPS |
 | `PathBase` | vacío | Solo para ejecutar fuera de IIS bajo `/formaciones` |
 
 ## 6. Seguridad y comportamiento
 
-- **Sin plazas de más:** todas las reservas pasan por un único bloqueo y se vuelve a comprobar el aforo justo antes de guardar (probado con 10 reservas simultáneas para 3 plazas: entran 3). Por eso el pool usa **1 proceso**.
+- **Sin plazas de más:** todas las reservas y cancelaciones pasan por un único bloqueo y se vuelve a comprobar el aforo justo antes de guardar (probado con 20 reservas simultáneas para 18 plazas libres: entran 18). Por eso el pool usa **1 proceso**.
+- **Cancelar desde la tablet** exige escribir el correo exacto de la reserva. Si no coincide, la respuesta tarda un poco más, para que no se puedan probar correos al azar. La tablet nunca muestra nombres ni correos de los inscritos, solo el número; esos datos solo se ven en el panel.
+- **Imágenes:** se comprueba el contenido real del archivo (no la extensión); no se admite SVG. Se guardan con un nombre aleatorio y nunca se sobrescriben.
 - Las horas se calculan con la **hora de la oficina** del servidor, no con el reloj de la tablet.
-- Token antiforgery en cada reserva y en cada formulario del panel; cookies `HttpOnly`, `SameSite=Strict` y `Secure`; HTTPS + HSTS; cabeceras de seguridad. El CSV escapa las celdas que Excel podría interpretar como fórmulas.
-- La tablet solo muestra el **número** de inscritos, nunca nombres ni correos; esos datos solo se ven en el panel.
-- Contraseña del panel comparada en tiempo constante y con retardo ante intentos fallidos.
+- Token antiforgery en cada reserva, cancelación y formulario del panel; cookies `HttpOnly`, `SameSite=Strict` y `Secure`; HTTPS + HSTS; cabeceras de seguridad. El CSV escapa las celdas que Excel podría interpretar como fórmulas.
+- En modo contraseña, se compara en tiempo constante y con retardo ante intentos fallidos.
 
 ## 7. Problemas habituales
 
 | Síntoma | Causa probable |
 |---|---|
 | La tablet muestra «Acceso no autorizado» | Abre una vez la URL con `?key=<clave>` |
-| «El panel aún no tiene contraseña» | Falta `Admin:Password` en `appsettings.Production.json` (reinicia el pool tras cambiarlo) |
+| El panel pide usuario y contraseña de Windows | El servidor no está en la zona *Intranet local* del navegador (ver apartado 2) |
+| «Sin acceso» en el panel | El usuario no está en `Admin:Groups`. Tras añadirlo al grupo, cierra y abre sesión en Windows |
+| «La autenticación de Windows no está activa» | Habilita *Autenticación de Windows* en IIS para `/formaciones` o vuelve a ejecutar el instalador con `-AdminGroup` |
 | Error al reservar o guardar; en el log, *Access denied* en `App_Data` | La identidad `IIS AppPool\Formaciones` no tiene permiso de Modificar en `App_Data` |
+| No sube una foto grande | Supera `App:MaxImageMb` y el navegador no pudo reducirla: redúcela antes o sube el límite |
 | Error HTTP 500.19 / 502.5 en IIS | Falta el Hosting Bundle o el pool no es *Sin código administrado* |
 | Horas desplazadas | Revisa `App:TimeZone` |
 | No se desliza con el dedo | Abre Chromium con `--touch-events=enabled` (ya lo hace `start-kiosk.sh`); con ratón también se puede arrastrar |
