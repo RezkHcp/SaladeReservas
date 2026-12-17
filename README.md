@@ -7,6 +7,8 @@ Aplicación web (ASP.NET Core 8 MVC) para la tablet de la puerta de una sala. Mu
 - La tablet (Linux) la abre en **pantalla completa**, modo kiosco.
 - Diseño según el *Manual de marca HCP v1.0* (HCP Lime `#D8FF00`, HCP Pink `#FF006E`, HCP Violet `#6B35FF`, HCP Gray `#888888`; logotipo vectorial del manual).
 
+> **También en este repositorio:** [`Formaciones/`](Formaciones/README.md), una app independiente para IIS que muestra en una tablet horizontal el calendario de formaciones (una a una, deslizando) y permite reservar plaza, con panel de administración.
+
 ## Estructura
 
 ```

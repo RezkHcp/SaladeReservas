@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+    <!-- Formaciones/ es otra aplicación independiente (su propio .csproj) -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Formaciones/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

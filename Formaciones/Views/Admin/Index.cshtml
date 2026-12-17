@@ -1,0 +1,55 @@
+@model List<(TrainingDto Dto, bool Published)>
+@{
+    ViewBag.Title = "Formaciones";
+    var past = ViewBag.Past == true;
+}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Calendario de formación</div>
+    <h1 class="h1">@(past ? "Formaciones realizadas" : "Próximas formaciones")</h1>
+  </div>
+  <a class="btn primary" href="~/admin/nueva">Nueva formación <svg class="plus"><use href="#hcp-plus"/></svg></a>
+</div>
+
+<nav class="tabs">
+  <a class="@(past ? "" : "on")" href="~/admin">Próximas</a>
+  <a class="@(past ? "on" : "")" href="~/admin?show=past">Realizadas</a>
+</nav>
+
+@if (Model.Count == 0)
+{
+  <p class="empty">No hay formaciones @(past ? "realizadas" : "programadas"). Crea la primera con «Nueva formación».</p>
+}
+else
+{
+  <table class="list">
+    <thead>
+      <tr><th>Día</th><th>Horario</th><th>Formación</th><th>Departamento</th><th class="num">Inscritos</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      @foreach (var (t, published) in Model)
+      {
+        <tr>
+          <td class="nowrap">@Fmt.Day(t.Date)</td>
+          <td class="nowrap mono">@t.Start–@t.End</td>
+          <td>
+            <a class="title-link" href="~/admin/@t.Id">@t.Title</a>
+            <div class="sub">@string.Join(" · ", new[] { t.Trainer, t.Location, t.Modality }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
+          </td>
+          <td><span class="dept" data-dept="@t.Department"><svg class="plus"><use href="#hcp-plus"/></svg>@Fmt.Dept(t.Department)</span></td>
+          <td class="num mono">@t.Taken / @t.Capacity</td>
+          <td>
+            @if (!published) { <span class="tag off">Oculta</span> }
+            else { <span class="tag">@Fmt.State(t)</span> }
+          </td>
+          <td class="actions nowrap">
+            <a href="~/admin/@t.Id">Inscritos</a>
+            <a href="~/admin/@t.Id/editar">Editar</a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<p class="foot-note">Datos guardados en <code>@ViewBag.DataFile</code> (con copia <code>.bak</code> del último cambio).</p>

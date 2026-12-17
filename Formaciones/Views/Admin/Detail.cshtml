@@ -1,0 +1,78 @@
+@model TrainingDto
+@{
+    ViewBag.Title = Model.Title;
+    var regs = (List<Registration>)ViewBag.Regs;
+    var zone = (TimeZoneInfo)ViewBag.Zone;
+    var free = Math.Max(0, Model.Capacity - Model.Taken);
+}
+<div class="page-head">
+  <div>
+    <div class="eyebrow"><a href="~/admin">Formaciones</a> <span class="sep">/</span> Detalle</div>
+    <h1 class="h1">@Model.Title</h1>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="~/admin/@Model.Id/editar">Editar</a>
+    <a class="btn" href="~/admin/nueva?copy=@Model.Id" title="Crea una formación nueva con los mismos datos">Duplicar</a>
+  </div>
+</div>
+
+<section class="summary" data-dept="@Model.Department">
+  <dl>
+    <div><dt>Día</dt><dd>@Fmt.LongDay(Model.Date)</dd></div>
+    <div><dt>Horario</dt><dd>@Model.Start – @Model.End</dd></div>
+    <div><dt>Departamento</dt><dd><span class="dept" data-dept="@Model.Department"><svg class="plus"><use href="#hcp-plus"/></svg>@Fmt.Dept(Model.Department)</span></dd></div>
+    <div><dt>Modalidad</dt><dd>@Model.Modality</dd></div>
+    <div><dt>Imparte</dt><dd>@(string.IsNullOrWhiteSpace(Model.Trainer) ? "—" : Model.Trainer)</dd></div>
+    <div><dt>Lugar</dt><dd>@(string.IsNullOrWhiteSpace(Model.Location) ? "—" : Model.Location)</dd></div>
+    <div><dt>Plazas</dt><dd>@Model.Taken / @Model.Capacity · @free libres</dd></div>
+    <div><dt>Estado</dt><dd>@(ViewBag.Published == true ? Fmt.State(Model) : "Oculta en la tablet")</dd></div>
+  </dl>
+  @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="desc">@Model.Description</p> }
+</section>
+
+<div class="page-head small">
+  <h2 class="h2">Inscritos <span class="count">@regs.Count</span></h2>
+  <a class="btn" href="~/admin/exportar?id=@Model.Id">Exportar CSV</a>
+</div>
+
+@if (regs.Count == 0)
+{
+  <p class="empty">Todavía no hay inscripciones.</p>
+}
+else
+{
+  <table class="list">
+    <thead><tr><th class="num">#</th><th>Nombre</th><th>Correo</th><th>Inscrito el</th><th>Origen</th><th></th></tr></thead>
+    <tbody>
+      @for (var i = 0; i < regs.Count; i++)
+      {
+        var r = regs[i];
+        <tr>
+          <td class="num mono">@(i + 1)</td>
+          <td>@r.Name</td>
+          <td>@(string.IsNullOrEmpty(r.Email) ? "—" : r.Email)</td>
+          <td class="mono nowrap">@TimeZoneInfo.ConvertTimeFromUtc(r.CreatedUtc, zone).ToString("dd/MM/yyyy HH:mm")</td>
+          <td>@(r.Source == "admin" ? "Administración" : "Tablet")</td>
+          <td class="actions">
+            <form method="post" asp-antiforgery="true" action="~/admin/@Model.Id/inscripcion/@r.Id/borrar" onsubmit="return confirm('¿Quitar esta inscripción?');">
+              <button type="submit" class="linklike danger">Quitar</button>
+            </form>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+<form method="post" asp-antiforgery="true" action="~/admin/@Model.Id/inscribir" class="inline-add">
+  <span class="eyebrow">Añadir inscripción</span>
+  <input name="name" maxlength="80" placeholder="Nombre y apellidos" required />
+  <input name="email" maxlength="120" type="email" placeholder="Correo (opcional)" />
+  <button type="submit" class="btn">Añadir</button>
+</form>
+
+<form method="post" asp-antiforgery="true" action="~/admin/@Model.Id/borrar" class="danger-zone"
+      onsubmit="return confirm('¿Eliminar la formación y sus @regs.Count inscripciones? No se puede deshacer.');">
+  <button type="submit" class="btn danger">Eliminar formación</button>
+  <span class="hint">Se borra con todas sus inscripciones. Para retirarla solo de la tablet, desmarca «Visible en la tablet».</span>
+</form>

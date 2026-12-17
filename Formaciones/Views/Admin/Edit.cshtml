@@ -1,0 +1,80 @@
+@model TrainingForm
+@{
+    var isNew = string.IsNullOrEmpty(Model.Id);
+    ViewBag.Title = isNew ? "Nueva formación" : "Editar formación";
+}
+<div class="page-head">
+  <div>
+    <div class="eyebrow"><a href="~/admin">Formaciones</a> <span class="sep">/</span> @(isNew ? "Nueva" : "Editar")</div>
+    <h1 class="h1">@(isNew ? "Nueva formación" : Model.Title)</h1>
+  </div>
+</div>
+
+<form method="post" asp-antiforgery="true" action="~/admin/guardar" class="form">
+  <div asp-validation-summary="All" class="flash err empty-hide"></div>
+  <input type="hidden" asp-for="Id" />
+
+  <div class="grid">
+    <label class="f span2">
+      <span class="eyebrow">Título</span>
+      <input asp-for="Title" maxlength="140" required placeholder="Ej. Revit avanzado: familias paramétricas" />
+    </label>
+
+    <label class="f">
+      <span class="eyebrow">Departamento (color en la tablet)</span>
+      <select asp-for="Department">
+        @foreach (var d in Departments.Labels)
+        {
+          <option value="@d.Key">@d.Value</option>
+        }
+      </select>
+    </label>
+    <label class="f">
+      <span class="eyebrow">Modalidad</span>
+      <select asp-for="Modality">
+        @foreach (var m in Modalities.All)
+        {
+          <option value="@m">@m</option>
+        }
+      </select>
+    </label>
+
+    <label class="f">
+      <span class="eyebrow">Día</span>
+      <input asp-for="Date" type="date" required />
+    </label>
+    <div class="f two">
+      <label><span class="eyebrow">Inicio</span><input asp-for="Start" type="time" step="300" required /></label>
+      <label><span class="eyebrow">Fin</span><input asp-for="End" type="time" step="300" required /></label>
+    </div>
+
+    <label class="f">
+      <span class="eyebrow">Imparte</span>
+      <input asp-for="Trainer" maxlength="100" placeholder="Nombre de quien imparte" />
+    </label>
+    <label class="f">
+      <span class="eyebrow">Lugar</span>
+      <input asp-for="Location" maxlength="100" placeholder="Ej. Sala de formación · Online · Teams" />
+    </label>
+
+    <label class="f">
+      <span class="eyebrow">Plazas</span>
+      <input asp-for="Capacity" type="number" min="1" max="500" required />
+      @if (ViewBag.Taken is int taken && taken > 0) { <span class="hint">Inscritos ahora: @taken</span> }
+    </label>
+    <label class="f check">
+      <input asp-for="Published" type="checkbox" />
+      <span>Visible en la tablet</span>
+    </label>
+
+    <label class="f span2">
+      <span class="eyebrow">Descripción</span>
+      <textarea asp-for="Description" rows="5" maxlength="1500" placeholder="Contenido, objetivos, requisitos…"></textarea>
+    </label>
+  </div>
+
+  <div class="form-foot">
+    <a class="btn" href="@(isNew ? Url.Content("~/admin") : Url.Content($"~/admin/{Model.Id}"))">Cancelar</a>
+    <button type="submit" class="btn primary">Guardar <svg class="plus"><use href="#hcp-plus"/></svg></button>
+  </div>
+</form>

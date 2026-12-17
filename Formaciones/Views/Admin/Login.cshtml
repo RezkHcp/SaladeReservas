@@ -1,0 +1,25 @@
+@model LoginForm
+@{
+    ViewBag.Title = "Acceso";
+}
+<section class="login">
+  <div class="eyebrow">Panel de administración</div>
+  <h1 class="h1">Acceso</h1>
+  @if (ViewBag.Configured != true)
+  {
+    <div class="flash err">
+      El panel aún no tiene contraseña. Defínela en <code>appsettings.Production.json</code>
+      (<code>"Admin": { "Password": "…" }</code>) o con la variable de entorno <code>Admin__Password</code>
+      y reinicia el Application Pool.
+    </div>
+  }
+  <form method="post" asp-antiforgery="true" action="~/admin/login" class="form narrow">
+    <div asp-validation-summary="All" class="flash err empty-hide"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <label class="f">
+      <span class="eyebrow">Contraseña</span>
+      <input asp-for="Password" type="password" autocomplete="current-password" autofocus required />
+    </label>
+    <button type="submit" class="btn primary">Entrar</button>
+  </form>
+</section>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>@ViewBag.Title · Administración · HCP Formaciones</title>
+  <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+  <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+  @await Html.PartialAsync("_Sprite")
+  <header class="a-top">
+    <a class="a-brand" href="~/admin" aria-label="Inicio de la administración">
+      <svg class="a-logo" role="img" aria-label="HCP"><use href="#hcp-logo"/></svg>
+    </a>
+    <div class="a-label"><span>Formaciones</span><span class="muted">Administración</span></div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+      <nav class="a-nav">
+        <a href="~/admin">Formaciones</a>
+        <a href="~/admin/exportar">Exportar inscritos</a>
+        <a href="~/" target="_blank" rel="noopener">Ver tablet</a>
+        <form method="post" asp-antiforgery="true" action="~/admin/logout"><button type="submit" class="linklike">Salir</button></form>
+      </nav>
+    }
+  </header>
+  <main class="a-main">
+    @if (TempData["Msg"] is string msg) { <div class="flash ok">@msg</div> }
+    @if (TempData["Err"] is string err) { <div class="flash err">@err</div> }
+    @RenderBody()
+  </main>
+</body>
+</html>

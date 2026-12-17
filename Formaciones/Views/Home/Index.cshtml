@@ -1,0 +1,94 @@
+<div id="app" class="kiosk is-loading" data-theme="general">
+
+  <!-- ===== Cabecera (sobre la diapositiva; toma el color del departamento activo) ===== -->
+  <header class="top">
+    <svg class="logo" role="img" aria-label="HCP"><use href="#hcp-logo"/></svg>
+    <div class="top-mid">
+      <div class="eyebrow top-label">@ViewBag.Title<span class="sep">/</span><span class="dim">Calendario de formación</span></div>
+      <nav id="filters" class="filters" aria-label="Filtrar por departamento"></nav>
+    </div>
+    <div class="clock">
+      <div id="time" class="time">--:--</div>
+      <div id="date" class="date">&nbsp;</div>
+    </div>
+  </header>
+
+  <!-- ===== Formaciones: una por pantalla, se deslizan en horizontal ===== -->
+  <main class="stage">
+    <div id="track" class="track" aria-live="polite"></div>
+    <div id="empty" class="empty d-none">
+      <svg class="empty-plus" aria-hidden="true"><use href="#hcp-plus"/></svg>
+      <div class="empty-title">No hay formaciones programadas</div>
+      <div id="emptyText" class="empty-text">Las nuevas convocatorias aparecerán aquí.</div>
+    </div>
+  </main>
+
+  <!-- ===== Línea de tiempo ===== -->
+  <footer class="dock">
+    <div class="dock-count" aria-live="polite"><span id="pos">--</span><span class="slash">/</span><span id="total">--</span></div>
+    <button id="btnPrev" type="button" class="icon-btn" aria-label="Formación anterior"><svg><use href="#i-prev"/></svg></button>
+    <div id="tl" class="tl" aria-label="Línea de tiempo de formaciones"></div>
+    <button id="btnNext" type="button" class="icon-btn" aria-label="Formación siguiente"><svg><use href="#i-next"/></svg></button>
+    <button id="btnUpcoming" type="button" class="dock-btn">Próxima</button>
+    <button id="btnFs" type="button" class="icon-btn" aria-label="Pantalla completa"><svg><use href="#i-fs"/></svg></button>
+  </footer>
+
+  <div id="errorBar" class="errbar d-none" role="alert"></div>
+</div>
+
+<!-- ===== Reserva de plaza ===== -->
+<div id="sheet" class="overlay" aria-hidden="true">
+  <div id="sheetBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" data-theme="general">
+    <aside class="sh-side">
+      <div class="eyebrow sh-dept"><svg class="plus" aria-hidden="true"><use href="#hcp-plus"/></svg><span id="shDept"></span></div>
+      <h2 id="shTitle" class="sh-title"></h2>
+      <dl class="sh-meta">
+        <div><dt>Día</dt><dd id="shDate"></dd></div>
+        <div><dt>Horario</dt><dd id="shTime"></dd></div>
+        <div><dt>Lugar</dt><dd id="shPlace"></dd></div>
+        <div><dt>Imparte</dt><dd id="shTrainer"></dd></div>
+      </dl>
+      <div id="shSeats" class="sh-seats"></div>
+    </aside>
+
+    <section class="sh-form">
+      <header class="sh-head">
+        <div>
+          <div class="eyebrow dim">Reserva de plaza</div>
+          <div class="sh-h">Tus datos</div>
+        </div>
+        <button id="btnClose" type="button" class="icon-btn" aria-label="Cerrar"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div class="sh-fields">
+        <label class="field">
+          <span class="eyebrow">Nombre y apellidos</span>
+          <input id="fName" class="vk-input" type="text" inputmode="none" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Ej. Laura Gómez" />
+        </label>
+        <label class="field">
+          <span class="eyebrow">Correo electrónico <span id="emailOpt">(opcional)</span></span>
+          <input id="fEmail" class="vk-input" type="text" inputmode="none" maxlength="120" autocomplete="off" spellcheck="false" autocapitalize="off" data-lower="1" placeholder="nombre@empresa.com" />
+        </label>
+        <div id="shMsg" class="msg d-none" role="alert"></div>
+      </div>
+      <footer class="sh-foot">
+        <button id="btnCancel" type="button" class="btn-ghost">Cancelar</button>
+        <button id="btnConfirm" type="button" class="btn-primary" disabled>Confirmar reserva <svg class="plus" aria-hidden="true"><use href="#hcp-plus"/></svg></button>
+      </footer>
+    </section>
+
+    <div id="done" class="done d-none" role="status">
+      <svg class="done-plus" aria-hidden="true"><use href="#hcp-plus"/></svg>
+      <div class="done-title">Plaza reservada</div>
+      <div id="doneText" class="done-text"></div>
+      <button id="btnDone" type="button" class="btn-ghost">Volver</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Teclado táctil integrado ===== -->
+<div id="vk" class="vk" aria-hidden="true"></div>
+
+@section Scripts {
+  <script>window.FORM_CFG = @Html.Raw(ViewBag.Cfg);</script>
+  <script src="~/js/kiosk.js" asp-append-version="true"></script>
+}
