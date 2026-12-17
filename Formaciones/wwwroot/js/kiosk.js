@@ -10,7 +10,8 @@
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, '0');
   const api = p => CFG.base + p;
-  const media = n => n ? CFG.base + 'media/' + encodeURIComponent(n) : '';
+  // Portadas y logos llegan como ruta relativa a la aplicación (media/…, img/themes/…)
+  const media = p => p ? CFG.base + p : '';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id, cls) => `<svg class="${cls || ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
@@ -151,7 +152,6 @@
   function cardHtml(t, i) {
     const dur = toMin(t.end) - toMin(t.start);
     const meta = [
-      t.trainer && `<span>${icon('i-user')}${esc(t.trainer)}</span>`,
       `<span>${icon('i-pin')}${esc(t.location || CFG.room)}</span>`,
       `<span>${icon('i-clock')}${durLabel(dur)}</span>`,
     ].filter(Boolean).join('');
@@ -373,7 +373,7 @@
     $('shDate').textContent = longDate(t.date);
     $('shTime').textContent = `${t.start} – ${t.end}`;
     $('shPlace').textContent = t.location || CFG.room;
-    $('shTrainer').textContent = t.trainer || '—';
+    $('shDur').textContent = durLabel(toMin(t.end) - toMin(t.start));
   }
 
   function openSheet(t, m) {

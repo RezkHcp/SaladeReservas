@@ -11,6 +11,30 @@
   const key = s => (s || '').trim().replace(/\s+/g, ' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
   const initial = { cover: $('pvCover').getAttribute('src') || '', logo: $('pvLogo').getAttribute('src') || '' };
+
+  /* ---------- Tema de portada (misma regla que el servidor: Services/Themes.cs) ---------- */
+  const themeWords = JSON.parse(pv.dataset.themes || '{}');
+  const themeUrl = pv.dataset.themeUrl || '';
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const count = (text, w) => (text.match(new RegExp('(?<![\\p{L}\\p{N}])' + esc(w), 'gu')) || []).length;
+  function detect() {
+    const t = ' ' + key(field('title').value) + ' ', d = ' ' + key(field('desc').value) + ' ';
+    let best = 'general', bestScore = 1;   // mínimo: una palabra en el título o dos en la descripción
+    for (const [k, words] of Object.entries(themeWords)) {
+      const score = words.reduce((n, w) => n + 2 * count(t, w) + count(d, w), 0);
+      if (score > bestScore) { best = k; bestScore = score; }
+    }
+    return best;
+  }
+  const labelOf = k => { const r = form.querySelector(`input[name="Theme"][value="${k}"]`); return r ? r.closest('label').title : k; };
+  function themeCover() {
+    const r = form.querySelector('input[name="Theme"]:checked');
+    const auto = detect();
+    $('thAutoImg').src = themeUrl + 'thumbs/' + auto + '.jpg';
+    $('thAutoName').textContent = labelOf(auto);
+    const k = r && r.value ? r.value : auto;
+    return k === 'none' ? '' : themeUrl + k + '.jpg';
+  }
   const chosen = { cover: null, logo: null };   // URL local de la imagen elegida (aún sin subir)
 
   /* ---------- Vista previa ---------- */
@@ -29,7 +53,10 @@
     $('pvDate').textContent = fmtDate();
 
     const rmCover = form.querySelector('[data-remove="cover"]');
-    const cover = chosen.cover || (rmCover && rmCover.checked ? '' : initial.cover);
+    const own = chosen.cover || (rmCover && rmCover.checked ? '' : initial.cover);   // foto propia
+    const illustration = themeCover();
+    const cover = own || illustration;
+    form.querySelector('.themes').classList.toggle('overridden', !!own);
     const ci = $('pvCover');
     if (cover) { ci.src = cover; ci.hidden = false; } else { ci.removeAttribute('src'); ci.hidden = true; }
 

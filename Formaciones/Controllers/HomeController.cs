@@ -82,7 +82,7 @@ public class ApiController : ControllerBase
         {
             return BadRequest(new RegisterResult(false, "La sesión ha caducado. Vuelve a intentarlo."));
         }
-        var result = await _svc.CancelAsync(id, req?.Email, ct);
+        var result = await _svc.CancelAsync(id, req?.Email, "tablet", ct);
         return result.Success ? Ok(result) : Conflict(result);
     }
 }

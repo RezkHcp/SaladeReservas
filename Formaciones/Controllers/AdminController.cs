@@ -154,6 +154,7 @@ public class AdminController : Controller
     private async Task FillLists()
     {
         ViewBag.Room = _opt.Room;
+        ViewBag.ThemeWords = Themes.WordMap();
         ViewBag.Companies = await _store.ReadAsync(d => d.Trainings
             .Where(t => t.Company.Length > 0)
             .GroupBy(t => TrainingService.Key(t.Company))
@@ -224,12 +225,12 @@ public class AdminController : Controller
             t.Title = form.Title.Trim();
             t.Company = company;
             t.Description = (form.Description ?? "").Trim();
-            t.Trainer = (form.Trainer ?? "").Trim();
             t.Location = string.IsNullOrWhiteSpace(form.Location) ? _opt.Room : form.Location.Trim();
             t.Date = form.Date; t.Start = form.Start; t.End = form.End;
             t.Capacity = form.Capacity;
             t.Published = form.Published;
             t.Cover = newCover ?? (form.RemoveCover ? "" : keepCover);
+            t.Theme = Themes.IsValid(form.Theme) ? form.Theme! : "";
             t.Logo = newLogo ?? (form.RemoveLogo ? "" : keepLogo);
             // Empresa conocida sin logo: se usa el que ya tenga de otras formaciones
             if (t.Logo.Length == 0 && !form.RemoveLogo) t.Logo = LatestLogo(d, company);
@@ -283,7 +284,19 @@ public class AdminController : Controller
                           + (string.IsNullOrEmpty(data.UpdatedBy) ? "" : " · " + data.UpdatedBy);
         ViewBag.Regs = data.Regs;
         ViewBag.Zone = _clock.Zone;
+        ViewBag.ShareUrl = _opt.PublicLinks ? PublicController.LinkTo(Request, _opt, id) : null;
         return View(data.Dto);
+    }
+
+    /// <summary>Código QR del enlace de la formación (para carteles o diapositivas).</summary>
+    [HttpGet("{id}/qr.png")]
+    public IActionResult Qr(string id, bool download = false)
+    {
+        if (!_opt.PublicLinks || !System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-f0-9]{12}$")) return NotFound();
+        using var gen = new QRCoder.QRCodeGenerator();
+        using var data = gen.CreateQrCode(PublicController.LinkTo(Request, _opt, id), QRCoder.QRCodeGenerator.ECCLevel.M);
+        var png = new QRCoder.PngByteQRCode(data).GetGraphic(12, new byte[] { 0x1f, 0x1f, 0x22 }, new byte[] { 0xff, 0xff, 0xff }, true);
+        return download ? File(png, "image/png", $"qr-formacion-{id}.png") : File(png, "image/png");
     }
 
     [HttpPost("{id}/inscribir")]
@@ -317,7 +330,7 @@ public class AdminController : Controller
             .Where(t => id == null || t.Id == id)
             .SelectMany(t => t.Registrations.OrderBy(r => r.CreatedUtc).Select(r => new[]
             {
-                t.Date, t.Start, t.End, t.Title, t.Company, t.Trainer, _svc.RoomOf(t),
+                t.Date, t.Start, t.End, t.Title, t.Company, _svc.RoomOf(t),
                 r.Name, r.Email, TimeZoneInfo.ConvertTimeFromUtc(r.CreatedUtc, _clock.Zone).ToString("yyyy-MM-dd HH:mm"), r.Source,
             })).ToList());
 
@@ -328,7 +341,7 @@ public class AdminController : Controller
             return "\"" + s.Replace("\"", "\"\"") + "\"";
         }
         var sb = new StringBuilder();
-        sb.AppendLine("Día;Inicio;Fin;Formación;Empresa;Ponente;Sala;Nombre;Correo;Inscrito el;Origen");
+        sb.AppendLine("Día;Inicio;Fin;Formación;Empresa;Sala;Nombre;Correo;Inscrito el;Origen");
         foreach (var r in rows) sb.AppendLine(string.Join(';', r.Select(Esc)));
         var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
         return File(bytes, "text/csv; charset=utf-8", $"inscritos-{(id ?? "todas")}-{_clock.Today}.csv");
@@ -336,7 +349,8 @@ public class AdminController : Controller
 
     private static TrainingForm ToForm(Training t) => new()
     {
-        Id = t.Id, Title = t.Title, Company = t.Company, Description = t.Description, Trainer = t.Trainer, Location = t.Location,
+        Id = t.Id, Title = t.Title, Company = t.Company, Description = t.Description, Location = t.Location,
         Date = t.Date, Start = t.Start, End = t.End, Capacity = t.Capacity, Published = t.Published, Cover = t.Cover, Logo = t.Logo,
+        Theme = t.Theme,
     };
 }

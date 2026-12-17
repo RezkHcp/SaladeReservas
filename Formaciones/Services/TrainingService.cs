@@ -40,12 +40,12 @@ public class TrainingService
         var closesAt = start.AddMinutes(-Math.Max(0, _opt.CloseMinutesBefore));
         var can = t.Published && nowLocal < closesAt && taken < t.Capacity;
         var canCancel = t.Published && nowLocal < start && taken > 0;
-        return new TrainingDto(t.Id, t.Title, t.Description, t.Company, t.Trainer, RoomOf(t),
-            NullIfEmpty(t.Cover), NullIfEmpty(t.Logo), t.Date, t.Start, t.End, t.Capacity, taken, state, can, canCancel);
+        return new TrainingDto(t.Id, t.Title, t.Description, t.Company, RoomOf(t),
+            Themes.CoverUrl(t), string.IsNullOrEmpty(t.Logo) ? null : "media/" + t.Logo,
+            t.Date, t.Start, t.End, t.Capacity, taken, state, can, canCancel);
     }
 
     public string RoomOf(Training t) => string.IsNullOrWhiteSpace(t.Location) ? _opt.Room : t.Location;
-    private static string? NullIfEmpty(string s) => string.IsNullOrEmpty(s) ? null : s;
 
     public static IEnumerable<Training> Ordered(IEnumerable<Training> list) =>
         list.OrderBy(t => t.Date, StringComparer.Ordinal).ThenBy(t => t.Start, StringComparer.Ordinal).ThenBy(t => t.Title);
@@ -105,11 +105,11 @@ public class TrainingService
         {
             var now = _clock.NowLocal;
             var t = d.Trainings.FirstOrDefault(x => x.Id == id);
-            if (t == null || (!t.Published && source == "tablet"))
+            if (t == null || (!t.Published && source != "admin"))
                 return (false, new RegisterResult(false, "Esta formación ya no está disponible."));
 
             var dto = ToDto(t, now);
-            if (source == "tablet" && !dto.CanRegister)
+            if (source != "admin" && !dto.CanRegister)
             {
                 var msg = dto.Taken >= t.Capacity ? "No quedan plazas libres en esta formación."
                         : "Las inscripciones para esta formación están cerradas.";
@@ -129,13 +129,13 @@ public class TrainingService
         }, ct);
     }
 
-    /* ---------------- Cancelación desde la tablet ---------------- */
+    /* ---------------- Cancelación (tablet o enlace) ---------------- */
 
     /// <summary>
     /// Cancela la plaza reservada con ese correo. Se hace antes de que empiece la formación;
     /// el correo es la comprobación (la persona escribe el mismo con el que reservó).
     /// </summary>
-    public async Task<RegisterResult> CancelAsync(string id, string? emailIn, CancellationToken ct)
+    public async Task<RegisterResult> CancelAsync(string id, string? emailIn, string source, CancellationToken ct)
     {
         var email = (emailIn ?? "").Trim().ToLowerInvariant();
         if (email.Length == 0 || email.Length > 120 || !MailAddress.TryCreate(email, out _))
@@ -148,7 +148,7 @@ public class TrainingService
             if (t == null || !t.Published)
                 return (false, new RegisterResult(false, "Esta formación ya no está disponible."));
             if (OfficeClock.At(t.Date, t.Start) <= now)
-                return (false, new RegisterResult(false, "La formación ya ha empezado: la reserva ya no se puede cancelar desde la tablet.", ToDto(t, now)));
+                return (false, new RegisterResult(false, "La formación ya ha empezado: la reserva ya no se puede cancelar.", ToDto(t, now)));
 
             var r = t.Registrations.FirstOrDefault(x => x.Email == email);
             if (r == null)
@@ -156,7 +156,7 @@ public class TrainingService
 
             t.Registrations.Remove(r);
             t.UpdatedUtc = DateTime.UtcNow;
-            _log.LogInformation("Reserva cancelada desde la tablet en {Training} ({Id})", t.Title, t.Id);
+            _log.LogInformation("Reserva cancelada en {Training} ({Id}) desde {Source}", t.Title, t.Id, source);
             return (true, new RegisterResult(true, r.Name, ToDto(t, now)));
         }, ct);
 

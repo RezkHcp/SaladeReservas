@@ -1,0 +1,123 @@
+@model Formaciones.Controllers.PublicController.PageModel
+@{
+    var t = Model.T;
+    var (day, month, weekday) = Fmt.Parts(t.Date);
+    var free = Math.Max(0, t.Capacity - t.Taken);
+    var tone = new[] { "violet", "pink", "graphite" }[t.Id.Sum(c => c) % 3];
+    var url = Url.Content("~/");
+    var ics = Url.Content($"~/f/{t.Id}/calendario.ics");
+    var self = Url.Content($"~/f/{t.Id}");
+    var when = $"{Fmt.DayMonth(t.Date)} a las {t.Start}";
+    string badge, badgeKind;
+    if (t.State == "past") { badge = "Finalizada"; badgeKind = "off"; }
+    else if (t.State == "live") { badge = "En curso"; badgeKind = "live"; }
+    else if (free == 0) { badge = "Completa"; badgeKind = "off"; }
+    else if (!t.CanRegister) { badge = "Inscripción cerrada"; badgeKind = "off"; }
+    else { badge = free == 1 ? "Queda 1 plaza" : $"{free} plazas libres"; badgeKind = free <= 3 ? "few" : "open"; }
+}
+<main class="p-main">
+  <article class="p-card" data-tone="@tone">
+    <div class="p-media">
+      @if (t.Cover != null) { <img src="@(url + t.Cover)" alt="" /> }
+      else { <svg class="p-plus big"><use href="#hcp-plus"/></svg> }
+      <div class="p-date" aria-label="@Fmt.LongDay(t.Date)">
+        <span class="p-day">@day</span>
+        <span class="p-month">@month</span>
+        <span class="p-wd">@weekday</span>
+      </div>
+      @if (t.Logo != null) { <span class="p-plate"><img src="@(url + t.Logo)" alt="@t.Company" /></span> }
+    </div>
+
+    <div class="p-body">
+      <div class="p-eyebrow">Organiza · @t.Company</div>
+      <h1 class="p-h1">@t.Title</h1>
+      <ul class="p-meta">
+        <li><svg><use href="#i-cal"/></svg>@Fmt.LongDay(t.Date)</li>
+        <li><svg><use href="#i-clock"/></svg>@t.Start – @t.End <span class="muted">· @Fmt.Duration(t.Start, t.End)</span></li>
+        <li><svg><use href="#i-pin"/></svg>@t.Location</li>
+      </ul>
+      <span class="p-badge @badgeKind">@badge</span>
+      @if (!string.IsNullOrWhiteSpace(t.Description)) { <p class="p-desc">@t.Description</p> }
+    </div>
+  </article>
+
+  <section class="p-act" id="reserva">
+    @if (Model.Mode == "booked")
+    {
+      <div class="p-done">
+        <svg class="p-plus"><use href="#hcp-plus"/></svg>
+        <h2 class="p-h2">Plaza reservada</h2>
+        <p>@Model.Name, te esperamos el @when en @t.Location.</p>
+        <a class="p-btn dark" href="@ics" download><svg><use href="#i-cal"/></svg>Añadir a mi calendario</a>
+      </div>
+    }
+    else if (Model.Mode == "cancelled")
+    {
+      <div class="p-done cancel">
+        <svg class="p-plus"><use href="#hcp-plus"/></svg>
+        <h2 class="p-h2">Reserva cancelada</h2>
+        <p>@Model.Name, hemos liberado tu plaza para el @when.</p>
+        <a class="p-link" href="@self">Volver a la formación</a>
+      </div>
+    }
+    else if (Model.Mode == "cancel")
+    {
+      <h2 class="p-h2">Cancelar mi reserva</h2>
+      @if (t.CanCancel) { <p class="p-intro">Escribe el correo con el que reservaste y liberaremos tu plaza para otra persona.</p> }
+      @if (!t.CanCancel)
+      {
+        <p class="p-note">@(t.State == "upcoming" ? "No hay reservas que cancelar en esta formación." : "La formación ya ha empezado: la reserva ya no se puede cancelar.")</p>
+        <a class="p-link" href="@self">Volver</a>
+      }
+      else
+      {
+        <form method="post" action="~/f/@t.Id/cancelar" class="p-form" novalidate>
+          @Html.AntiForgeryToken()
+          <label class="p-field"><span>Correo con el que reservaste</span>
+            <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required value="@Model.Email" autofocus /></label>
+          @if (Model.Error != null) { <p class="p-error" role="alert">@Model.Error</p> }
+          <div class="p-row">
+            <button type="submit" class="p-btn violet">Cancelar reserva</button>
+            <a class="p-link" href="@self">Volver</a>
+          </div>
+        </form>
+      }
+    }
+    else if (t.CanRegister)
+    {
+      <h2 class="p-h2">Reserva tu plaza</h2>
+      <p class="p-intro">Solo necesitas tu nombre y tu correo. Si después no puedes venir, cancela aquí mismo o en la tablet de la sala.</p>
+      <form method="post" action="~/f/@t.Id/reservar" class="p-form" novalidate>
+        @Html.AntiForgeryToken()
+        <label class="p-field"><span>Nombre y apellidos</span>
+          <input name="name" autocomplete="name" maxlength="80" required value="@Model.Name" /></label>
+        <label class="p-field"><span>Correo electrónico</span>
+          <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required value="@Model.Email" /></label>
+        @if (Model.Error != null) { <p class="p-error" role="alert">@Model.Error</p> }
+        <div class="p-row">
+          <button type="submit" class="p-btn lime"><svg class="p-plus"><use href="#hcp-plus"/></svg>Reservar plaza</button>
+          <a class="p-link" href="@ics" download>Añadir al calendario</a>
+        </div>
+      </form>
+      @if (t.CanCancel) { <p class="p-aside">¿Ya tienes plaza y no puedes venir? <a href="@(self)?accion=cancelar#reserva">Cancelar mi reserva</a></p> }
+    }
+    else
+    {
+      <p class="p-note">@(t.State switch
+      {
+          "past" => "Esta formación ya se realizó.",
+          "live" => "La formación está en curso.",
+          _ when free == 0 => "No quedan plazas libres. Si alguien cancela, la plaza volverá a estar disponible aquí.",
+          _ => "Las inscripciones para esta formación están cerradas.",
+      })</p>
+      @if (Model.Error != null) { <p class="p-error" role="alert">@Model.Error</p> }
+      @if (t.CanCancel) { <p class="p-aside">¿Ya tienes plaza y no puedes venir? <a href="@(self)?accion=cancelar#reserva">Cancelar mi reserva</a></p> }
+    }
+  </section>
+</main>
+<script>
+  // Evita enviar el formulario dos veces con un doble clic
+  document.querySelectorAll('form').forEach(f => f.addEventListener('submit', () => {
+    const b = f.querySelector('button[type=submit]'); if (b) setTimeout(() => b.disabled = true, 0);
+  }));
+</script>

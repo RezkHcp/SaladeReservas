@@ -18,6 +18,24 @@ public static class Fmt
         return char.ToUpper(s[0]) + s[1..];
     }
 
+    /// <summary>"2 h", "1 h 30 min", "45 min".</summary>
+    public static string Duration(string start, string end)
+    {
+        var m = (int)(OfficeClock.At("2000-01-01", end) - OfficeClock.At("2000-01-01", start)).TotalMinutes;
+        if (m <= 0) return "";
+        return m < 60 ? $"{m} min" : m % 60 == 0 ? $"{m / 60} h" : $"{m / 60} h {m % 60} min";
+    }
+
+    /// <summary>Partes de la fecha para el bloque de fecha: ("21", "dic", "lunes").</summary>
+    public static (string Day, string Month, string Weekday) Parts(string date) =>
+        DateOnly.TryParseExact(date, "yyyy-MM-dd", out var d)
+            ? (d.Day.ToString(), d.ToString("MMM", Es).Replace(".", ""), d.ToString("dddd", Es))
+            : ("", "", "");
+
+    /// <summary>"lunes 21 de diciembre".</summary>
+    public static string DayMonth(string date) =>
+        DateOnly.TryParseExact(date, "yyyy-MM-dd", out var d) ? d.ToString("dddd d 'de' MMMM", Es) : date;
+
     public static string State(TrainingDto t) => t.State switch
     {
         "past" => "Finalizada",

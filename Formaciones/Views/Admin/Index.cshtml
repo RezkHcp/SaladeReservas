@@ -31,18 +31,18 @@ else
       {
         <tr>
           <td class="thumb-cell">
-            @if (t.Cover != null) { <img class="thumb" src="~/media/@t.Cover" alt="" loading="lazy" /> }
+            @if (t.Cover != null) { <img class="thumb" src="@Url.Content("~/" + t.Cover)" alt="" loading="lazy" /> }
             else { <span class="thumb none"><svg class="plus"><use href="#hcp-plus"/></svg></span> }
           </td>
           <td class="nowrap">@Fmt.Day(t.Date)</td>
           <td class="nowrap mono">@t.Start–@t.End</td>
           <td>
             <a class="title-link" href="~/admin/@t.Id">@t.Title</a>
-            <div class="sub">@string.Join(" · ", new[] { t.Trainer, t.Location == (string)ViewBag.Room ? "" : t.Location }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
+            <div class="sub">@string.Join(" · ", new[] { t.Location == (string)ViewBag.Room ? "" : t.Location }.Where(s => !string.IsNullOrWhiteSpace(s)))</div>
           </td>
           <td>
             <span class="company">
-              @if (t.Logo != null) { <span class="org-logo sm"><img src="~/media/@t.Logo" alt="" loading="lazy" /></span> }
+              @if (t.Logo != null) { <span class="org-logo sm"><img src="@Url.Content("~/" + t.Logo)" alt="" loading="lazy" /></span> }
               <span>@t.Company</span>
             </span>
           </td>

@@ -4,6 +4,18 @@
     var regs = (List<Registration>)ViewBag.Regs;
     var zone = (TimeZoneInfo)ViewBag.Zone;
     var free = Math.Max(0, Model.Capacity - Model.Taken);
+    var app = Url.Content("~/");
+    var share = ViewBag.ShareUrl as string;
+    string? mailto = null;
+    if (share != null)
+    {
+        var desc = Model.Description.Length > 400 ? Model.Description[..400].TrimEnd() + "…" : Model.Description;
+        var subject = $"Formación: {Model.Title} · {Fmt.Day(Model.Date)}";
+        var body = $"{Model.Title}\nOrganiza: {Model.Company}\n\n{Fmt.LongDay(Model.Date)}, de {Model.Start} a {Model.End}\n{Model.Location}\n\n"
+                 + (desc.Length > 0 ? desc + "\n\n" : "")
+                 + $"Reserva tu plaza aquí (nombre y correo):\n{share}\n";
+        mailto = "mailto:?subject=" + Uri.EscapeDataString(subject) + "&body=" + Uri.EscapeDataString(body.Replace("\n", "\r\n"));
+    }
 }
 <div class="page-head">
   <div>
@@ -18,19 +30,18 @@
 
 <section class="summary has-media">
   <div class="sum-media">
-    @if (Model.Cover != null) { <img class="sum-cover" src="~/media/@Model.Cover" alt="Portada" /> }
-    else { <div class="sum-cover none"><svg class="plus"><use href="#hcp-plus"/></svg><span>Sin foto</span></div> }
+    @if (Model.Cover != null) { <img class="sum-cover" src="@(app + Model.Cover)" alt="Portada" /> }
+    else { <div class="sum-cover none"><svg class="plus"><use href="#hcp-plus"/></svg><span>Sin imagen</span></div> }
   </div>
   <div class="sum-data">
     <div class="org">
-      @if (Model.Logo != null) { <span class="org-logo"><img src="~/media/@Model.Logo" alt="" /></span> }
+      @if (Model.Logo != null) { <span class="org-logo"><img src="@(app + Model.Logo)" alt="" /></span> }
       <div><div class="eyebrow muted">Organiza</div><div class="org-name">@Model.Company</div></div>
     </div>
     <dl>
       <div><dt>Día</dt><dd>@Fmt.LongDay(Model.Date)</dd></div>
       <div><dt>Horario</dt><dd>@Model.Start – @Model.End</dd></div>
       <div><dt>Sala</dt><dd>@Model.Location</dd></div>
-      <div><dt>Ponente</dt><dd>@(string.IsNullOrWhiteSpace(Model.Trainer) ? "—" : Model.Trainer)</dd></div>
       <div><dt>Plazas</dt><dd>@Model.Taken / @Model.Capacity · @free libres</dd></div>
       <div><dt>Estado</dt><dd>@(ViewBag.Published == true ? Fmt.State(Model) : "Oculta en la tablet")</dd></div>
     </dl>
@@ -38,6 +49,29 @@
     <p class="hint">Último cambio: @ViewBag.Updated</p>
   </div>
 </section>
+
+@if (share != null)
+{
+  <section class="share">
+    <div>
+      <h2 class="h2">Compartir</h2>
+      <p class="hint">Página de la formación para el móvil o el PC: se puede reservar o cancelar plaza (con nombre y correo, como en la tablet) y añadirla al calendario.
+        @if (ViewBag.Published != true) { <b>Ahora está oculta: el enlace no funcionará hasta que la marques como visible.</b> }</p>
+      <div class="share-link">
+        <input id="shareUrl" value="@share" readonly aria-label="Enlace de la formación" onclick="this.select()" />
+        <button type="button" class="btn" id="btnCopy">Copiar enlace</button>
+      </div>
+      <div class="share-actions">
+        <a class="btn primary" href="@mailto">Enviar por correo <svg class="plus"><use href="#hcp-plus"/></svg></a>
+        <a class="btn" href="@share" target="_blank" rel="noopener">Abrir la página</a>
+      </div>
+    </div>
+    <div class="share-qr">
+      <img src="~/admin/@Model.Id/qr.png" alt="Código QR del enlace" />
+      <a href="~/admin/@Model.Id/qr.png?download=true">Descargar QR</a>
+    </div>
+  </section>
+}
 
 <div class="page-head small">
   <h2 class="h2">Inscritos <span class="count">@regs.Count</span></h2>
@@ -61,7 +95,7 @@ else
           <td>@r.Name</td>
           <td>@(string.IsNullOrEmpty(r.Email) ? "—" : r.Email)</td>
           <td class="mono nowrap">@TimeZoneInfo.ConvertTimeFromUtc(r.CreatedUtc, zone).ToString("dd/MM/yyyy HH:mm")</td>
-          <td>@(r.Source == "admin" ? "Administración" : "Tablet")</td>
+          <td>@(r.Source switch { "admin" => "Administración", "web" => "Enlace", _ => "Tablet" })</td>
           <td class="actions">
             <form method="post" asp-antiforgery="true" action="~/admin/@Model.Id/inscripcion/@r.Id/borrar" onsubmit="return confirm('¿Quitar esta inscripción?');">
               <button type="submit" class="linklike danger">Quitar</button>
@@ -85,3 +119,17 @@ else
   <button type="submit" class="btn danger">Eliminar formación</button>
   <span class="hint">Se borra con todas sus inscripciones. Para retirarla solo de la tablet, desmarca «Visible en la tablet».</span>
 </form>
+
+@section Scripts {
+  <script>
+    (() => {
+      const b = document.getElementById('btnCopy'); if (!b) return;
+      b.addEventListener('click', async () => {
+        const i = document.getElementById('shareUrl');
+        try { await navigator.clipboard.writeText(i.value); }
+        catch { i.select(); document.execCommand('copy'); }   // http sin HTTPS: API del portapapeles no disponible
+        b.textContent = 'Copiado ✓'; setTimeout(() => b.textContent = 'Copiar enlace', 2000);
+      });
+    })();
+  </script>
+}

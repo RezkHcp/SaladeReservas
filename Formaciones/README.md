@@ -1,13 +1,13 @@
 # Formaciones HCP · calendario y reservas para tablet
 
-Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones que imparten **empresas colaboradoras externas** en la sala de formación, como **tarjetas con foto** que se **deslizan** con el dedo, y permite **reservar o cancelar plaza** desde la propia pantalla. Una persona encargada gestiona el calendario desde un **panel web** al que entra con su **usuario de Windows**.
+Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones que imparten **empresas colaboradoras externas** en la sala de formación, como **tarjetas con imagen** que se **deslizan** con el dedo, y permite **reservar o cancelar plaza** desde la propia pantalla. Una persona encargada gestiona el calendario desde un **panel web** al que entra con su **usuario de Windows**, y puede **compartir cada formación con un enlace** (por correo o con un QR) para reservar también desde el PC o el móvil.
 
 ![Tablet: tarjeta central con foto y las vecinas asomando](docs/tablet.jpg)
 
 **En la tablet**
 - **Tarjetas que asoman:** la formación activa ocupa el centro y a los lados se ven la anterior y la siguiente. Se pasa de una a otra **deslizando**, con las flechas, tocando una tarjeta vecina o tocando los **puntos** de abajo (separados por meses; los huecos son formaciones ya realizadas).
-- Cada tarjeta muestra la **foto de portada** a sangre, el **logo y el nombre de la empresa que organiza**, el título, el día y el horario (bloque Lime), el ponente, la sala, la duración, las **plazas libres** y el botón **Reservar plaza**. El fondo de la pantalla toma la foto activa, desenfocada.
-- Sin foto, la tarjeta usa un color de la marca (Violet, Pink o grafito) con el símbolo plus.
+- Cada tarjeta muestra la **portada** a sangre, el **logo y el nombre de la empresa que organiza**, el título, el día y el horario (bloque Lime), la sala, la duración, las **plazas libres** y el botón **Reservar plaza**. El fondo de la pantalla toma la portada activa, desenfocada.
+- **Portada automática:** no hace falta buscar una foto. Cada formación usa una **ilustración de arquitectura** según su tema (BIM, paramétrico, fachadas, energía, sostenibilidad, madera, estructuras, obra, interiorismo, paisaje, urbanismo, visualización o general), que se **detecta sola por el título y la descripción**. Desde el panel se puede fijar otra, subir una foto propia o dejarla sin imagen (color de la marca con el símbolo plus).
 - Al abrir se muestra **la próxima** formación; hacia atrás se ven las realizadas del último mes. Botón **Próxima** para volver.
 - **Reservar plaza:** **nombre y correo obligatorios**, con **teclado táctil propio**. La confirmación se muestra solo en pantalla (no se envía correo). No admite dos reservas con el mismo correo ni con el mismo nombre (sin distinguir mayúsculas ni tildes), ni más inscritos que plazas, aunque reserven a la vez.
 - **Cancelar plaza:** en la tarjeta, «¿No puedes ir? Cancelar mi plaza» pide **el mismo correo con el que se reservó** y libera la plaza. Se puede hasta la hora de inicio.
@@ -15,15 +15,23 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 
 ![Reserva de plaza con teclado táctil](docs/reserva.jpg)
 
+**Enlace de cada formación** (`/formaciones/f/<id>`)
+- Página adaptada al **móvil y al PC** con la portada, el logo, los datos y las plazas libres. Se puede **reservar** (nombre y correo), **cancelar** (con el correo de la reserva) y **añadirla al calendario** (archivo `.ics` para Outlook, Google o iPhone, con aviso 15 min antes).
+- Mismas reglas que la tablet: aforo, duplicados, cierre de inscripciones y dominios de correo admitidos. No muestra quién está inscrito.
+- Desde el **detalle** de la formación en el panel: **Copiar enlace**, **Enviar por correo** (abre Outlook con el asunto y el texto ya escritos: título, día, hora, sala, descripción y enlace; solo falta elegir destinatarios) y **código QR** descargable para carteles o la pantalla de la sala.
+
+![Página de la formación en el móvil](docs/enlace.jpg)
+
 ## Diseño según el Manual de marca HCP v1.0
 
 | Elemento | Aplicación |
 |---|---|
-| **Paleta (2.8)** | Fondo negro; **HCP Lime `#D8FF00`** como acento (bloque de fecha, botón *Reservar plaza*, punto activo, iconos). **HCP Violet `#6B35FF`** y **HCP Pink `#FF006E`** para estados (*En curso*, *Completa*) y para las tarjetas sin foto. *HCP Gray* para las formaciones realizadas. Texto negro sobre Lime y blanco sobre Violet/Pink. |
-| **Símbolo plus (2.3, 2.7)** | En los botones, en la confirmación y como gran elemento gráfico de las tarjetas sin foto. |
+| **Paleta (2.8)** | Fondo negro; **HCP Lime `#D8FF00`** como acento (bloque de fecha, botón *Reservar plaza*, punto activo, iconos). **HCP Violet `#6B35FF`** y **HCP Pink `#FF006E`** para estados (*En curso*, *Completa*) y para las tarjetas sin imagen. *HCP Gray* para las formaciones realizadas. Texto negro sobre Lime y blanco sobre Violet/Pink. |
+| **Símbolo plus (2.3, 2.7)** | En los botones, en la confirmación y como gran elemento gráfico de las tarjetas sin imagen. |
+| **Ilustraciones de portada** | 13 ilustraciones propias generadas para la app (`wwwroot/img/themes`, 1600×1000), de estilo arquitectónico y sobrio, sin texto ni marcas de terceros. Para cambiarlas, sustituye los archivos en el proyecto antes de publicar (y su miniatura en `thumbs/`). |
 | **Logotipo (2.4, 2.5)** | Vectorial, extraído del manual, con altura mínima de 50 px. |
 | **Logos de las empresas** | Siempre sobre una placa blanca, para que cualquier logo (con sus colores) se lea sobre la foto. |
-| **Tipografía (4.x)** | Titulares en *Px Grotesk* con tracking negativo; texto en *HCP/APK Narrative*; etiquetas en *Narrative Mono*. Son fuentes comerciales y **no se incluyen**: se usan *Inter Tight*, *Inter* e *IBM Plex Mono* (libres, en `wwwroot/fonts`). Si tienes las licencias, copia los `.woff2` a `wwwroot/fonts` y añade sus `@font-face` en `kiosk.css` y `admin.css` con los nombres `"Px Grotesk"`, `"HCP Narrative"` y `"HCP Narrative Mono"`: las hojas de estilo ya los priorizan. |
+| **Tipografía (4.x)** | Titulares en *Px Grotesk* con tracking negativo; texto en *HCP/APK Narrative*; etiquetas en *Narrative Mono*. Son fuentes comerciales y **no se incluyen**: se usan *Inter Tight*, *Inter* e *IBM Plex Mono* (libres, en `wwwroot/fonts`). Si tienes las licencias, copia los `.woff2` a `wwwroot/fonts` y añade sus `@font-face` en `kiosk.css`, `admin.css` y `public.css` con los nombres `"Px Grotesk"`, `"HCP Narrative"` y `"HCP Narrative Mono"`: las hojas de estilo ya los priorizan. |
 
 ## Estructura
 
@@ -35,16 +43,18 @@ Formaciones/
 ├─ web.config                     hosting in-process en IIS + cabeceras de seguridad
 ├─ Controllers/
 │  ├─ HomeController.cs           tablet + API (/api/trainings, /api/token, …/register, …/cancel) + imágenes (/media)
-│  └─ AdminController.cs          panel /admin (formaciones, imágenes, inscritos, CSV)
+│  ├─ PublicController.cs         enlace de cada formación /f/<id> (reservar, cancelar, calendario .ics)
+│  └─ AdminController.cs          panel /admin (formaciones, imágenes, inscritos, CSV, QR)
 ├─ Models/Models.cs
 ├─ Services/
 │  ├─ TrainingStore.cs            archivo JSON con escritura atómica y copia .bak
 │  ├─ TrainingService.cs          reglas: estado, plazas, validaciones, duplicados, cancelación
 │  ├─ MediaStore.cs               fotos y logos subidos (solo JPG/PNG/WebP), limpieza de los que no se usan
+│  ├─ Themes.cs                   temas de portada y sus palabras clave (detección automática)
 │  ├─ OfficeClock.cs              hora de la oficina (zona horaria del servidor)
 │  └─ SampleData.cs               formaciones de ejemplo (empresas ficticias)
 ├─ Views/ (tablet, panel, iconos SVG)
-├─ wwwroot/ (css, js, fuentes, logo, imágenes de ejemplo, manifest)
+├─ wwwroot/ (css, js, fuentes, logo, ilustraciones de portada, logos de ejemplo, manifest)
 ├─ deploy/install-iis.ps1         instalador / actualizador para IIS
 └─ kiosk-linux/                   arranque de la tablet Linux
 ```
@@ -65,7 +75,7 @@ RequireHttps=false PathBase=/formaciones Admin__Password=prueba dotnet run --url
 
 En PowerShell: `$env:RequireHttps="false"; $env:PathBase="/formaciones"; $env:Admin__Password="prueba"; dotnet run --urls http://localhost:5080`
 
-La primera vez se crean **formaciones de ejemplo** de empresas ficticias, con fotos y logos generados, para ver el diseño. Bórralas desde el panel, arranca con `App__SeedSampleData=false` o borra la carpeta `App_Data`.
+La primera vez se crean **formaciones de ejemplo** de empresas ficticias, con logos generados, para ver el diseño. Bórralas desde el panel, arranca con `App__SeedSampleData=false` o borra la carpeta `App_Data`.
 
 ## 2. Publicar en IIS (aplicación `/formaciones`)
 
@@ -80,6 +90,7 @@ La primera vez se crean **formaciones de ejemplo** de empresas ficticias, con fo
    - `-AdminGroup`: grupo del Directorio Activo cuyos miembros pueden gestionar las formaciones (varios, separados por comas). Con `-AdminUsers "HCP\mgarcia"` se da acceso a personas concretas.
    - Sin dominio: `-UsePassword` (pide una contraseña única de forma oculta).
    - `-Room "Sala de formación"`: nombre de la sala que se propone en cada formación nueva.
+   - `-PublicUrl "https://formacion.hcp.es/formaciones"`: dirección con la que se crean los enlaces que se comparten. Sin ella se usa la dirección con la que se abre el panel; indícala si el panel se abre con un nombre que no sirve a todos (p. ej. `localhost` o el nombre corto del servidor).
 
    El script:
    - crea el Application Pool `Formaciones` (sin código administrado, siempre activo, **un solo proceso**),
@@ -123,9 +134,10 @@ FORM_URL="https://servidor.tudominio.com/formaciones/" FORM_KEY="<clave>" ./star
 ![Panel de gestión: formulario con vista previa de la tarjeta](docs/admin.jpg)
 
 - **Acceso:** con el usuario de Windows, sin contraseña, si pertenece al grupo configurado. Quien no esté en el grupo ve «Sin acceso» y a qué grupo pedir que le añadan. Cada formación guarda quién hizo el último cambio.
-- **Nueva formación:** título, **empresa organizadora** (autocompleta las ya usadas), ponente, día, horario, sala (propone la habitual), plazas, descripción, **foto de portada**, **logo de la empresa** y si es visible en la tablet. A la derecha, una **vista previa** de cómo se verá la tarjeta.
-- **Imágenes:** JPG, PNG o WebP. El navegador las **reduce antes de subirlas** (portada a 1920 px, logo a 800 px), así que se puede subir una foto del móvil sin más. Si la empresa ya tiene logo de otra formación, **se reutiliza** solo. Las imágenes que dejan de usarse se borran.
-- **Detalle:** portada, datos, lista de inscritos (con fecha y si se apuntaron desde la tablet o el panel), **añadir** o **quitar** inscripciones (cancelación desde la plataforma), **exportar CSV** y **duplicar** (para repetir una formación en otra fecha con las mismas imágenes).
+- **Nueva formación:** título, **empresa organizadora** (autocompleta las ya usadas), sala (propone la habitual), día, horario, plazas, descripción, **logo de la empresa** y si es visible en la tablet. A la derecha, una **vista previa** de cómo se verá la tarjeta.
+- **Portada:** por defecto **Automática**: mientras escribes el título, el panel muestra qué ilustración se usará. Puedes fijar otra pulsando su miniatura, elegir *Sin imagen* o subir una **foto propia (opcional)**, que sustituye a la ilustración. Las palabras clave de cada tema están en `Services/Themes.cs`.
+- **Imágenes:** JPG, PNG o WebP. El navegador las **reduce antes de subirlas** (foto a 1920 px, logo a 800 px), así que se puede subir una foto del móvil sin más. Si la empresa ya tiene logo de otra formación, **se reutiliza** solo: normalmente basta con subir el logo la primera vez. Las imágenes que dejan de usarse se borran.
+- **Detalle:** portada, datos, **Compartir** (enlace, correo y QR), lista de inscritos (con fecha y si se apuntaron desde la tablet, el enlace o el panel), **añadir** o **quitar** inscripciones (cancelación desde la plataforma), **exportar CSV** y **duplicar** (para repetir una formación en otra fecha).
 - **Exportar inscritos:** CSV de todas las formaciones (separador `;`, se abre directamente en Excel).
 - No deja bajar las plazas por debajo de los inscritos ni guardar una hora de fin anterior a la de inicio.
 
@@ -143,20 +155,23 @@ FORM_URL="https://servidor.tudominio.com/formaciones/" FORM_KEY="<clave>" ./star
 | `App:EmailDomains` | vacío | Dominios de correo admitidos, p. ej. `hcp.es,hcp.com` (vacío = cualquiera) |
 | `App:CloseMinutesBefore` | 0 | Minutos antes del inicio en que se cierran las inscripciones |
 | `App:MaxImageMb` | 8 | Tamaño máximo de cada imagen subida |
+| `App:PublicLinks` | true | Página de cada formación para compartir (`/f/<id>`). `false` la desactiva y oculta *Compartir* en el panel |
+| `App:PublicUrl` | vacío | Dirección de los enlaces que se comparten, p. ej. `https://formacion.hcp.es/formaciones` (vacío = la que usa el panel) |
 | `App:DataFile` / `App:MediaDir` | App_Data/… | Archivo de datos y carpeta de imágenes (ruta relativa o absoluta) |
 | `App:SeedSampleData` | true | Crear formaciones de ejemplo si no hay archivo de datos |
 | `Admin:Mode` | Password | `Windows` (usuarios del dominio, lo que configura el instalador con `-AdminGroup`) o `Password` |
 | `Admin:Groups` | vacío | Modo Windows: grupos con acceso, `DOMINIO\Grupo`, separados por comas |
 | `Admin:Users` | vacío | Modo Windows: usuarios con acceso aunque no estén en los grupos |
 | `Admin:Password` | vacío | Modo Password: contraseña del panel |
-| `Kiosk:AccessKey` | vacío | Clave de la tablet. Si se define, solo los dispositivos que la hayan usado ven la pantalla, reservan y cancelan. Vacía = cualquiera en la red puede hacerlo desde el navegador |
+| `Kiosk:AccessKey` | vacío | Clave de la tablet. Si se define, solo los dispositivos que la hayan usado ven la pantalla de la tablet. Vacía = cualquiera en la red puede abrirla. No afecta a los enlaces `/f/<id>`, que son para compartir |
 | `RequireHttps` | true | Redirige HTTP a HTTPS |
 | `PathBase` | vacío | Solo para ejecutar fuera de IIS bajo `/formaciones` |
 
 ## 6. Seguridad y comportamiento
 
 - **Sin plazas de más:** todas las reservas y cancelaciones pasan por un único bloqueo y se vuelve a comprobar el aforo justo antes de guardar (probado con 20 reservas simultáneas para 18 plazas libres: entran 18). Por eso el pool usa **1 proceso**.
-- **Cancelar desde la tablet** exige escribir el correo exacto de la reserva. Si no coincide, la respuesta tarda un poco más, para que no se puedan probar correos al azar. La tablet nunca muestra nombres ni correos de los inscritos, solo el número; esos datos solo se ven en el panel.
+- **Cancelar** (en la tablet o en el enlace) exige escribir el correo exacto de la reserva. Si no coincide, la respuesta tarda un poco más, para que no se puedan probar correos al azar. La tablet y los enlaces nunca muestran nombres ni correos de los inscritos, solo el número; esos datos solo se ven en el panel.
+- **Enlaces `/f/<id>`:** cualquiera que tenga el enlace y llegue al servidor puede reservar con nombre y correo. Si el servidor solo es accesible desde la red de la oficina (o la VPN), solo podrán hacerlo desde ahí. Para limitarlo a correos de la empresa, usa `App:EmailDomains`; para desactivarlos, `App:PublicLinks = false`. El identificador de cada formación es aleatorio, así que no se pueden adivinar.
 - **Imágenes:** se comprueba el contenido real del archivo (no la extensión); no se admite SVG. Se guardan con un nombre aleatorio y nunca se sobrescriben.
 - Las horas se calculan con la **hora de la oficina** del servidor, no con el reloj de la tablet.
 - Token antiforgery en cada reserva, cancelación y formulario del panel; cookies `HttpOnly`, `SameSite=Strict` y `Secure`; HTTPS + HSTS; cabeceras de seguridad. El CSV escapa las celdas que Excel podría interpretar como fórmulas.
@@ -174,4 +189,10 @@ FORM_URL="https://servidor.tudominio.com/formaciones/" FORM_KEY="<clave>" ./star
 | No sube una foto grande | Supera `App:MaxImageMb` y el navegador no pudo reducirla: redúcela antes o sube el límite |
 | Error HTTP 500.19 / 502.5 en IIS | Falta el Hosting Bundle o el pool no es *Sin código administrado* |
 | Horas desplazadas | Revisa `App:TimeZone` |
+| El enlace compartido lleva `localhost` o un nombre que no abre en otros equipos | Define `App:PublicUrl` (o `-PublicUrl` en el instalador) |
+| El enlace dice «Esta formación no está disponible» | La formación está oculta (no visible en la tablet) o se ha borrado |
 | No se desliza con el dedo | Abre Chromium con `--touch-events=enabled` (ya lo hace `start-kiosk.sh`); con ratón también se puede arrastrar |
+
+## 8. Pendiente
+
+- **Recordatorio por correo** el mismo día de la formación (p. ej. a las 8:00, a todos los inscritos, con la hora y la sala). Se dejó para más adelante. Opciones previstas: **Microsoft 365** mediante Microsoft Graph (registro de aplicación con permiso `Mail.Send` y un buzón remitente, como la app de reservas de sala) o un **servidor SMTP** interno.

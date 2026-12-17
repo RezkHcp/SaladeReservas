@@ -29,6 +29,11 @@ public class AppOptions
     public int CloseMinutesBefore { get; set; }
     /// <summary>Tamaño máximo de cada imagen subida, en MB.</summary>
     public int MaxImageMb { get; set; } = 8;
+    /// <summary>Página pública de cada formación (/f/{id}) para compartir el enlace por correo o con un QR.</summary>
+    public bool PublicLinks { get; set; } = true;
+    /// <summary>Dirección con la que se construyen los enlaces que se comparten (vacío = la que usa el panel).
+    /// Ej.: "https://formacion.hcp.es/formaciones".</summary>
+    public string PublicUrl { get; set; } = "";
 }
 
 /// <summary>Acceso al panel de gestión.</summary>
@@ -64,12 +69,14 @@ public class Training
     public string Description { get; set; } = "";
     /// <summary>Empresa colaboradora que organiza e imparte la formación.</summary>
     public string Company { get; set; } = "";
-    /// <summary>Ponente(s) de la empresa (opcional).</summary>
+    /// <summary>Ya no se usa (se conserva para leer datos antiguos).</summary>
     public string Trainer { get; set; } = "";
     /// <summary>Sala (por defecto App:Room).</summary>
     public string Location { get; set; } = "";
-    /// <summary>Archivo de la foto de portada en la carpeta de imágenes (vacío = sin foto).</summary>
+    /// <summary>Foto de portada propia en la carpeta de imágenes (vacío = ilustración del tema).</summary>
     public string Cover { get; set; } = "";
+    /// <summary>Ilustración de portada: "" = automática según el título, "none" = sin imagen, o la clave de un tema.</summary>
+    public string Theme { get; set; } = "";
     /// <summary>Archivo del logo de la empresa en la carpeta de imágenes (vacío = sin logo).</summary>
     public string Logo { get; set; } = "";
     /// <summary>Día en hora de la oficina, yyyy-MM-dd.</summary>
@@ -94,14 +101,16 @@ public class Registration
     public string Name { get; set; } = "";
     public string Email { get; set; } = "";
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
-    /// <summary>"tablet" o "admin".</summary>
+    /// <summary>"tablet", "web" (enlace compartido) o "admin".</summary>
     public string Source { get; set; } = "tablet";
 }
 
 /* ---------------- API de la tablet ---------------- */
 
+/// <param name="Cover">Ruta de la portada relativa a la aplicación (foto propia o ilustración del tema), o null.</param>
+/// <param name="Logo">Ruta del logo relativa a la aplicación, o null.</param>
 public record TrainingDto(
-    string Id, string Title, string Description, string Company, string Trainer, string Location,
+    string Id, string Title, string Description, string Company, string Location,
     string? Cover, string? Logo, string Date, string Start, string End,
     int Capacity, int Taken, string State, bool CanRegister, bool CanCancel);
 
@@ -152,9 +161,6 @@ public class TrainingForm : IValidatableObject
     [Display(Name = "Descripción")]
     public string? Description { get; set; }
 
-    [StringLength(100), Display(Name = "Ponente")]
-    public string? Trainer { get; set; }
-
     [StringLength(100), Display(Name = "Sala")]
     public string? Location { get; set; }
 
@@ -179,6 +185,8 @@ public class TrainingForm : IValidatableObject
     public string? Cover { get; set; }
     public string? Logo { get; set; }
     public bool RemoveCover { get; set; }
+    /// <summary>"" = automático, "none" = sin imagen, o la clave de un tema.</summary>
+    public string? Theme { get; set; }
     public bool RemoveLogo { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

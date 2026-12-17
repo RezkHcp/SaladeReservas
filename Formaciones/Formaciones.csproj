@@ -14,4 +14,8 @@
     <None Remove="App_Data\**" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
+
 </Project>

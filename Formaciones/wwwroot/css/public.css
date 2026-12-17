@@ -1,0 +1,136 @@
+/* HCP · Formaciones — página de una formación para compartir (/f/{id}). Móvil primero. Manual de marca HCP v1.0. */
+@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("../fonts/inter-tight-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("../fonts/inter-tight-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter";       font-weight: 400; font-display: swap; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter";       font-weight: 500; font-display: swap; src: url("../fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --lime: #D8FF00; --violet: #6B35FF; --pink: #FF006E; --gray: #888888; --graphite: #1f1f22; --black: #000; --white: #fff;
+  --font-head: "Px Grotesk", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "HCP Narrative", "APK Narrative", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "HCP Narrative Mono", "APK Narrative Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: .3rem;
+}
+[data-tone="violet"]   { --tone: var(--violet); }
+[data-tone="pink"]     { --tone: var(--pink); }
+[data-tone="graphite"] { --tone: var(--graphite); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--black); color: var(--white);
+  font-family: var(--font-body); line-height: 1.45; -webkit-font-smoothing: antialiased;
+  padding: 0 0 env(safe-area-inset-bottom);
+}
+a { color: inherit; text-underline-offset: .2em; }
+svg { flex: none; }
+.muted { color: #a5a5a5; }
+.p-plus { width: 1em; height: 1em; }
+
+/* Cabecera */
+.p-top {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 64rem; margin: 0 auto; padding: 1.1rem 1.25rem;
+}
+.p-logo { height: 50px; aspect-ratio: 549.32 / 152.18; color: var(--white); }  /* mín. 50 px (manual 2.5) */
+.p-label { font-family: var(--font-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--lime); }
+
+.p-main { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+
+/* Tarjeta */
+.p-card { background: var(--graphite); border-radius: .6rem; overflow: hidden; }
+.p-media {
+  position: relative; aspect-ratio: 16 / 9; background: var(--tone, var(--graphite));
+  display: grid; place-items: center; overflow: hidden;
+}
+.p-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.p-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.35)); }
+.p-plus.big { width: 28%; height: auto; aspect-ratio: 1; color: rgba(255,255,255,.2); }
+.p-date {
+  position: absolute; left: 1rem; bottom: 1rem; z-index: 1;
+  display: flex; flex-direction: column; align-items: flex-start;
+  background: var(--lime); color: var(--black); border-radius: var(--r); padding: .55rem .8rem .6rem; min-width: 5.2rem;
+}
+.p-day { font-family: var(--font-head); font-weight: 500; font-size: 2.6rem; line-height: .95; letter-spacing: -.04em; }
+.p-month, .p-wd { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.p-month { margin-top: .2rem; }
+.p-plate {
+  position: absolute; right: 1rem; top: 1rem; z-index: 1;
+  background: var(--white); border-radius: var(--r); padding: .55rem .8rem; display: grid; place-items: center;
+}
+.p-plate img { position: static; display: block; width: auto; height: auto; max-height: 2.4rem; max-width: min(9rem, 30vw); object-fit: contain; }
+
+.p-body { padding: 1.3rem 1.25rem 1.5rem; }
+.p-eyebrow { font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--lime); }
+.p-h1 {
+  font-family: var(--font-head); font-weight: 500; font-size: clamp(1.75rem, 6vw, 2.8rem);
+  line-height: 1.04; letter-spacing: -.035em; margin: .45rem 0 1rem;
+}
+.p-meta { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .45rem; }
+.p-meta li { display: flex; align-items: center; gap: .6rem; }
+.p-meta svg { width: 1.15rem; height: 1.15rem; color: var(--lime); }
+.p-badge {
+  display: inline-block; font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em;
+  padding: .32rem .6rem; border-radius: var(--r); background: var(--white); color: var(--black);
+}
+.p-badge.few  { background: var(--pink); color: var(--white); }
+.p-badge.live { background: var(--violet); color: var(--white); }
+.p-badge.off  { background: transparent; color: #bdbdbd; box-shadow: inset 0 0 0 1px #555; }
+.p-desc { margin: 1.1rem 0 0; color: #dcdcdc; white-space: pre-line; max-width: 46rem; }
+
+/* Reserva */
+.p-act { margin-top: 1.25rem; background: var(--white); color: var(--black); border-radius: .6rem; padding: 1.4rem 1.25rem 1.5rem; }
+.p-h2 { font-family: var(--font-head); font-weight: 500; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 1rem; }
+.p-intro { margin: -.5rem 0 1.1rem; color: #555; max-width: 22rem; }
+.p-form { display: grid; gap: .9rem; }
+.p-field { display: grid; gap: .35rem; }
+.p-field span { font-family: var(--font-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: #555; }
+.p-field input {
+  font: inherit; font-size: 1.05rem; padding: .8rem .9rem; border: 1px solid #000; border-radius: var(--r); background: #fff; color: #000;
+  width: 100%;
+}
+.p-field input:focus { outline: 3px solid var(--violet); outline-offset: 1px; }
+.p-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: .3rem; }
+.p-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+  font: inherit; font-weight: 500; font-size: 1.05rem; text-decoration: none;
+  border: 0; border-radius: var(--r); padding: .9rem 1.4rem; cursor: pointer; min-height: 3.2rem;
+}
+.p-btn svg { width: 1.1rem; height: 1.1rem; }
+.p-btn.lime   { background: var(--lime); color: var(--black); }
+.p-btn.violet { background: var(--violet); color: var(--white); }
+.p-btn.dark   { background: var(--black); color: var(--white); }
+.p-btn:hover { filter: brightness(.95); }
+.p-btn:disabled { opacity: .6; cursor: default; }
+.p-btn:focus-visible, .p-link:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.p-link { font-size: .98rem; }
+.p-error { margin: 0; padding: .7rem .9rem; border-radius: var(--r); background: #ffe3ef; color: #8a0036; border-left: 4px solid var(--pink); }
+.p-note { margin: 0 0 .6rem; font-size: 1.05rem; }
+.p-aside { margin: 1.2rem 0 0; padding-top: 1rem; border-top: 1px solid #e3e3e3; font-size: .95rem; color: #444; }
+
+.p-done { display: grid; justify-items: start; gap: .2rem; }
+.p-done > .p-plus { width: 2.2rem; height: 2.2rem; color: var(--black); margin-bottom: .6rem; }
+.p-done p { margin: 0 0 1rem; font-size: 1.1rem; max-width: 36rem; }
+.p-act:has(.p-done) { background: var(--lime); }
+.p-act:has(.p-done.cancel) { background: var(--violet); color: var(--white); }
+.p-done.cancel > .p-plus { color: var(--white); }
+
+.p-missing { padding-top: 12vh; max-width: 40rem; }
+.p-missing .p-plus { width: 3rem; height: 3rem; color: var(--lime); }
+.p-lead { color: #cfcfcf; font-size: 1.1rem; }
+
+/* PC: foto e información lado a lado, reserva debajo */
+@media (min-width: 900px) {
+  .p-top { padding: 1.6rem 2rem; }
+  .p-main { padding: 0 2rem 4rem; }
+  .p-card { display: grid; grid-template-columns: 1.15fr 1fr; }
+  .p-media { aspect-ratio: auto; min-height: 26rem; }
+  .p-body { padding: 2rem 2rem 2.2rem; align-self: center; }
+  .p-act { padding: 2rem; }
+  .p-act:has(> .p-form) { display: grid; grid-template-columns: 1fr 1.6fr; column-gap: 2rem; align-items: start; }
+  .p-act:has(> .p-form) > .p-h2 { grid-column: 1; }
+  .p-act:has(> .p-form) > .p-intro { grid-column: 1; grid-row: 2; margin: 0; }
+  .p-act:has(> .p-form) > .p-form { grid-column: 2; grid-row: 1 / span 3; }
+  .p-act:has(> .p-form) > .p-aside { grid-column: 2; }
+}

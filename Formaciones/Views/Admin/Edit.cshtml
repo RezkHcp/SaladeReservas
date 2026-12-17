@@ -9,6 +9,11 @@
     // Empresa -> logo guardado (para proponerlo al escribir el nombre)
     var known = System.Text.Json.JsonSerializer.Serialize(
         companies.Where(c => c.Logo.Length > 0).ToDictionary(c => TrainingService.Key(c.Company), c => media + c.Logo));
+    // Temas de portada: palabras clave para detectar el tema mientras se escribe
+    var themeWords = System.Text.Json.JsonSerializer.Serialize(Themes.WordMap());
+    var themes = Url.Content("~/img/themes/");
+    var theme = Model.Theme ?? "";
+    var detected = Themes.Detect(Model.Title, Model.Description);
 }
 <div class="page-head">
   <div>
@@ -38,8 +43,8 @@
         </datalist>
       </label>
       <label class="f">
-        <span class="eyebrow">Ponente</span>
-        <input asp-for="Trainer" maxlength="100" placeholder="Quién la imparte (opcional)" data-pv="trainer" />
+        <span class="eyebrow">Sala</span>
+        <input asp-for="Location" maxlength="100" placeholder="@ViewBag.Room" />
       </label>
 
       <label class="f">
@@ -52,13 +57,13 @@
       </div>
 
       <label class="f">
-        <span class="eyebrow">Sala</span>
-        <input asp-for="Location" maxlength="100" placeholder="@ViewBag.Room" />
-      </label>
-      <label class="f">
         <span class="eyebrow">Plazas</span>
         <input asp-for="Capacity" type="number" min="1" max="500" required />
         @if (ViewBag.Taken is int taken && taken > 0) { <span class="hint">Inscritos ahora: @taken</span> }
+      </label>
+      <label class="f check self-end">
+        <input asp-for="Published" type="checkbox" />
+        <span>Visible en la tablet</span>
       </label>
 
       <label class="f span2">
@@ -66,15 +71,11 @@
         <textarea asp-for="Description" rows="5" maxlength="1500" placeholder="Contenido, objetivos, a quién va dirigida…" data-pv="desc"></textarea>
       </label>
 
-      <label class="f check span2">
-        <input asp-for="Published" type="checkbox" />
-        <span>Visible en la tablet</span>
-      </label>
     </div>
 
     <aside class="images">
       <div class="eyebrow">Vista previa en la tablet</div>
-      <div class="pv" id="pv" data-known="@known">
+      <div class="pv" id="pv" data-known="@known" data-themes="@themeWords" data-theme-url="@themes">
         <img class="pv-cover" id="pvCover" alt="" src="@coverUrl" @(coverUrl == "" ? "hidden" : "") />
         <svg class="pv-plus" aria-hidden="true"><use href="#hcp-plus"/></svg>
         <div class="pv-date" id="pvDate"></div>
@@ -84,13 +85,38 @@
         </div>
       </div>
 
+      <fieldset class="img-field themes">
+        <legend class="eyebrow">Portada</legend>
+        <span class="hint">Se elige sola según el título y la descripción. Puedes fijar otra ilustración.</span>
+        <div class="th-grid" role="radiogroup">
+          <label class="th auto" title="Automática según el título">
+            <input type="radio" name="Theme" value="" @(theme == "" ? "checked" : "") />
+            <img id="thAutoImg" src="@(themes)thumbs/@(detected).jpg" alt="" loading="lazy" />
+            <span>Automática · <b id="thAutoName">@Themes.Label(detected)</b></span>
+          </label>
+          @foreach (var th in Themes.All)
+          {
+            <label class="th" title="@th.Label">
+              <input type="radio" name="Theme" value="@th.Key" @(theme == th.Key ? "checked" : "") />
+              <img src="@(themes)thumbs/@(th.Key).jpg" alt="" loading="lazy" />
+              <span>@th.Label</span>
+            </label>
+          }
+          <label class="th none" title="Sin imagen: color de la marca">
+            <input type="radio" name="Theme" value="@Themes.None" @(theme == Themes.None ? "checked" : "") />
+            <i><svg class="plus"><use href="#hcp-plus"/></svg></i>
+            <span>Sin imagen</span>
+          </label>
+        </div>
+      </fieldset>
+
       <div class="img-field">
         <div class="img-head">
-          <span class="eyebrow">Foto de portada</span>
+          <span class="eyebrow">Foto propia (opcional)</span>
           @if (coverUrl != "") { <label class="check-sm"><input asp-for="RemoveCover" type="checkbox" data-remove="cover" /> Quitar</label> }
         </div>
         <input asp-for="CoverFile" type="file" accept="image/jpeg,image/png,image/webp" data-kind="cover" />
-        <span class="hint">Horizontal, idealmente 1920 × 1200 px. Se reduce sola antes de subirla. Sin foto se usa un fondo de color de la marca.</span>
+        <span class="hint">Solo si quieres una foto concreta: sustituye a la ilustración. Horizontal, idealmente 1920 × 1200 px; se reduce sola antes de subirla.</span>
       </div>
 
       <div class="img-field">

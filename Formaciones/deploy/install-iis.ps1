@@ -46,6 +46,7 @@ param(
     [string]$KioskKey,
     [string]$Title,
     [string]$Room,                # nombre de la sala de formacion
+    [string]$PublicUrl,           # direccion de los enlaces que se comparten (ej. https://formacion.hcp.es/formaciones)
     [switch]$NoSampleData
 )
 
@@ -114,7 +115,7 @@ Set-ItemProperty $app -Name preloadEnabled -Value $true
 
 # --- Configuracion (appsettings.Production.json) -----------------------------
 $prodFile = Join-Path $PhysicalPath 'appsettings.Production.json'
-$wantsConfig = $AdminGroup -or $AdminUsers -or $UsePassword -or $AdminPassword -or $KioskKey -or $Title -or $Room -or $NoSampleData
+$wantsConfig = $AdminGroup -or $AdminUsers -or $UsePassword -or $AdminPassword -or $KioskKey -or $Title -or $Room -or $PublicUrl -or $NoSampleData
 
 function ConvertTo-Hashtable($obj) {
     $h = @{}
@@ -153,6 +154,7 @@ if ($wantsConfig -or -not (Test-Path $prodFile)) {
     $appCfg = ConvertTo-Hashtable $cfg['App']
     if ($Title) { $appCfg['Title'] = $Title }
     if ($Room) { $appCfg['Room'] = $Room }
+    if ($PublicUrl) { $appCfg['PublicUrl'] = $PublicUrl.TrimEnd('/') }
     if ($NoSampleData) { $appCfg['SeedSampleData'] = $false }
     if ($appCfg.Count -gt 0) { $cfg['App'] = $appCfg }
 

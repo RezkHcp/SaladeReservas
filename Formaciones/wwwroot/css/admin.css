@@ -158,7 +158,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 /* Formulario con imágenes y vista previa */
 .edit-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem); gap: 2.2rem; align-items: start; }
 @media (max-width: 1100px) { .edit-cols { grid-template-columns: 1fr; } }
-.images { display: flex; flex-direction: column; gap: 1.2rem; position: sticky; top: 1rem; }
+.images { display: flex; flex-direction: column; gap: 1.2rem; }
+.f.self-end { align-self: end; padding-bottom: .7rem; }
 .img-field { display: flex; flex-direction: column; gap: .45rem; }
 .img-head { display: flex; justify-content: space-between; align-items: center; }
 .check-sm { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; cursor: pointer; }
@@ -180,3 +181,31 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 .pv-logo[hidden] { display: none; }
 .pv-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .pv-title { font-family: var(--font-head); font-size: 1.35rem; line-height: 1; letter-spacing: -.035em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: .1em; }
+
+/* Portada: ilustraciones por tema */
+fieldset.img-field { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.img-field legend { padding: 0; margin-bottom: .1rem; }
+.th-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin-top: .2rem; }
+.th { position: relative; display: flex; flex-direction: column; gap: .2rem; cursor: pointer; font-size: .72rem; line-height: 1.15; }
+.th input { position: absolute; opacity: 0; pointer-events: none; }
+.th img, .th i { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: .25rem; background: var(--violet); outline: 2px solid transparent; outline-offset: 1px; }
+.th i .plus { width: 1.4rem; height: 1.4rem; color: rgba(255,255,255,.55); }
+.th span { color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th.auto { grid-column: 1 / -1; display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .7rem; font-size: .85rem; }
+.th.auto span { white-space: normal; color: var(--black); }
+.th:hover img, .th:hover i { outline-color: #bbb; }
+.th:has(input:checked) img, .th:has(input:checked) i { outline: 3px solid var(--black); }
+.th:has(input:checked) span { color: var(--black); font-weight: 500; }
+.th:has(input:focus-visible) img, .th:has(input:focus-visible) i { outline: 3px solid var(--violet); }
+.themes.overridden .th-grid { opacity: .4; }
+.themes.overridden::after { content: "Hay una foto propia: se usa en lugar de la ilustración."; font-size: .8rem; color: #6f6f6f; }
+
+/* Compartir enlace */
+.share { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; border: 1px solid var(--line); border-radius: .4rem; padding: 1.2rem 1.4rem; margin: 0 0 2rem; }
+.share h2 { margin: 0 0 .3rem; }
+.share-link { display: flex; gap: .5rem; margin: .7rem 0; }
+.share-link input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: .85rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+.share-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.share-qr { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .8rem; }
+.share-qr img { width: 8.5rem; height: 8.5rem; image-rendering: pixelated; border: 1px solid #ddd; }
+@media (max-width: 700px) { .share { grid-template-columns: 1fr; } }
