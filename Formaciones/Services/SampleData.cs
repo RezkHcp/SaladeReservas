@@ -24,6 +24,15 @@ public static class SampleData
         var logos = new Dictionary<string, string>();
         string Logo(string file) => logos.TryGetValue(file, out var n) ? n : logos[file] = image(file);
 
+        // Webs ficticias (dominio reservado .example: no llevan a ningún sitio real)
+        var webs = new Dictionary<string, string>
+        {
+            ["Lumen BIM Lab"] = "https://www.lumenbim.example",
+            ["Norte Ingeniería"] = "https://norte-ingenieria.example",
+            ["Atlas Paisaje"] = "https://atlaspaisaje.example",
+            ["Madera Viva"] = "https://maderaviva.example",
+        };
+
         // Sin foto de portada: cada formación usa la ilustración de su tema (detectado por el título)
         Training T(int day, string start, string end, string title, string company, string logo,
                    int capacity, string description, params string[] people)
@@ -33,6 +42,7 @@ public static class SampleData
                 Date = Day(day), Start = start, End = end, Title = title, Company = company,
                 Location = room, Capacity = capacity, Description = description,
                 Logo = logo == "" ? "" : Logo(logo), UpdatedBy = "ejemplo",
+                Website = webs.TryGetValue(company, out var w) ? w : "",
             };
             foreach (var p in people)
                 t.Registrations.Add(new Registration { Name = p, Email = Email(p), Source = "admin" });

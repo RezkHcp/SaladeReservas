@@ -42,6 +42,7 @@
       <div><dt>Día</dt><dd>@Fmt.LongDay(Model.Date)</dd></div>
       <div><dt>Horario</dt><dd>@Model.Start – @Model.End</dd></div>
       <div><dt>Sala</dt><dd>@Model.Location</dd></div>
+      <div><dt>Web de la empresa</dt><dd>@if (Model.Website != null) { <a href="@Model.Website" target="_blank" rel="noopener noreferrer">@Fmt.Host(Model.Website)</a> } else { <span>—</span> }</dd></div>
       <div><dt>Plazas</dt><dd>@Model.Taken / @Model.Capacity · @free libres</dd></div>
       <div><dt>Estado</dt><dd>@(ViewBag.Published == true ? Fmt.State(Model) : "Oculta en la tablet")</dd></div>
     </dl>

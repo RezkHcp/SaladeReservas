@@ -2,13 +2,15 @@
 @{
     var isNew = string.IsNullOrEmpty(Model.Id);
     ViewBag.Title = isNew ? "Nueva formación" : "Editar formación";
-    var companies = (List<(string Company, string Logo)>)(ViewBag.Companies ?? new List<(string, string)>());
+    var companies = (List<(string Company, string Logo, string Website)>)(ViewBag.Companies ?? new List<(string, string, string)>());
     var media = Url.Content("~/media/");
     var coverUrl = string.IsNullOrEmpty(Model.Cover) ? "" : media + Model.Cover;
     var logoUrl = string.IsNullOrEmpty(Model.Logo) ? "" : media + Model.Logo;
     // Empresa -> logo guardado (para proponerlo al escribir el nombre)
     var known = System.Text.Json.JsonSerializer.Serialize(
         companies.Where(c => c.Logo.Length > 0).ToDictionary(c => TrainingService.Key(c.Company), c => media + c.Logo));
+    var webs = System.Text.Json.JsonSerializer.Serialize(
+        companies.Where(c => c.Website.Length > 0).ToDictionary(c => TrainingService.Key(c.Company), c => c.Website));
     // Temas de portada: palabras clave para detectar el tema mientras se escribe
     var themeWords = System.Text.Json.JsonSerializer.Serialize(Themes.WordMap());
     var themes = Url.Content("~/img/themes/");
@@ -45,6 +47,12 @@
       <label class="f">
         <span class="eyebrow">Sala</span>
         <input asp-for="Location" maxlength="100" placeholder="@ViewBag.Room" />
+      </label>
+
+      <label class="f span2">
+        <span class="eyebrow">Web de la empresa (opcional)</span>
+        <input asp-for="Website" maxlength="200" inputmode="url" autocomplete="off" placeholder="https://www.empresa.com" data-pv="web" data-webs="@webs" />
+        <span class="hint">Se enlaza en la página para compartir y aparece como código QR en la tablet. Si la empresa ya tiene web guardada, se rellena sola.</span>
       </label>
 
       <label class="f">

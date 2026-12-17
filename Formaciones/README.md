@@ -7,16 +7,17 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 **En la tablet**
 - **Tarjetas que asoman:** la formación activa ocupa el centro y a los lados se ven la anterior y la siguiente. Se pasa de una a otra **deslizando**, con las flechas, tocando una tarjeta vecina o tocando los **puntos** de abajo (separados por meses; los huecos son formaciones ya realizadas).
 - Cada tarjeta muestra la **portada** a sangre, el **logo y el nombre de la empresa que organiza**, el título, el día y el horario (bloque Lime), la sala, la duración, las **plazas libres** y el botón **Reservar plaza**. El fondo de la pantalla toma la portada activa, desenfocada.
-- **Portada automática:** no hace falta buscar una foto. Cada formación usa una **ilustración de arquitectura** según su tema (BIM, paramétrico, fachadas, energía, sostenibilidad, madera, estructuras, obra, interiorismo, paisaje, urbanismo, visualización o general), que se **detecta sola por el título y la descripción**. Desde el panel se puede fijar otra, subir una foto propia o dejarla sin imagen (color de la marca con el símbolo plus).
+- **Portada automática:** no hace falta buscar una foto. Cada formación usa una **ilustración de arquitectura a línea** (estilo plano técnico sobre grafito, con acentos Lime) según su tema (BIM, paramétrico, fachadas, energía, sostenibilidad, madera, estructuras, obra, interiorismo, paisaje, urbanismo, visualización o general), que se **detecta sola por el título y la descripción**. Desde el panel se puede fijar otra, subir una foto propia o dejarla sin imagen (color de la marca con el símbolo plus).
 - Al abrir se muestra **la próxima** formación; hacia atrás se ven las realizadas del último mes. Botón **Próxima** para volver.
 - **Reservar plaza:** **nombre y correo obligatorios**, con **teclado táctil propio**. La confirmación se muestra solo en pantalla (no se envía correo). No admite dos reservas con el mismo correo ni con el mismo nombre (sin distinguir mayúsculas ni tildes), ni más inscritos que plazas, aunque reserven a la vez.
+- **Web de la empresa:** si la formación la tiene, la ficha de reserva muestra un **código QR** para abrirla en el móvil (la tablet no sale de la aplicación).
 - **Cancelar plaza:** en la tarjeta, «¿No puedes ir? Cancelar mi plaza» pide **el mismo correo con el que se reservó** y libera la plaza. Se puede hasta la hora de inicio.
 - **Modo reposo:** si nadie toca la pantalla durante 1 min, vuelve a la próxima formación y las va pasando solas cada 10 s. Se actualiza cada minuto y se recarga sola al publicar una versión nueva.
 
 ![Reserva de plaza con teclado táctil](docs/reserva.jpg)
 
 **Enlace de cada formación** (`/formaciones/f/<id>`)
-- Página adaptada al **móvil y al PC** con la portada, el logo, los datos y las plazas libres. Se puede **reservar** (nombre y correo), **cancelar** (con el correo de la reserva) y **añadirla al calendario** (archivo `.ics` para Outlook, Google o iPhone, con aviso 15 min antes).
+- Página adaptada al **móvil y al PC** con la portada, el logo, los datos, las plazas libres y el **enlace a la web de la empresa** (se abre en otra pestaña). Se puede **reservar** (nombre y correo), **cancelar** (con el correo de la reserva) y **añadirla al calendario** (archivo `.ics` para Outlook, Google o iPhone, con aviso 15 min antes).
 - Mismas reglas que la tablet: aforo, duplicados, cierre de inscripciones y dominios de correo admitidos. No muestra quién está inscrito.
 - Desde el **detalle** de la formación en el panel: **Copiar enlace**, **Enviar por correo** (abre Outlook con el asunto y el texto ya escritos: título, día, hora, sala, descripción y enlace; solo falta elegir destinatarios) y **código QR** descargable para carteles o la pantalla de la sala.
 
@@ -28,7 +29,7 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 |---|---|
 | **Paleta (2.8)** | Fondo negro; **HCP Lime `#D8FF00`** como acento (bloque de fecha, botón *Reservar plaza*, punto activo, iconos). **HCP Violet `#6B35FF`** y **HCP Pink `#FF006E`** para estados (*En curso*, *Completa*) y para las tarjetas sin imagen. *HCP Gray* para las formaciones realizadas. Texto negro sobre Lime y blanco sobre Violet/Pink. |
 | **Símbolo plus (2.3, 2.7)** | En los botones, en la confirmación y como gran elemento gráfico de las tarjetas sin imagen. |
-| **Ilustraciones de portada** | 13 ilustraciones propias generadas para la app (`wwwroot/img/themes`, 1600×1000), de estilo arquitectónico y sobrio, sin texto ni marcas de terceros. Para cambiarlas, sustituye los archivos en el proyecto antes de publicar (y su miniatura en `thumbs/`). |
+| **Ilustraciones de portada** | 13 ilustraciones propias en estilo **«Línea HCP»**: axonometrías, secciones, plantas y perspectivas a línea fina blanca sobre grafito, con el detalle clave en **Lime** (y Violet en algún caso), retícula tenue y marcas plus. Sin texto ni marcas de terceros (`wwwroot/img/themes`, 1600×1000). Se generan con `tools/ilustraciones` (SVG + Playwright), así que se pueden retocar o añadir temas. |
 | **Logotipo (2.4, 2.5)** | Vectorial, extraído del manual, con altura mínima de 50 px. |
 | **Logos de las empresas** | Siempre sobre una placa blanca, para que cualquier logo (con sus colores) se lea sobre la foto. |
 | **Tipografía (4.x)** | Titulares en *Px Grotesk* con tracking negativo; texto en *HCP/APK Narrative*; etiquetas en *Narrative Mono*. Son fuentes comerciales y **no se incluyen**: se usan *Inter Tight*, *Inter* e *IBM Plex Mono* (libres, en `wwwroot/fonts`). Si tienes las licencias, copia los `.woff2` a `wwwroot/fonts` y añade sus `@font-face` en `kiosk.css`, `admin.css` y `public.css` con los nombres `"Px Grotesk"`, `"HCP Narrative"` y `"HCP Narrative Mono"`: las hojas de estilo ya los priorizan. |
@@ -55,6 +56,7 @@ Formaciones/
 │  └─ SampleData.cs               formaciones de ejemplo (empresas ficticias)
 ├─ Views/ (tablet, panel, iconos SVG)
 ├─ wwwroot/ (css, js, fuentes, logo, ilustraciones de portada, logos de ejemplo, manifest)
+├─ tools/ilustraciones/           generador de las ilustraciones de portada (no se publica)
 ├─ deploy/install-iis.ps1         instalador / actualizador para IIS
 └─ kiosk-linux/                   arranque de la tablet Linux
 ```
@@ -134,7 +136,7 @@ FORM_URL="https://servidor.tudominio.com/formaciones/" FORM_KEY="<clave>" ./star
 ![Panel de gestión: formulario con vista previa de la tarjeta](docs/admin.jpg)
 
 - **Acceso:** con el usuario de Windows, sin contraseña, si pertenece al grupo configurado. Quien no esté en el grupo ve «Sin acceso» y a qué grupo pedir que le añadan. Cada formación guarda quién hizo el último cambio.
-- **Nueva formación:** título, **empresa organizadora** (autocompleta las ya usadas), sala (propone la habitual), día, horario, plazas, descripción, **logo de la empresa** y si es visible en la tablet. A la derecha, una **vista previa** de cómo se verá la tarjeta.
+- **Nueva formación:** título, **empresa organizadora** (autocompleta las ya usadas), **web de la empresa** (opcional; se rellena sola si la empresa ya la tiene guardada), sala (propone la habitual), día, horario, plazas, descripción, **logo de la empresa** y si es visible en la tablet. A la derecha, una **vista previa** de cómo se verá la tarjeta.
 - **Portada:** por defecto **Automática**: mientras escribes el título, el panel muestra qué ilustración se usará. Puedes fijar otra pulsando su miniatura, elegir *Sin imagen* o subir una **foto propia (opcional)**, que sustituye a la ilustración. Las palabras clave de cada tema están en `Services/Themes.cs`.
 - **Imágenes:** JPG, PNG o WebP. El navegador las **reduce antes de subirlas** (foto a 1920 px, logo a 800 px), así que se puede subir una foto del móvil sin más. Si la empresa ya tiene logo de otra formación, **se reutiliza** solo: normalmente basta con subir el logo la primera vez. Las imágenes que dejan de usarse se borran.
 - **Detalle:** portada, datos, **Compartir** (enlace, correo y QR), lista de inscritos (con fecha y si se apuntaron desde la tablet, el enlace o el panel), **añadir** o **quitar** inscripciones (cancelación desde la plataforma), **exportar CSV** y **duplicar** (para repetir una formación en otra fecha).

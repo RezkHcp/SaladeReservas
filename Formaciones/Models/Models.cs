@@ -69,6 +69,8 @@ public class Training
     public string Description { get; set; } = "";
     /// <summary>Empresa colaboradora que organiza e imparte la formación.</summary>
     public string Company { get; set; } = "";
+    /// <summary>Web oficial de la empresa colaboradora (opcional, https://…).</summary>
+    public string Website { get; set; } = "";
     /// <summary>Ya no se usa (se conserva para leer datos antiguos).</summary>
     public string Trainer { get; set; } = "";
     /// <summary>Sala (por defecto App:Room).</summary>
@@ -109,8 +111,9 @@ public class Registration
 
 /// <param name="Cover">Ruta de la portada relativa a la aplicación (foto propia o ilustración del tema), o null.</param>
 /// <param name="Logo">Ruta del logo relativa a la aplicación, o null.</param>
+/// <param name="Website">Web oficial de la empresa, o null.</param>
 public record TrainingDto(
-    string Id, string Title, string Description, string Company, string Location,
+    string Id, string Title, string Description, string Company, string? Website, string Location,
     string? Cover, string? Logo, string Date, string Start, string End,
     int Capacity, int Taken, string State, bool CanRegister, bool CanCancel);
 
@@ -157,6 +160,10 @@ public class TrainingForm : IValidatableObject
     [Display(Name = "Empresa organizadora")]
     public string Company { get; set; } = "";
 
+    [StringLength(200, ErrorMessage = "La dirección web admite como máximo 200 caracteres.")]
+    [Display(Name = "Web de la empresa")]
+    public string? Website { get; set; }
+
     [StringLength(1500, ErrorMessage = "La descripción admite como máximo 1500 caracteres.")]
     [Display(Name = "Descripción")]
     public string? Description { get; set; }
@@ -198,6 +205,19 @@ public class TrainingForm : IValidatableObject
         if (!okS) yield return new ValidationResult("La hora de inicio no es válida.", new[] { nameof(Start) });
         if (!okE) yield return new ValidationResult("La hora de fin no es válida.", new[] { nameof(End) });
         if (okS && okE && e <= s) yield return new ValidationResult("La hora de fin debe ser posterior a la de inicio.", new[] { nameof(End) });
+        if (!string.IsNullOrWhiteSpace(Website) && NormalizeUrl(Website) == null)
+            yield return new ValidationResult("La web de la empresa no es una dirección válida (ej. https://www.empresa.com).", new[] { nameof(Website) });
+    }
+
+    /// <summary>"empresa.com" → "https://empresa.com". Solo http(s) con un dominio; null si no es válida.</summary>
+    public static string? NormalizeUrl(string? s)
+    {
+        s = (s ?? "").Trim();
+        if (s.Length == 0) return "";
+        if (!s.Contains("://")) s = "https://" + s;
+        if (!Uri.TryCreate(s, UriKind.Absolute, out var u) || (u.Scheme != "https" && u.Scheme != "http")
+            || !u.Host.Contains('.') || u.Host.StartsWith('.') || u.Host.EndsWith('.') || !string.IsNullOrEmpty(u.UserInfo)) return null;
+        return u.AbsoluteUri.TrimEnd('/');
     }
 }
 

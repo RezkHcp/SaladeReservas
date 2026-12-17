@@ -36,6 +36,10 @@ public static class Fmt
     public static string DayMonth(string date) =>
         DateOnly.TryParseExact(date, "yyyy-MM-dd", out var d) ? d.ToString("dddd d 'de' MMMM", Es) : date;
 
+    /// <summary>"https://www.empresa.com/es" → "empresa.com".</summary>
+    public static string Host(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) ? (u.Host.StartsWith("www.") ? u.Host[4..] : u.Host) : url ?? "";
+
     public static string State(TrainingDto t) => t.State switch
     {
         "past" => "Finalizada",

@@ -66,6 +66,15 @@
     $('pvLogo').src = logo || '';
     $('pvLogoBox').hidden = !logo;
   }
+  /* ---------- Web de la empresa: se propone la ya guardada para esa empresa ---------- */
+  const web = field('web'), webs = JSON.parse(web.dataset.webs || '{}');
+  let webAuto = !web.value;
+  web.addEventListener('input', () => { webAuto = !web.value; });
+  field('company').addEventListener('input', () => {
+    if (!webAuto) return;
+    web.value = webs[key(field('company').value)] || '';
+  });
+
   form.addEventListener('input', render);
   form.addEventListener('change', render);
 

@@ -40,7 +40,7 @@ public class TrainingService
         var closesAt = start.AddMinutes(-Math.Max(0, _opt.CloseMinutesBefore));
         var can = t.Published && nowLocal < closesAt && taken < t.Capacity;
         var canCancel = t.Published && nowLocal < start && taken > 0;
-        return new TrainingDto(t.Id, t.Title, t.Description, t.Company, RoomOf(t),
+        return new TrainingDto(t.Id, t.Title, t.Description, t.Company, string.IsNullOrEmpty(t.Website) ? null : t.Website, RoomOf(t),
             Themes.CoverUrl(t), string.IsNullOrEmpty(t.Logo) ? null : "media/" + t.Logo,
             t.Date, t.Start, t.End, t.Capacity, taken, state, can, canCancel);
     }

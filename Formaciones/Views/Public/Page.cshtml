@@ -25,16 +25,24 @@
         <span class="p-month">@month</span>
         <span class="p-wd">@weekday</span>
       </div>
-      @if (t.Logo != null) { <span class="p-plate"><img src="@(url + t.Logo)" alt="@t.Company" /></span> }
+      @if (t.Logo != null)
+      {
+        if (t.Website != null) { <a class="p-plate" href="@t.Website" target="_blank" rel="noopener noreferrer" title="Web de @t.Company"><img src="@(url + t.Logo)" alt="@t.Company" /></a> }
+        else { <span class="p-plate"><img src="@(url + t.Logo)" alt="@t.Company" /></span> }
+      }
     </div>
 
     <div class="p-body">
-      <div class="p-eyebrow">Organiza · @t.Company</div>
+      <div class="p-eyebrow">Organiza · @if (t.Website != null) { <a href="@t.Website" target="_blank" rel="noopener noreferrer">@t.Company</a> } else { @t.Company }</div>
       <h1 class="p-h1">@t.Title</h1>
       <ul class="p-meta">
         <li><svg><use href="#i-cal"/></svg>@Fmt.LongDay(t.Date)</li>
         <li><svg><use href="#i-clock"/></svg>@t.Start – @t.End <span class="muted">· @Fmt.Duration(t.Start, t.End)</span></li>
         <li><svg><use href="#i-pin"/></svg>@t.Location</li>
+        @if (t.Website != null)
+        {
+          <li><svg><use href="#i-globe"/></svg><a href="@t.Website" target="_blank" rel="noopener noreferrer">Web de @t.Company <span class="muted">· @Fmt.Host(t.Website) ↗</span></a></li>
+        }
       </ul>
       <span class="p-badge @badgeKind">@badge</span>
       @if (!string.IsNullOrWhiteSpace(t.Description)) { <p class="p-desc">@t.Description</p> }

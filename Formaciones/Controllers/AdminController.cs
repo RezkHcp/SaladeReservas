@@ -160,7 +160,7 @@ public class AdminController : Controller
             .GroupBy(t => TrainingService.Key(t.Company))
             .Select(g => g.OrderByDescending(t => t.UpdatedUtc).First())
             .OrderBy(t => t.Company, StringComparer.CurrentCultureIgnoreCase)
-            .Select(t => (t.Company, Logo: LatestLogo(d, t.Company)))
+            .Select(t => (t.Company, Logo: LatestLogo(d, t.Company), Website: LatestWebsite(d, t.Company)))
             .ToList());
     }
 
@@ -169,6 +169,13 @@ public class AdminController : Controller
         var key = TrainingService.Key(company);
         return d.Trainings.Where(t => t.Logo.Length > 0 && TrainingService.Key(t.Company) == key)
                           .OrderByDescending(t => t.UpdatedUtc).Select(t => t.Logo).FirstOrDefault() ?? "";
+    }
+
+    private static string LatestWebsite(StoreData d, string company)
+    {
+        var key = TrainingService.Key(company);
+        return d.Trainings.Where(t => t.Website.Length > 0 && TrainingService.Key(t.Company) == key)
+                          .OrderByDescending(t => t.UpdatedUtc).Select(t => t.Website).FirstOrDefault() ?? "";
     }
 
     [HttpPost("guardar")]
@@ -225,6 +232,7 @@ public class AdminController : Controller
             t.Title = form.Title.Trim();
             t.Company = company;
             t.Description = (form.Description ?? "").Trim();
+            t.Website = TrainingForm.NormalizeUrl(form.Website) ?? "";
             t.Location = string.IsNullOrWhiteSpace(form.Location) ? _opt.Room : form.Location.Trim();
             t.Date = form.Date; t.Start = form.Start; t.End = form.End;
             t.Capacity = form.Capacity;
@@ -351,6 +359,6 @@ public class AdminController : Controller
     {
         Id = t.Id, Title = t.Title, Company = t.Company, Description = t.Description, Location = t.Location,
         Date = t.Date, Start = t.Start, End = t.End, Capacity = t.Capacity, Published = t.Published, Cover = t.Cover, Logo = t.Logo,
-        Theme = t.Theme,
+        Theme = t.Theme, Website = t.Website,
     };
 }
