@@ -65,20 +65,9 @@
   }
 
   /* =========================================================
-     Imágenes y QR
+     Imágenes y descargas
      ========================================================= */
   const img = p => !p ? '' : /^(data|blob):/.test(p) ? p : (D.ASSETS[p] || '');
-  const qrCache = {};
-  function qr(text) {
-    if (qrCache[text]) return qrCache[text];
-    const q = qrcode(0, 'M'); q.addData(text); q.make();
-    const n = q.getModuleCount(), m = 4, cell = 10;
-    const c = document.createElement('canvas'); c.width = c.height = (n + 2 * m) * cell;
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
-    return (qrCache[text] = c.toDataURL('image/png'));
-  }
   function download(name, href) {
     const a = document.createElement('a'); a.href = href; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
@@ -271,13 +260,13 @@
     tablet: ['Desliza las tarjetas con el ratón o usa las flechas y los puntos',
       'Pulsa «Reservar plaza» y escribe con el teclado de la pantalla',
       '«Cancelar mi plaza» pide el mismo correo con el que reservaste',
-      'El QR de la web de la empresa aparece al reservar'],
-    web: ['Es la página que se abre con el enlace del correo o del QR del panel',
-      'Reserva o cancela una plaza: se ve al momento en la tablet y en el panel',
-      '«Añadir al calendario» descarga el evento para Outlook',
-      'Cambia de formación con «Abrir otra»'],
+      '«Próxima» vuelve a la siguiente formación'],
+    web: ['Portada: la próxima formación destacada y el resto por meses',
+      'Pulsa una formación para ver su página y reservar o cancelar plaza',
+      'Lo que reserves aquí se ve al momento en la tablet y en el panel',
+      '«Añadir al calendario» descarga el evento para Outlook'],
     admin: ['«Nueva formación»: la portada se elige sola según el título',
-      'Abre una formación para ver los inscritos, copiar el enlace o el QR',
+      'Abre una formación para ver los inscritos, copiar el enlace o enviarlo por correo',
       'Prueba «Duplicar», «Exportar CSV» o quitar una inscripción',
       '«Visible en la tablet» oculta o muestra la formación'],
   };
@@ -290,7 +279,7 @@
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
     $('help').innerHTML = HELP[name].map(h => `<li>${esc(h)}</li>`).join('');
     if (name === 'web') {
-      if (opts && opts.id) Object.assign(web, { id: opts.id, mode: '', name: '', email: '', error: null });
+      if (opts && opts.id) Object.assign(web, { page: 'training', id: opts.id, mode: '', name: '', email: '', error: null });
       renderWeb(true);
     }
     if (name === 'admin') { if (opts && opts.route) route = opts.route; renderAdmin(true); }
@@ -311,7 +300,6 @@
     const cfg = { base: '', title: 'Formaciones', refreshMs: 2000, idleMs: 60000, autoplayMs: 10000, room: ROOM };
     const shim = `
       window.DEMO_IMG = p => parent.DEMO.img(p);
-      window.DEMO_QR = u => parent.DEMO.qr(u);
       window.fetch = async (url, opt) => {
         opt = opt || {};
         const D = parent.DEMO, u = String(url);
@@ -339,14 +327,150 @@
   /* =========================================================
      02 · Página de la formación (Views/Public/Page.cshtml)
      ========================================================= */
-  const web = { id: null, mode: '', name: '', email: '', error: null };
+  const web = { page: 'home', id: null, mode: '', name: '', email: '', error: null, filter: 'all' };
   let webWin = null;
 
-  function webPicker() {
-    const sel = $('webPick'), now = Date.now();
-    const list = ordered(db.trainings.filter(t => t.published)).map(t => dto(t, now));
-    sel.innerHTML = list.map(t => `<option value="${t.id}"${t.id === web.id ? ' selected' : ''}>${esc(Fmt.day(t.date))} · ${esc(t.title)}${t.state === 'past' ? ' (realizada)' : ''}</option>`).join('');
-    if (!list.some(t => t.id === web.id)) sel.insertAdjacentHTML('afterbegin', '<option selected disabled>Formación no disponible</option>');
+  /* Portada de la versión web (propuesta: solo en el prototipo) */
+  const HOME_CSS = `
+.p-top a { text-decoration: none; }
+.p-top .w-logo { display: flex; color: inherit; }
+.w-main { max-width: 64rem; margin: 0 auto; padding: 0 2rem 1rem; }
+.w-hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2.5rem; align-items: end; padding: 2.4rem 0 2.8rem; border-top: 1px solid #333; }
+.w-h1 { font-family: var(--font-head); font-weight: 500; font-size: 4.8rem; line-height: .92; letter-spacing: -.05em; margin: .7rem 0 0; }
+.w-lead { color: #cfcfcf; font-size: 1.08rem; margin: 0 0 1.6rem; }
+.w-stats { display: flex; gap: 2.2rem; }
+.w-stat b { display: block; font-family: var(--font-head); font-weight: 500; font-size: 2.5rem; letter-spacing: -.04em; line-height: 1; }
+.w-stat span { display: block; margin-top: .35rem; font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: #a5a5a5; }
+.w-label { display: flex; align-items: center; gap: .9rem; margin: 0 0 .9rem; font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--lime); }
+.w-label::after { content: ""; flex: 1; height: 1px; background: #333; }
+.w-next { display: block; color: inherit; text-decoration: none; border-radius: .6rem; }
+.w-next .p-card { transition: box-shadow .15s; }
+.w-next:hover .p-card, .w-next:focus-visible .p-card { box-shadow: 0 0 0 2px var(--lime); }
+.w-next .p-media { min-height: 23rem; }
+.w-next .p-h1 { font-size: 2.5rem; }
+.w-next .p-btn { margin-top: 1.5rem; }
+.w-tabs { display: flex; gap: .5rem; margin: 3rem 0 0; }
+.w-tabs button { all: unset; cursor: pointer; font-family: var(--font-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .05em;
+  padding: .55rem .9rem; border-radius: var(--r); box-shadow: inset 0 0 0 1px #444; color: #ddd; }
+.w-tabs button:hover { box-shadow: inset 0 0 0 1px #888; }
+.w-tabs button.on { background: var(--white); color: var(--black); box-shadow: none; }
+.w-tabs button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.w-month { display: flex; align-items: baseline; gap: .8rem; margin: 2.4rem 0 1rem; font-family: var(--font-head); font-weight: 500; font-size: 1.9rem; letter-spacing: -.03em; }
+.w-month small { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #a5a5a5; font-weight: 400; }
+.w-month::after { content: ""; flex: 1; height: 1px; background: #333; align-self: center; }
+.w-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+.w-card { display: flex; flex-direction: column; background: var(--graphite); border-radius: .6rem; overflow: hidden; color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.w-card:hover, .w-card:focus-visible { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--lime); outline: none; }
+.w-media { position: relative; aspect-ratio: 16 / 10; background: var(--tone, var(--graphite)); display: grid; place-items: center; overflow: hidden; }
+.w-media .cv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.w-media .p-plus { width: 22%; height: auto; aspect-ratio: 1; color: rgba(255,255,255,.22); }
+.w-date { position: absolute; left: .7rem; bottom: .7rem; z-index: 1; display: flex; flex-direction: column; line-height: 1; background: var(--lime); color: var(--black); border-radius: var(--r); padding: .4rem .6rem .45rem; }
+.w-date b { font-family: var(--font-head); font-weight: 500; font-size: 1.75rem; letter-spacing: -.04em; }
+.w-date span { margin-top: .25rem; font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .05em; }
+.w-plate { position: absolute; right: .7rem; top: .7rem; z-index: 1; background: var(--white); border-radius: var(--r); padding: .35rem .55rem; display: grid; place-items: center; }
+.w-plate img { display: block; max-height: 1.5rem; max-width: 6rem; }
+.w-body { display: flex; flex-direction: column; gap: .3rem; flex: 1; padding: 1rem 1.1rem 1.1rem; }
+.w-title { margin: .1rem 0 .15rem; font-family: var(--font-head); font-weight: 500; font-size: 1.32rem; line-height: 1.1; letter-spacing: -.025em; }
+.w-meta { color: #bdbdbd; font-size: .92rem; }
+.w-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: .9rem; }
+.w-go { font-size: .9rem; color: #ddd; }
+.w-card:hover .w-go { color: var(--lime); }
+.w-card.past .w-media { filter: grayscale(.6) brightness(.8); }
+.w-empty { color: #bdbdbd; padding: 1.5rem 0; }
+.w-footer { max-width: 64rem; margin: 3rem auto 0; padding: 1.4rem 2rem 2.6rem; display: flex; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid #333; font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #8a8a8a; }
+.w-back { display: inline-flex; align-items: center; gap: .45rem; margin: 0 0 1rem; color: #ddd; text-decoration: none; font-size: .95rem; }
+.w-back:hover { color: var(--lime); }
+`;
+
+  /* ---------- Portada de la versión web (/web): la próxima destacada y el resto por meses ---------- */
+  function badgeOf(t) {
+    const free = Math.max(0, t.capacity - t.taken);
+    if (t.state === 'past') return [`${t.taken} ${t.taken === 1 ? 'asistente' : 'asistentes'}`, 'off'];
+    if (t.state === 'live') return ['En curso', 'live'];
+    if (free === 0) return ['Completa', 'off'];
+    if (!t.canRegister) return ['Inscripción cerrada', 'off'];
+    return [free === 1 ? 'Queda 1 plaza' : `${free} plazas libres`, free <= 3 ? 'few' : 'open'];
+  }
+  const toneOf = id => ['violet', 'pink', 'graphite'][[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % 3];
+  function relDay(t) {
+    if (t.state === 'live') return 'En curso ahora';
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const d = Math.round((parseD(t.date) - d0) / 86400000);
+    return d <= 0 ? `Hoy a las ${t.start}` : d === 1 ? `Mañana a las ${t.start}` : d < 7 ? `En ${d} días` : d < 14 ? 'En 1 semana' : `En ${Math.floor(d / 7)} semanas`;
+  }
+
+  function homeCard(t) {
+    const [txt, kind] = badgeOf(t);
+    const [day, month, weekday] = Fmt.parts(t.date);
+    return `<a class="w-card${t.state === 'past' ? ' past' : ''}" href="#" data-open="${t.id}" data-tone="${toneOf(t.id)}">
+      <div class="w-media">${t.cover ? `<img class="cv" src="${img(t.cover)}" alt="" />` : '<svg class="p-plus"><use href="#hcp-plus"/></svg>'}
+        <div class="w-date"><b>${day}</b><span>${esc(month)} · ${esc(weekday.slice(0, 3))}</span></div>
+        ${t.logo ? `<span class="w-plate"><img src="${img(t.logo)}" alt="${esc(t.company)}" /></span>` : ''}</div>
+      <div class="w-body"><div class="p-eyebrow">${esc(t.company)}</div><h3 class="w-title">${esc(t.title)}</h3>
+        <div class="w-meta">${t.start} – ${t.end} · ${Fmt.duration(t.start, t.end)}</div>
+        <div class="w-foot"><span class="p-badge ${kind}">${txt}</span><span class="w-go">Ver formación →</span></div></div></a>`;
+  }
+
+  function homePage() {
+    const now = Date.now();
+    const all = ordered(db.trainings.filter(t => t.published)).map(t => dto(t, now));
+    const coming = all.filter(t => t.state !== 'past');
+    const past = all.filter(t => t.state === 'past').reverse();
+    const next = coming[0];
+    const freeSeats = coming.reduce((n, t) => n + (t.canRegister ? t.capacity - t.taken : 0), 0);
+    const firms = new Set(coming.map(t => key(t.company))).size;
+
+    let featured = '';
+    if (next) {
+      const [txt, kind] = badgeOf(next);
+      const [day, month, weekday] = Fmt.parts(next.date);
+      featured = `<div class="w-label">Próxima formación · ${esc(relDay(next))}</div>
+      <a class="w-next" href="#" data-open="${next.id}"><article class="p-card" data-tone="${toneOf(next.id)}">
+        <div class="p-media">${next.cover ? `<img src="${img(next.cover)}" alt="" />` : '<svg class="p-plus big"><use href="#hcp-plus"/></svg>'}
+          <div class="p-date"><span class="p-day">${day}</span><span class="p-month">${esc(month)}</span><span class="p-wd">${esc(weekday)}</span></div>
+          ${next.logo ? `<span class="p-plate"><img src="${img(next.logo)}" alt="${esc(next.company)}" /></span>` : ''}</div>
+        <div class="p-body"><div class="p-eyebrow">Organiza · ${esc(next.company)}</div><h2 class="p-h1">${esc(next.title)}</h2>
+          <ul class="p-meta"><li><svg><use href="#i-cal"/></svg>${esc(Fmt.longDay(next.date))}</li>
+            <li><svg><use href="#i-clock"/></svg>${next.start} – ${next.end} <span class="muted">· ${Fmt.duration(next.start, next.end)}</span></li>
+            <li><svg><use href="#i-pin"/></svg>${esc(next.location)}</li></ul>
+          <span class="p-badge ${kind}">${txt}</span><br />
+          <span class="p-btn lime"><svg class="p-plus"><use href="#hcp-plus"/></svg>${next.canRegister ? 'Ver y reservar plaza' : 'Ver formación'}</span></div>
+      </article></a>`;
+    }
+
+    let list;
+    const show = web.filter === 'past' ? past : coming.slice(1).filter(t => web.filter !== 'free' || t.canRegister);
+    if (!show.length) {
+      list = `<p class="w-empty">${web.filter === 'past' ? 'Todavía no hay formaciones realizadas.' : web.filter === 'free' ? 'No hay más formaciones con plazas libres.' : 'No hay más formaciones programadas.'}</p>`;
+    } else {
+      const groups = [];
+      for (const t of show) {
+        const k = t.date.slice(0, 7);
+        if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k, items: [] });
+        groups[groups.length - 1].items.push(t);
+      }
+      list = groups.map(g => {
+        const name = capFirst(intl(g.k + '-01', { month: 'long' }));
+        return `<h2 class="w-month">${name} <small>${g.k.slice(0, 4)} · ${g.items.length} ${g.items.length === 1 ? 'formación' : 'formaciones'}</small></h2>
+          <div class="w-grid">${g.items.map(homeCard).join('')}</div>`;
+      }).join('');
+    }
+    const tab = (k, label) => `<button type="button" data-filter="${k}" class="${web.filter === k ? 'on' : ''}">${label}</button>`;
+
+    return `<main class="w-main">
+      <section class="w-hero">
+        <div><div class="p-eyebrow">Calendario de formación</div><h1 class="w-h1">Formaciones<br />en la oficina</h1></div>
+        <div><p class="w-lead">Sesiones con empresas colaboradoras en la ${esc(ROOM.toLowerCase())}. Elige una formación y reserva tu plaza con tu nombre y tu correo. Si después no puedes venir, cancélala aquí o en la tablet de la sala.</p>
+          <div class="w-stats"><div class="w-stat"><b>${coming.length}</b><span>Próximas</span></div>
+            <div class="w-stat"><b>${freeSeats}</b><span>Plazas libres</span></div>
+            <div class="w-stat"><b>${firms}</b><span>Empresas</span></div></div></div>
+      </section>
+      ${featured || '<p class="w-empty">No hay formaciones programadas. Las nuevas convocatorias aparecerán aquí.</p>'}
+      <nav class="w-tabs">${tab('all', 'Todas las próximas')}${tab('free', 'Con plazas libres')}${tab('past', 'Realizadas')}</nav>
+      ${list}
+    </main>
+    <footer class="w-footer"><span>HCP · Formaciones</span><span>${esc(ROOM)} · Reserva también en la tablet de la sala</span></footer>`;
   }
 
   function icsFor(t) {
@@ -418,6 +542,7 @@
     }
 
     return `<main class="p-main">
+  <a class="w-back" href="#" data-home>← Todas las formaciones</a>
   <article class="p-card" data-tone="${tone}">
     <div class="p-media">
       ${t.cover ? `<img src="${img(t.cover)}" alt="" />` : `<svg class="p-plus big"><use href="#hcp-plus"/></svg>`}
@@ -444,9 +569,15 @@
   function renderWeb(top) {
     if (!webWin) return;
     const doc = webWin.document, t0 = byId(web.id);
-    const header = `<header class="p-top"><svg class="p-logo" role="img" aria-label="HCP"><use href="#hcp-logo"/></svg><span class="p-label">Formaciones</span></header>`;
+    const header = `<header class="p-top"><a class="w-logo" href="#" data-home aria-label="Formaciones HCP"><svg class="p-logo" role="img" aria-label="HCP"><use href="#hcp-logo"/></svg></a><a class="p-label" href="#" data-home>Formaciones</a></header>`;
+    if (web.page === 'home') {
+      $('uWeb').innerHTML = `<span class="lock">🔒</span>${esc(ROOT)}/web`;
+      doc.title = 'Formaciones · HCP';
+      doc.body.innerHTML = sprite + header + homePage();
+      if (top) webWin.scrollTo(0, 0);
+      return;
+    }
     $('uWeb').innerHTML = `<span class="lock">🔒</span>${esc(shareUrl(web.id || ''))}${web.mode === 'cancel' ? '?accion=cancelar' : ''}`;
-    webPicker();
     if (!t0 || !t0.published) {
       doc.title = 'Formación no disponible · Formaciones HCP';
       doc.body.innerHTML = sprite + header + `<main class="p-main p-missing"><svg class="p-plus"><use href="#hcp-plus"/></svg>
@@ -465,8 +596,12 @@
   function bindWeb(w) {
     const doc = w.document;
     doc.addEventListener('click', e => {
+      const f = e.target.closest('button[data-filter]');
+      if (f) { web.filter = f.dataset.filter; const y = w.scrollY; renderWeb(false); w.scrollTo(0, y); return; }
       const a = e.target.closest('a'); if (!a) return;
       if (a.hasAttribute('data-ext')) { e.preventDefault(); extLink(a.getAttribute('href')); return; }
+      if (a.hasAttribute('data-home')) { e.preventDefault(); Object.assign(web, { page: 'home', mode: '', name: '', email: '', error: null }); renderWeb(true); return; }
+      if (a.dataset.open) { e.preventDefault(); Object.assign(web, { page: 'training', id: a.dataset.open, mode: '', name: '', email: '', error: null }); renderWeb(true); return; }
       if (a.hasAttribute('data-ics')) { e.preventDefault(); const t = byId(web.id); if (t) downloadText(`formacion-${t.date}.ics`, 'text/calendar;charset=utf-8', icsFor(dto(t))); return; }
       if (a.hasAttribute('data-mode')) { e.preventDefault(); Object.assign(web, { mode: a.dataset.mode, name: '', email: '', error: null }); renderWeb(false); }
     });
@@ -577,7 +712,7 @@
       <div class="share-actions"><a class="btn primary" href="${esc(mailtoFor(t, share))}" data-act="mail">Enviar por correo <svg class="plus"><use href="#hcp-plus"/></svg></a>
         <a class="btn" href="#" data-act="open-web" data-id="${t.id}">Abrir la página</a></div>
     </div>
-    <div class="share-qr"><img src="${qr(share)}" alt="Código QR del enlace" /><a href="#" data-act="qr" data-id="${t.id}">Descargar QR</a></div></section>
+    </section>
     <div class="page-head small"><h2 class="h2">Inscritos <span class="count">${regs.length}</span></h2><a class="btn" href="#" data-act="export" data-id="${t.id}">Exportar CSV</a></div>
     ${regs.length === 0 ? '<p class="empty">Todavía no hay inscripciones.</p>' : `<table class="list"><thead><tr><th class="num">#</th><th>Nombre</th><th>Correo</th><th>Inscrito el</th><th>Origen</th><th></th></tr></thead><tbody>
       ${regs.map((r, i) => `<tr><td class="num mono">${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.email || '—')}</td><td class="mono nowrap">${Fmt.stamp(r.created)}</td><td>${src(r.source)}</td>
@@ -632,7 +767,7 @@
           <label class="f"><span class="eyebrow">Sala</span><input name="Location" maxlength="100" placeholder="${ROOM}" value="${esc(m.location)}" /></label>
           <label class="f span2"><span class="eyebrow">Web de la empresa (opcional)</span>
             <input name="Website" maxlength="200" inputmode="url" autocomplete="off" placeholder="https://www.empresa.com" data-pv="web" data-webs="${esc(webs)}" value="${esc(m.website)}" />
-            <span class="hint">Se enlaza en la página para compartir y aparece como código QR en la tablet. Si la empresa ya tiene web guardada, se rellena sola.</span></label>
+            <span class="hint">Se enlaza en la página web de la formación. Si la empresa ya tiene web guardada, se rellena sola.</span></label>
           <label class="f"><span class="eyebrow">Día</span><input name="Date" type="date" required data-pv="date" value="${esc(m.date)}" /></label>
           <div class="f two"><label><span class="eyebrow">Inicio</span><input name="Start" type="time" step="300" required data-pv="start" value="${esc(m.start)}" /></label>
             <label><span class="eyebrow">Fin</span><input name="End" type="time" step="300" required data-pv="end" value="${esc(m.end)}" /></label></div>
@@ -774,7 +909,6 @@
       if (act === 'tablet') go('tablet');
       else if (act === 'open-web') go('web', { id: a.dataset.id });
       else if (act === 'export') exportCsv(a.dataset.id);
-      else if (act === 'qr') download(`qr-${a.dataset.id}.png`, qr(shareUrl(a.dataset.id)));
       else if (act === 'copy') {
         const i = doc.getElementById('shareUrl');
         const done = () => { a.textContent = 'Copiado ✓'; setTimeout(() => a.textContent = 'Copiar enlace', 2000); };
@@ -806,7 +940,7 @@
   /* =========================================================
      Arranque
      ========================================================= */
-  window.DEMO = { img, qr, feed, register, cancel: (id, email) => cancel(id, email) };
+  window.DEMO = { img, feed, register, cancel: (id, email) => cancel(id, email) };
   load();
   document.body.insertAdjacentHTML('afterbegin', sprite);
   const st = document.createElement('style');
@@ -815,21 +949,18 @@
   document.head.appendChild(st);
 
   // Primera formación con plazas para la página web
-  const firstOpen = () => { const now = Date.now(); const l = ordered(db.trainings.filter(t => t.published)).map(t => dto(t, now)); return (l.find(t => t.canRegister) || l[0] || {}).id; };
-  web.id = firstOpen();
 
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
-  $('webPick').addEventListener('change', e => { Object.assign(web, { id: e.target.value, mode: '', name: '', email: '', error: null }); renderWeb(true); });
   $('btnReset').addEventListener('click', () => {
     if (!confirm('¿Volver a las formaciones de ejemplo? Se pierden los cambios hechos en el prototipo.')) return;
-    seed(); web.id = firstOpen(); Object.assign(web, { mode: '', name: '', email: '', error: null }); route = { page: 'list', past: false };
+    seed(); Object.assign(web, { page: 'home', id: null, mode: '', name: '', email: '', error: null, filter: 'all' }); route = { page: 'list', past: false };
     renderWeb(true); renderAdmin(true);
     toast('Formaciones de ejemplo restablecidas.');
   });
 
   fit();
   bootTablet();
-  Promise.all([blankDoc(views.web.frame, D.CSS.public), blankDoc(views.admin.frame, D.CSS.admin)]).then(([ww, aw]) => {
+  Promise.all([blankDoc(views.web.frame, D.CSS.public + HOME_CSS), blankDoc(views.admin.frame, D.CSS.admin)]).then(([ww, aw]) => {
     webWin = ww; adminWin = aw;
     ww.document.querySelector('head').insertAdjacentHTML('beforeend', '<meta name="viewport" content="width=1200" />');
     bindWeb(ww); bindAdmin(aw);

@@ -1,7 +1,0 @@
-{
-  "name": "formaciones-prototipo",
-  "private": true,
-  "description": "Genera docs/prototipo.html (prototipo sin servidor con datos inventados)",
-  "scripts": { "build": "node build.js" },
-  "dependencies": { "qrcode-generator": "1.4.4" }
-}

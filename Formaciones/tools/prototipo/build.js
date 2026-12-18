@@ -41,13 +41,16 @@ THEMES.push({ key: 'general', label: gen[1], words: [] });
 let kioskBody = read(path.join(ROOT, 'Views/Home/Index.cshtml'));
 kioskBody = patch(kioskBody, '@ViewBag.Title', 'Formaciones', 'la vista de la tablet');
 kioskBody = kioskBody.replace(/@section Scripts \{[\s\S]*\}\s*$/, '');
+// Sin QR en el prototipo: queda un contenedor vacío (kiosk.js solo lo oculta)
+kioskBody = patch(kioskBody, kioskBody.match(/<div id="shWeb"[\s\S]*?<\/div>/)[0], '<div id="shWeb" hidden></div>', 'la vista de la tablet (QR)');
 if (/@[A-Za-z(]/.test(kioskBody.replace(/[\w.-]+@[\w.-]+\.\w+/g, ''))) throw new Error('La vista de la tablet tiene código Razor que el generador no conoce.');
 
 let kioskJs = read(W('js/kiosk.js'));
 kioskJs = patch(kioskJs, "const media = p => p ? CFG.base + p : '';", "const media = p => p ? window.DEMO_IMG(p) : '';", 'kiosk.js (imágenes)');
-kioskJs = patch(kioskJs,
-  "$('shWebQr').src = `${CFG.base}api/trainings/${encodeURIComponent(t.id)}/web-qr.png?u=${encodeURIComponent(t.website)}`;",
-  "$('shWebQr').src = window.DEMO_QR(t.website);", 'kiosk.js (QR)');
+// El prototipo no muestra códigos QR: el bloque de la web de la empresa queda siempre oculto
+const webBlock = kioskJs.match(/ *\/\/ Web de la empresa:[^\n]*\n *\$\('shWeb'\)\.hidden = !t\.website;\n *if \(t\.website\) \{[\s\S]*?\n *\}\n/);
+if (!webBlock) throw new Error('No se puede adaptar kiosk.js (QR): no se encuentra el bloque de la web de la empresa.');
+kioskJs = patch(kioskJs, webBlock[0], "    $('shWeb').hidden = true;\n", 'kiosk.js (QR)');
 // En el prototipo la tablet va dentro de la página: solo pantalla completa con su botón
 kioskJs = patch(kioskJs, "fsAuto = localStorage.getItem('formaciones.fs') !== '0';", 'fsAuto = false;', 'kiosk.js (pantalla completa)');
 
@@ -70,10 +73,8 @@ const DATA = {
 
 // Dentro de <script>: "</" se escribe "<\/" para no cerrar la etiqueta antes de tiempo
 const safe = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
-const qr = read(require.resolve('qrcode-generator/qrcode.js', { paths: [__dirname, process.cwd()] }));
 let html = read(path.join(__dirname, 'shell.html'));
 html = patch(html, '/*@DATA@*/', 'window.DEMO_DATA = ' + safe(JSON.stringify(DATA)) + ';', 'shell.html');
-html = patch(html, '/*@QR@*/', safe(qr), 'shell.html');
 html = patch(html, '/*@DEMO@*/', safe(read(path.join(__dirname, 'demo.js'))), 'shell.html');
 html = patch(html, '@FAVICON@', DATA.FAVICON, 'shell.html');
 

@@ -82,12 +82,14 @@ La primera vez se crean **formaciones de ejemplo** de empresas ficticias, con lo
 
 ### Prototipo sin servidor
 
-`docs/prototipo.html` es un único archivo para probar la app **sin instalar nada**: se abre con doble clic en Chrome o Edge y tiene las tres pantallas (tablet de la sala, página web del enlace y panel de gestión) con formaciones inventadas. Se puede reservar, cancelar, crear o editar formaciones, subir logos, ver el QR y exportar el CSV; los cambios se guardan solo en ese navegador y se vuelve al principio con «Restablecer ejemplos».
+`docs/prototipo.html` es un único archivo para probar la app **sin instalar nada**: se abre con doble clic en Chrome o Edge y tiene las tres pantallas (tablet de la sala, página web y panel de gestión) con formaciones inventadas. Se puede reservar, cancelar, crear o editar formaciones, subir logos y exportar el CSV; los cambios se guardan solo en ese navegador y se vuelve al principio con «Restablecer ejemplos».
+
+Diferencias con la app: el prototipo incluye una **portada de la versión web** (`/web`: la próxima formación destacada y el resto por meses) que todavía es una propuesta, y **no muestra códigos QR** (ni el de la web de la empresa en la tablet ni el del enlace en el panel).
 
 Usa el CSS, el JS y las ilustraciones reales de `wwwroot`. Tras cambiar la app, regenéralo con:
 
 ```bash
-cd tools/prototipo && npm install && node build.js
+node tools/prototipo/build.js
 ```
 
 ## 2. Publicar en IIS (aplicación `/formaciones`)
