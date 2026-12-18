@@ -29,7 +29,7 @@ public class AppOptions
     public int CloseMinutesBefore { get; set; }
     /// <summary>Tamaño máximo de cada imagen subida, en MB.</summary>
     public int MaxImageMb { get; set; } = 8;
-    /// <summary>Página pública de cada formación (/f/{id}) para compartir el enlace por correo o con un QR.</summary>
+    /// <summary>Página pública de cada formación (/f/{id}) para compartir el enlace por correo.</summary>
     public bool PublicLinks { get; set; } = true;
     /// <summary>Dirección con la que se construyen los enlaces que se comparten (vacío = la que usa el panel).
     /// Ej.: "https://formacion.hcp.es/formaciones".</summary>

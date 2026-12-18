@@ -201,11 +201,8 @@ fieldset.img-field legend { padding: 0; margin-bottom: .1rem; }
 .themes.overridden::after { content: "Hay una foto propia: se usa en lugar de la ilustración."; font-size: .8rem; color: #6f6f6f; }
 
 /* Compartir enlace */
-.share { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; border: 1px solid var(--line); border-radius: .4rem; padding: 1.2rem 1.4rem; margin: 0 0 2rem; }
+.share { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: center; border: 1px solid var(--line); border-radius: .4rem; padding: 1.2rem 1.4rem; margin: 0 0 2rem; }
 .share h2 { margin: 0 0 .3rem; }
 .share-link { display: flex; gap: .5rem; margin: .7rem 0; }
 .share-link input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: .85rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
 .share-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.share-qr { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .8rem; }
-.share-qr img { width: 8.5rem; height: 8.5rem; image-rendering: pixelated; border: 1px solid #ddd; }
-@media (max-width: 700px) { .share { grid-template-columns: 1fr; } }

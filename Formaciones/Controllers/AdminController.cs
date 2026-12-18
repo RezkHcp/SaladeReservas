@@ -296,17 +296,6 @@ public class AdminController : Controller
         return View(data.Dto);
     }
 
-    /// <summary>Código QR del enlace de la formación (para carteles o diapositivas).</summary>
-    [HttpGet("{id}/qr.png")]
-    public IActionResult Qr(string id, bool download = false)
-    {
-        if (!_opt.PublicLinks || !System.Text.RegularExpressions.Regex.IsMatch(id, "^[a-f0-9]{12}$")) return NotFound();
-        using var gen = new QRCoder.QRCodeGenerator();
-        using var data = gen.CreateQrCode(PublicController.LinkTo(Request, _opt, id), QRCoder.QRCodeGenerator.ECCLevel.M);
-        var png = new QRCoder.PngByteQRCode(data).GetGraphic(12, new byte[] { 0x1f, 0x1f, 0x22 }, new byte[] { 0xff, 0xff, 0xff }, true);
-        return download ? File(png, "image/png", $"qr-formacion-{id}.png") : File(png, "image/png");
-    }
-
     [HttpPost("{id}/inscribir")]
     public async Task<IActionResult> AddRegistration(string id, string name, string? email)
     {

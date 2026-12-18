@@ -9,7 +9,7 @@ using Formaciones.Services;
 namespace Formaciones.Controllers;
 
 /// <summary>
-/// Página de cada formación para compartir por correo o con un QR (/f/{id}).
+/// Página de cada formación para compartir por correo (/f/{id}).
 /// Se abre desde el ordenador (diseño solo de escritorio), sin clave de la tablet ni usuario: muestra la formación y permite
 /// reservar o cancelar la plaza (con las mismas reglas que la tablet) y añadirla al calendario.
 /// No muestra quién está inscrito. Se desactiva con App:PublicLinks = false.

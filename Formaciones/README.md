@@ -1,6 +1,6 @@
 # Formaciones HCP · calendario y reservas para tablet
 
-Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones que imparten **empresas colaboradoras externas** en la sala de formación, como **tarjetas con imagen** que se **deslizan** con el dedo, y permite **reservar o cancelar plaza** desde la propia pantalla. Una persona encargada gestiona el calendario desde un **panel web** al que entra con su **usuario de Windows**, y puede **compartir cada formación con un enlace** (por correo o con un QR) para reservar también desde el ordenador.
+Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones que imparten **empresas colaboradoras externas** en la sala de formación, como **tarjetas con imagen** que se **deslizan** con el dedo, y permite **reservar o cancelar plaza** desde la propia pantalla. Una persona encargada gestiona el calendario desde un **panel web** al que entra con su **usuario de Windows**, y puede **compartir cada formación con un enlace** (por correo) para reservar también desde el ordenador.
 
 ![Tablet: tarjeta central con foto y las vecinas asomando](docs/tablet.jpg)
 
@@ -10,7 +10,6 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 - **Portada automática:** no hace falta buscar una foto. Cada formación usa una **ilustración de arquitectura a línea** (estilo plano técnico sobre grafito, con acentos Lime) según su tema (BIM, paramétrico, fachadas, energía, sostenibilidad, madera, estructuras, obra, interiorismo, paisaje, urbanismo, visualización o general), que se **detecta sola por el título y la descripción**. Desde el panel se puede fijar otra, subir una foto propia o dejarla sin imagen (color de la marca con el símbolo plus).
 - Al abrir se muestra **la próxima** formación; hacia atrás se ven las realizadas del último mes. Botón **Próxima** para volver.
 - **Reservar plaza:** **nombre y correo obligatorios**, con **teclado táctil propio**. La confirmación se muestra solo en pantalla (no se envía correo). No admite dos reservas con el mismo correo ni con el mismo nombre (sin distinguir mayúsculas ni tildes), ni más inscritos que plazas, aunque reserven a la vez.
-- **Web de la empresa:** si la formación la tiene, la ficha de reserva muestra un **código QR** para abrirla en el móvil (la tablet no sale de la aplicación).
 - **Cancelar plaza:** en la tarjeta, «¿No puedes ir? Cancelar mi plaza» pide **el mismo correo con el que se reservó** y libera la plaza. Se puede hasta la hora de inicio.
 - **Modo reposo:** si nadie toca la pantalla durante 1 min, vuelve a la próxima formación y las va pasando solas cada 10 s. Se actualiza cada minuto y se recarga sola al publicar una versión nueva.
 
@@ -19,7 +18,7 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 **Enlace de cada formación** (`/formaciones/f/<id>`)
 - Página **para el ordenador** (sin versión móvil: en un teléfono se ve la misma página, reducida) con la portada, el logo, los datos, las plazas libres y el **enlace a la web de la empresa** (se abre en otra pestaña). Se puede **reservar** (nombre y correo), **cancelar** (con el correo de la reserva) y **añadirla al calendario** (archivo `.ics` para Outlook, con aviso 15 min antes).
 - Mismas reglas que la tablet: aforo, duplicados, cierre de inscripciones y dominios de correo admitidos. No muestra quién está inscrito.
-- Desde el **detalle** de la formación en el panel: **Copiar enlace**, **Enviar por correo** (abre Outlook con el asunto y el texto ya escritos: título, día, hora, sala, descripción y enlace; solo falta elegir destinatarios) y **código QR** descargable para carteles o la pantalla de la sala.
+- Desde el **detalle** de la formación en el panel: **Copiar enlace**, **Enviar por correo** (abre Outlook con el asunto y el texto ya escritos: título, día, hora, sala, descripción y enlace; solo falta elegir destinatarios).
 
 ![Página de la formación en el ordenador](docs/enlace.jpg)
 
@@ -45,7 +44,7 @@ Formaciones/
 ├─ Controllers/
 │  ├─ HomeController.cs           tablet + API (/api/trainings, /api/token, …/register, …/cancel) + imágenes (/media)
 │  ├─ PublicController.cs         enlace de cada formación /f/<id> (reservar, cancelar, calendario .ics)
-│  └─ AdminController.cs          panel /admin (formaciones, imágenes, inscritos, CSV, QR)
+│  └─ AdminController.cs          panel /admin (formaciones, imágenes, inscritos, CSV)
 ├─ Models/Models.cs
 ├─ Services/
 │  ├─ TrainingStore.cs            archivo JSON con escritura atómica y copia .bak
@@ -84,7 +83,11 @@ La primera vez se crean **formaciones de ejemplo** de empresas ficticias, con lo
 
 `docs/prototipo.html` es un único archivo para probar la app **sin instalar nada**: se abre con doble clic en Chrome o Edge y tiene las tres pantallas (tablet de la sala, página web y panel de gestión) con formaciones inventadas. Se puede reservar, cancelar, crear o editar formaciones, subir logos y exportar el CSV; los cambios se guardan solo en ese navegador y se vuelve al principio con «Restablecer ejemplos».
 
-Diferencias con la app: el prototipo incluye una **portada de la versión web** (`/web`: la próxima formación destacada y el resto por meses) que todavía es una propuesta, y **no muestra códigos QR** (ni el de la web de la empresa en la tablet ni el del enlace en el panel).
+Diferencias con la app (propuestas que solo están en el prototipo):
+
+- **Versión web con el diseño de la tablet**: la misma pantalla de tarjetas, adaptada al navegador (ratón y teclado del ordenador, sin teclado en pantalla ni pantalla completa), con la web de la empresa en cada tarjeta y «Añadir a mi calendario» al reservar. El enlace de cada formación (`/f/{id}`, «Abrir la página» en el panel) abre directamente su reserva y, al terminar, vuelve a la portada.
+- **Catering**: casilla «Incluye catering» en el formulario; se ve en las tarjetas y en la ficha de reserva de la tablet y de la web, y en el panel.
+- **Sin «Ver tablet»** en el menú del panel: lo que se ve en la web es lo mismo que en la tablet.
 
 Usa el CSS, el JS y las ilustraciones reales de `wwwroot`. Tras cambiar la app, regenéralo con:
 
@@ -152,7 +155,7 @@ FORM_URL="https://servidor.tudominio.com/formaciones/" FORM_KEY="<clave>" ./star
 - **Nueva formación:** título, **empresa organizadora** (autocompleta las ya usadas), **web de la empresa** (opcional; se rellena sola si la empresa ya la tiene guardada), sala (propone la habitual), día, horario, plazas, descripción, **logo de la empresa** y si es visible en la tablet. A la derecha, una **vista previa** de cómo se verá la tarjeta.
 - **Portada:** por defecto **Automática**: mientras escribes el título, el panel muestra qué ilustración se usará. Puedes fijar otra pulsando su miniatura, elegir *Sin imagen* o subir una **foto propia (opcional)**, que sustituye a la ilustración. Las palabras clave de cada tema están en `Services/Themes.cs`.
 - **Imágenes:** JPG, PNG o WebP. El navegador las **reduce antes de subirlas** (foto a 1920 px, logo a 800 px), así que se puede subir una foto del móvil sin más. Si la empresa ya tiene logo de otra formación, **se reutiliza** solo: normalmente basta con subir el logo la primera vez. Las imágenes que dejan de usarse se borran.
-- **Detalle:** portada, datos, **Compartir** (enlace, correo y QR), lista de inscritos (con fecha y si se apuntaron desde la tablet, el enlace o el panel), **añadir** o **quitar** inscripciones (cancelación desde la plataforma), **exportar CSV** y **duplicar** (para repetir una formación en otra fecha).
+- **Detalle:** portada, datos, **Compartir** (enlace y correo), lista de inscritos (con fecha y si se apuntaron desde la tablet, el enlace o el panel), **añadir** o **quitar** inscripciones (cancelación desde la plataforma), **exportar CSV** y **duplicar** (para repetir una formación en otra fecha).
 - **Exportar inscritos:** CSV de todas las formaciones (separador `;`, se abre directamente en Excel).
 - No deja bajar las plazas por debajo de los inscritos ni guardar una hora de fin anterior a la de inicio.
 

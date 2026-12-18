@@ -41,16 +41,37 @@ THEMES.push({ key: 'general', label: gen[1], words: [] });
 let kioskBody = read(path.join(ROOT, 'Views/Home/Index.cshtml'));
 kioskBody = patch(kioskBody, '@ViewBag.Title', 'Formaciones', 'la vista de la tablet');
 kioskBody = kioskBody.replace(/@section Scripts \{[\s\S]*\}\s*$/, '');
-// Sin QR en el prototipo: queda un contenedor vacío (kiosk.js solo lo oculta)
-kioskBody = patch(kioskBody, kioskBody.match(/<div id="shWeb"[\s\S]*?<\/div>/)[0], '<div id="shWeb" hidden></div>', 'la vista de la tablet (QR)');
 if (/@[A-Za-z(]/.test(kioskBody.replace(/[\w.-]+@[\w.-]+\.\w+/g, ''))) throw new Error('La vista de la tablet tiene código Razor que el generador no conoce.');
 
 let kioskJs = read(W('js/kiosk.js'));
 kioskJs = patch(kioskJs, "const media = p => p ? CFG.base + p : '';", "const media = p => p ? window.DEMO_IMG(p) : '';", 'kiosk.js (imágenes)');
-// El prototipo no muestra códigos QR: el bloque de la web de la empresa queda siempre oculto
-const webBlock = kioskJs.match(/ *\/\/ Web de la empresa:[^\n]*\n *\$\('shWeb'\)\.hidden = !t\.website;\n *if \(t\.website\) \{[\s\S]*?\n *\}\n/);
-if (!webBlock) throw new Error('No se puede adaptar kiosk.js (QR): no se encuentra el bloque de la web de la empresa.');
-kioskJs = patch(kioskJs, webBlock[0], "    $('shWeb').hidden = true;\n", 'kiosk.js (QR)');
+// Ganchos del prototipo: catering y web de la empresa en la tarjeta y en la ficha,
+// aviso al cerrar la ficha y enlace directo a la reserva de una formación (/f/<id>)
+kioskJs = patch(kioskJs, "      `<span>${icon('i-clock')}${durLabel(dur)}</span>`,\n",
+  "      `<span>${icon('i-clock')}${durLabel(dur)}</span>`,\n      ...(window.DEMO_META ? window.DEMO_META(t, icon, esc) : []),\n", 'kiosk.js (datos de la tarjeta)');
+kioskJs = patch(kioskJs, "    $('shDur').textContent = durLabel(toMin(t.end) - toMin(t.start));\n",
+  "    $('shDur').textContent = durLabel(toMin(t.end) - toMin(t.start));\n    if (window.DEMO_SIDE) window.DEMO_SIDE(t);\n", 'kiosk.js (ficha)');
+kioskJs = patch(kioskJs, "    closeOv($('sheet'));\n    current = null;\n",
+  "    closeOv($('sheet'));\n    current = null;\n    if (window.DEMO_CLOSED) window.DEMO_CLOSED();\n", 'kiosk.js (cerrar ficha)');
+kioskJs = patch(kioskJs, "  /* ---------------- Arranque ---------------- */\n", `  window.KIOSK = {
+    ready: () => !!feed,
+    current: () => current,
+    async open(id, m) {
+      for (let k = 0; k < 40 && refreshing; k++) await new Promise(r => setTimeout(r, 50));
+      await refresh();
+      const i = items.findIndex(x => x.id === id);
+      if (i < 0) return false;
+      if (isOpen($('sheet'))) closeSheet();
+      go(i, false);
+      const t = items[i];
+      if (m === 'cancel' ? !t.canCancel : !t.canRegister) return false;
+      openSheet(t, m);
+      return true;
+    }
+  };
+
+  /* ---------------- Arranque ---------------- */
+`, 'kiosk.js (enlace directo)');
 // En el prototipo la tablet va dentro de la página: solo pantalla completa con su botón
 kioskJs = patch(kioskJs, "fsAuto = localStorage.getItem('formaciones.fs') !== '0';", 'fsAuto = false;', 'kiosk.js (pantalla completa)');
 

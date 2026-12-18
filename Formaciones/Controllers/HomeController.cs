@@ -74,18 +74,6 @@ public class ApiController : ControllerBase
         return result.Success ? Ok(result) : Conflict(result);
     }
 
-    /// <summary>QR con la web de la empresa, para abrirla en el móvil desde la tablet.</summary>
-    [HttpGet("trainings/{id}/web-qr.png")]
-    public async Task<IActionResult> WebQr(string id, [FromServices] TrainingStore store, CancellationToken ct)
-    {
-        var url = await store.ReadAsync(d => d.Trainings.FirstOrDefault(t => t.Id == id && t.Published)?.Website, ct);
-        if (string.IsNullOrEmpty(url)) return NotFound();
-        using var gen = new QRCoder.QRCodeGenerator();
-        using var data = gen.CreateQrCode(url, QRCoder.QRCodeGenerator.ECCLevel.M);
-        Response.Headers.CacheControl = "public,max-age=3600";
-        return File(new QRCoder.PngByteQRCode(data).GetGraphic(10, new byte[] { 0, 0, 0 }, new byte[] { 255, 255, 255 }, true), "image/png");
-    }
-
     [HttpPost("trainings/{id}/cancel")]
     public async Task<IActionResult> Cancel(string id, [FromBody] CancelRequest? req, CancellationToken ct)
     {

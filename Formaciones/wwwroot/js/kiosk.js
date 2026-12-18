@@ -12,7 +12,6 @@
   const api = p => CFG.base + p;
   // Portadas y logos llegan como ruta relativa a la aplicación (media/…, img/themes/…)
   const media = p => p ? CFG.base + p : '';
-  const hostOf = u => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return u; } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (id, cls) => `<svg class="${cls || ''}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
@@ -370,12 +369,6 @@
     $('shLogoBox').hidden = !t.logo;
     if (t.logo) $('shLogo').src = media(t.logo);
     $('shCompany').textContent = t.company;
-    // Web de la empresa: la tablet no navega fuera de la app, así que se ofrece como QR para el móvil
-    $('shWeb').hidden = !t.website;
-    if (t.website) {
-      $('shWebQr').src = `${CFG.base}api/trainings/${encodeURIComponent(t.id)}/web-qr.png?u=${encodeURIComponent(t.website)}`;
-      $('shWebHost').textContent = hostOf(t.website);
-    }
     $('shTitle').textContent = t.title;
     $('shDate').textContent = longDate(t.date);
     $('shTime').textContent = `${t.start} – ${t.end}`;
