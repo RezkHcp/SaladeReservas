@@ -1,6 +1,6 @@
 # Formaciones HCP · calendario y reservas para tablet
 
-Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones que imparten **empresas colaboradoras externas** en la sala de formación, como **tarjetas con imagen** que se **deslizan** con el dedo, y permite **reservar o cancelar plaza** desde la propia pantalla. Una persona encargada gestiona el calendario desde un **panel web** al que entra con su **usuario de Windows**, y puede **compartir cada formación con un enlace** (por correo o con un QR) para reservar también desde el PC o el móvil.
+Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a pantalla completa en una **tablet Linux en horizontal**. Muestra las formaciones que imparten **empresas colaboradoras externas** en la sala de formación, como **tarjetas con imagen** que se **deslizan** con el dedo, y permite **reservar o cancelar plaza** desde la propia pantalla. Una persona encargada gestiona el calendario desde un **panel web** al que entra con su **usuario de Windows**, y puede **compartir cada formación con un enlace** (por correo o con un QR) para reservar también desde el ordenador.
 
 ![Tablet: tarjeta central con foto y las vecinas asomando](docs/tablet.jpg)
 
@@ -17,11 +17,11 @@ Aplicación web (ASP.NET Core 8 MVC) que se publica en **IIS** y se abre a panta
 ![Reserva de plaza con teclado táctil](docs/reserva.jpg)
 
 **Enlace de cada formación** (`/formaciones/f/<id>`)
-- Página adaptada al **móvil y al PC** con la portada, el logo, los datos, las plazas libres y el **enlace a la web de la empresa** (se abre en otra pestaña). Se puede **reservar** (nombre y correo), **cancelar** (con el correo de la reserva) y **añadirla al calendario** (archivo `.ics` para Outlook, Google o iPhone, con aviso 15 min antes).
+- Página **para el ordenador** (sin versión móvil: en un teléfono se ve la misma página, reducida) con la portada, el logo, los datos, las plazas libres y el **enlace a la web de la empresa** (se abre en otra pestaña). Se puede **reservar** (nombre y correo), **cancelar** (con el correo de la reserva) y **añadirla al calendario** (archivo `.ics` para Outlook, con aviso 15 min antes).
 - Mismas reglas que la tablet: aforo, duplicados, cierre de inscripciones y dominios de correo admitidos. No muestra quién está inscrito.
 - Desde el **detalle** de la formación en el panel: **Copiar enlace**, **Enviar por correo** (abre Outlook con el asunto y el texto ya escritos: título, día, hora, sala, descripción y enlace; solo falta elegir destinatarios) y **código QR** descargable para carteles o la pantalla de la sala.
 
-![Página de la formación en el móvil](docs/enlace.jpg)
+![Página de la formación en el ordenador](docs/enlace.jpg)
 
 ## Diseño según el Manual de marca HCP v1.0
 

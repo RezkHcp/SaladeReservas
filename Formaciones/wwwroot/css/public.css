@@ -1,4 +1,4 @@
-/* HCP · Formaciones — página de una formación para compartir (/f/{id}). Móvil primero. Manual de marca HCP v1.0. */
+/* HCP · Formaciones — página de una formación para compartir (/f/{id}). Solo versión de ordenador (sin diseño móvil). Manual de marca HCP v1.0. */
 @font-face { font-family: "Inter Tight"; font-weight: 400; font-display: swap; src: url("../fonts/inter-tight-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter Tight"; font-weight: 500; font-display: swap; src: url("../fonts/inter-tight-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter";       font-weight: 400; font-display: swap; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); }
@@ -21,7 +21,7 @@ html { font-size: 16px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; background: var(--black); color: var(--white);
   font-family: var(--font-body); line-height: 1.45; -webkit-font-smoothing: antialiased;
-  padding: 0 0 env(safe-area-inset-bottom);
+  min-width: 1100px;   /* misma composición en cualquier pantalla; en un móvil se ve reducida */
 }
 a { color: inherit; text-underline-offset: .2em; }
 svg { flex: none; }
@@ -31,17 +31,17 @@ svg { flex: none; }
 /* Cabecera */
 .p-top {
   display: flex; align-items: center; justify-content: space-between;
-  max-width: 64rem; margin: 0 auto; padding: 1.1rem 1.25rem;
+  max-width: 64rem; margin: 0 auto; padding: 1.6rem 2rem;
 }
 .p-logo { height: 50px; aspect-ratio: 549.32 / 152.18; color: var(--white); }  /* mín. 50 px (manual 2.5) */
 .p-label { font-family: var(--font-mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--lime); }
 
-.p-main { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+.p-main { max-width: 64rem; margin: 0 auto; padding: 0 2rem 4rem; }
 
 /* Tarjeta */
-.p-card { background: var(--graphite); border-radius: .6rem; overflow: hidden; }
+.p-card { background: var(--graphite); border-radius: .6rem; overflow: hidden; display: grid; grid-template-columns: 1.15fr 1fr; }
 .p-media {
-  position: relative; aspect-ratio: 16 / 9; background: var(--tone, var(--graphite));
+  position: relative; min-height: 26rem; background: var(--tone, var(--graphite));
   display: grid; place-items: center; overflow: hidden;
 }
 .p-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -59,15 +59,15 @@ svg { flex: none; }
   position: absolute; right: 1rem; top: 1rem; z-index: 1;
   background: var(--white); border-radius: var(--r); padding: .55rem .8rem; display: grid; place-items: center;
 }
-.p-plate img { position: static; display: block; width: auto; height: auto; max-height: 2.4rem; max-width: min(9rem, 30vw); object-fit: contain; }
+.p-plate img { position: static; display: block; width: auto; height: auto; max-height: 2.4rem; max-width: 9rem; object-fit: contain; }
 
-.p-body { padding: 1.3rem 1.25rem 1.5rem; }
+.p-body { padding: 2rem 2rem 2.2rem; align-self: center; }
 .p-eyebrow { font-family: var(--font-mono); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--lime); }
 .p-eyebrow a { text-decoration-thickness: 1px; }
 .p-meta a { text-decoration: none; }
 .p-meta a:hover { text-decoration: underline; }
 .p-h1 {
-  font-family: var(--font-head); font-weight: 500; font-size: clamp(1.75rem, 6vw, 2.8rem);
+  font-family: var(--font-head); font-weight: 500; font-size: 2.8rem;
   line-height: 1.04; letter-spacing: -.035em; margin: .45rem 0 1rem;
 }
 .p-meta { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .45rem; }
@@ -83,7 +83,7 @@ svg { flex: none; }
 .p-desc { margin: 1.1rem 0 0; color: #dcdcdc; white-space: pre-line; max-width: 46rem; }
 
 /* Reserva */
-.p-act { margin-top: 1.25rem; background: var(--white); color: var(--black); border-radius: .6rem; padding: 1.4rem 1.25rem 1.5rem; }
+.p-act { margin-top: 1.25rem; background: var(--white); color: var(--black); border-radius: .6rem; padding: 2rem; }
 .p-h2 { font-family: var(--font-head); font-weight: 500; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 1rem; }
 .p-intro { margin: -.5rem 0 1.1rem; color: #555; max-width: 22rem; }
 .p-form { display: grid; gap: .9rem; }
@@ -123,17 +123,9 @@ svg { flex: none; }
 .p-missing .p-plus { width: 3rem; height: 3rem; color: var(--lime); }
 .p-lead { color: #cfcfcf; font-size: 1.1rem; }
 
-/* PC: foto e información lado a lado, reserva debajo */
-@media (min-width: 900px) {
-  .p-top { padding: 1.6rem 2rem; }
-  .p-main { padding: 0 2rem 4rem; }
-  .p-card { display: grid; grid-template-columns: 1.15fr 1fr; }
-  .p-media { aspect-ratio: auto; min-height: 26rem; }
-  .p-body { padding: 2rem 2rem 2.2rem; align-self: center; }
-  .p-act { padding: 2rem; }
-  .p-act:has(> .p-form) { display: grid; grid-template-columns: 1fr 1.6fr; column-gap: 2rem; align-items: start; }
-  .p-act:has(> .p-form) > .p-h2 { grid-column: 1; }
-  .p-act:has(> .p-form) > .p-intro { grid-column: 1; grid-row: 2; margin: 0; }
-  .p-act:has(> .p-form) > .p-form { grid-column: 2; grid-row: 1 / span 3; }
-  .p-act:has(> .p-form) > .p-aside { grid-column: 2; }
-}
+/* Formulario: título y explicación a la izquierda, campos a la derecha */
+.p-act:has(> .p-form) { display: grid; grid-template-columns: 1fr 1.6fr; column-gap: 2rem; align-items: start; }
+.p-act:has(> .p-form) > .p-h2 { grid-column: 1; }
+.p-act:has(> .p-form) > .p-intro { grid-column: 1; grid-row: 2; margin: 0; }
+.p-act:has(> .p-form) > .p-form { grid-column: 2; grid-row: 1 / span 3; }
+.p-act:has(> .p-form) > .p-aside { grid-column: 2; }
