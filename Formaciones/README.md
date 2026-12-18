@@ -57,6 +57,7 @@ Formaciones/
 ├─ Views/ (tablet, panel, iconos SVG)
 ├─ wwwroot/ (css, js, fuentes, logo, ilustraciones de portada, logos de ejemplo, manifest)
 ├─ tools/ilustraciones/           generador de las ilustraciones de portada (no se publica)
+├─ tools/prototipo/               generador de docs/prototipo.html (no se publica)
 ├─ deploy/install-iis.ps1         instalador / actualizador para IIS
 └─ kiosk-linux/                   arranque de la tablet Linux
 ```
@@ -78,6 +79,16 @@ RequireHttps=false PathBase=/formaciones Admin__Password=prueba dotnet run --url
 En PowerShell: `$env:RequireHttps="false"; $env:PathBase="/formaciones"; $env:Admin__Password="prueba"; dotnet run --urls http://localhost:5080`
 
 La primera vez se crean **formaciones de ejemplo** de empresas ficticias, con logos generados, para ver el diseño. Bórralas desde el panel, arranca con `App__SeedSampleData=false` o borra la carpeta `App_Data`.
+
+### Prototipo sin servidor
+
+`docs/prototipo.html` es un único archivo para probar la app **sin instalar nada**: se abre con doble clic en Chrome o Edge y tiene las tres pantallas (tablet de la sala, página web del enlace y panel de gestión) con formaciones inventadas. Se puede reservar, cancelar, crear o editar formaciones, subir logos, ver el QR y exportar el CSV; los cambios se guardan solo en ese navegador y se vuelve al principio con «Restablecer ejemplos».
+
+Usa el CSS, el JS y las ilustraciones reales de `wwwroot`. Tras cambiar la app, regenéralo con:
+
+```bash
+cd tools/prototipo && npm install && node build.js
+```
 
 ## 2. Publicar en IIS (aplicación `/formaciones`)
 

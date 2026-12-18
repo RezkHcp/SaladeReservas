@@ -12,6 +12,10 @@
     <!-- Los datos viven en el servidor: no se publican ni se sobrescriben al actualizar -->
     <Content Remove="App_Data\**" />
     <None Remove="App_Data\**" />
+    <!-- Herramientas de diseño (ilustraciones, prototipo): no forman parte de la aplicación -->
+    <Content Remove="tools\**" />
+    <None Remove="tools\**" />
+    <Compile Remove="tools\**" />
   </ItemGroup>
 
   <ItemGroup>
